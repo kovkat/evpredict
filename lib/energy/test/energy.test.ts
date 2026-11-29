@@ -108,10 +108,10 @@ test("short trips with coarse SoC do not affect k", () => {
   assert.ok(r.reliableTrips < r.trips || r.rows.every((x) => x.reliable));
 });
 
-import { reliabilityScore, buildCorridorGraph, planBaseline, labelToPlan, executePlan, fitRoadFactors, haversineKm as hav } from "../src/index.ts";
+import { stationWorkProb, placeWorkProb, placeUp, simulatedStatus, buildCorridorGraph, planBaseline, labelToPlan, executePlan, fitRoadFactors, haversineKm as hav } from "../src/index.ts";
 
 const station = (o: Partial<import("../src/index.ts").StationRecord>) => ({ id: 1, title: "", town: "", lat: 50, lon: 30, maxKw: 50, dc: true,
-  connectors: ["CCS"], points: 1, statusTypeId: 50, lastVerified: "2026-06-01T00:00:00Z", checkinsOk: 0, checkinsFailed: 0, ...o });
+  connectors: ["CCS"], points: 1, statusTypeId: 50, lastVerified: "2026-06-01T00:00:00Z", ...o });
 
 test("road corridor: stations near the road are included, distances follow the road", () => {
   // straight line A-B ~143 km; the road bends north via (50.7, 31)
@@ -134,13 +134,22 @@ test("road corridor: stations near the road are included, distances follow the r
   assert.equal(fixed.graph.adj.get("A")!.find((e) => e.to === "s1")!.lengthKm, 120);
 });
 
-test("reliability: recent checks and more points raise it, old data and failed check-ins lower it", () => {
-  const now = new Date("2026-10-01");
-  const fresh = reliabilityScore(station({}), now).score;
-  assert.ok(reliabilityScore(station({ lastVerified: "2019-01-01T00:00:00Z" }), now).score < fresh);
-  assert.ok(reliabilityScore(station({ checkinsFailed: 1 }), now).score < fresh);
-  assert.ok(reliabilityScore(station({ points: 3 }), now).score > fresh);
-  assert.ok(reliabilityScore(station({ statusTypeId: 100 }), now).score < 0.2);
+test("live status: working places stay likely up, failed ones recover towards the long-run share", () => {
+  const A = num("placeAvailability");
+  assert.equal(placeWorkProb("AVAILABLE", 0), 1);
+  assert.equal(placeWorkProb("OUTOFORDER", 0), 0);
+  assert.equal(placeWorkProb("UNKNOWN", 5), A);
+  assert.ok(placeWorkProb("AVAILABLE", 5) > 0.95 && placeWorkProb("AVAILABLE", 5) < 1);
+  assert.ok(Math.abs(placeWorkProb("AVAILABLE", 1e5) - A) < 1e-9 && Math.abs(placeWorkProb("OUTOFORDER", 1e5) - A) < 1e-9);
+  // two places: the station works if any place works
+  assert.ok(Math.abs(stationWorkProb(["UNKNOWN", "UNKNOWN"], 0) - (1 - (1 - A) ** 2)) < 1e-12);
+  assert.equal(stationWorkProb(["OUTOFORDER", "CHARGING"], 0), 1);
+  // simulated places are up about A of the time, the status is repeatable
+  let up = 0; for (let i = 0; i < 4000; i++) if (placeUp(i * 7919 + 1, 500)) up++;
+  assert.ok(Math.abs(up / 4000 - A) < 0.03, String(up / 4000));
+  const s = station({ id: 42, points: 2, connectors: ["CCS", "CHAdeMO"] }), at = new Date("2026-11-01T12:00:00Z");
+  assert.deepEqual(simulatedStatus(s, at).evses, simulatedStatus(s, at).evses);
+  assert.ok(simulatedStatus(s, at, { load: 0, outage: 1 }).evses.every((e) => e === "UNKNOWN"));
 });
 
 test("corridor graph: compatible DC stations near the axis, forward edges only", () => {
@@ -156,8 +165,8 @@ test("corridor graph: compatible DC stations near the axis, forward edges only",
 
 test("baseline and RCSPP find plans, execution with replanning avoids a failed station", () => {
   const nodes = [
-    { id: "A", x: 0, y: 0, elevM: 0, lat: 50, lon: 30 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50, lat: 50, lon: 31.4, reliability: 0.9 },
-    { id: "S2", x: 105, y: 0, elevM: 0, chargerKW: 50, lat: 50, lon: 31.47, reliability: 0.9 }, { id: "B", x: 200, y: 0, elevM: 0, lat: 50, lon: 32.8 }];
+    { id: "A", x: 0, y: 0, elevM: 0, lat: 50, lon: 30 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50, lat: 50, lon: 31.4 },
+    { id: "S2", x: 105, y: 0, elevM: 0, chargerKW: 50, lat: 50, lon: 31.47 }, { id: "B", x: 200, y: 0, elevM: 0, lat: 50, lon: 32.8 }];
   const edges = [["A", "S1", 160], ["A", "S2", 165], ["S1", "S2", 5], ["S1", "B", 160], ["S2", "B", 155]].map(([f, t, km]) => ({ from: f as string, to: t as string, lengthKm: km as number, speedKmh: 90 }));
   const g = buildGraph(nodes, edges, true);
   const p = findVehicle("nissan-leaf-40")!.params;
@@ -241,7 +250,7 @@ test("own AC point: car without DC gets a plan, power limited by the onboard cha
   assert.equal(go([]).evpredict.found, false);
   const r = go([own]);
   const stop = r.evpredict.stops.find((s) => s.kind === "station")!;
-  assert.ok(r.evpredict.found && !r.evpredict.risky && stop.own && stop.ac && stop.reliabilityPct === 100);
+  assert.ok(r.evpredict.found && !r.evpredict.risky && stop.own && stop.ac && stop.workProbPct === 100);
   assert.equal(stop.maxKw, m.maxAcKw);                                          // onboard charger 6.6 kW, not the 11 kW point
   const kwh = (m.params.usableKWh * (stop.chargeToPct! - stop.socArrivePct)) / 100;
   assert.ok(Math.abs(stop.chargeMinutes! - ((kwh / m.maxAcKw) * 60 + num("connectMinutes"))) < 2, String(stop.chargeMinutes));
@@ -249,19 +258,20 @@ test("own AC point: car without DC gets a plan, power limited by the onboard cha
   assert.equal(go([{ ...own, dc: true }]).evpredict.found, false);
 });
 
-test("reliability: below threshold not used, penalty prefers the more reliable station", () => {
+test("station work probability: below threshold not used, penalty prefers the station more likely to work", () => {
   const p = findVehicle("nissan-leaf-40")!.params;
-  const mk = (relS1: number) => buildGraph([
-    { id: "A", x: 0, y: 0, elevM: 0 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50, reliability: relS1 },
-    { id: "S2", x: 100, y: 10, elevM: 0, chargerKW: 50, reliability: 0.95 }, { id: "B", x: 200, y: 0, elevM: 0 }],
+  const mk = (relS1: number) => ({ g: buildGraph([
+    { id: "A", x: 0, y: 0, elevM: 0 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50 },
+    { id: "S2", x: 100, y: 10, elevM: 0, chargerKW: 50 }, { id: "B", x: 200, y: 0, elevM: 0 }],
     [{ from: "A", to: "S1", lengthKm: 150, speedKmh: 90 }, { from: "A", to: "S2", lengthKm: 155, speedKmh: 90 },
-     { from: "S1", to: "B", lengthKm: 150, speedKmh: 90 }, { from: "S2", to: "B", lengthKm: 155, speedKmh: 90 }], true);
+     { from: "S1", to: "B", lengthKm: 150, speedKmh: 90 }, { from: "S2", to: "B", lengthKm: 155, speedKmh: 90 }], true),
+    workProb: (id: string) => (id === "S1" ? relS1 : id === "S2" ? 0.95 : 1) });
   const o = { tempC: 20, socStart: 0.9, socMin: 0.1, socArriveMin: 0.1, chargeTargets: [0.5, 0.6, 0.7, 0.8, 0.9], personalFactor: 1, useHeuristic: true, vMaxKmh: 90 };
-  const stopOf = (g: ReturnType<typeof mk>, extra: object) => labelToPlan(plan(g, "A", "B", p, { ...o, ...extra }).label, 0)!.steps.find((s) => s.chargeTo)!.node;
-  assert.equal(stopOf(mk(0.4), {}), "S1");                                   // shortest path without reliability
-  assert.equal(stopOf(mk(0.4), { minReliability: 0.5 }), "S2");              // rho_min threshold
-  assert.equal(stopOf(mk(0.6), { minReliability: 0.5 }), "S1");              // above threshold, no penalty
-  assert.equal(stopOf(mk(0.6), { minReliability: 0.5, failurePenaltyH: 0.75 }), "S2"); // (0.95 - 0.6) * 0.75 h exceeds the time difference
+  const stopOf = (m: ReturnType<typeof mk>, extra: object) => labelToPlan(plan(m.g, "A", "B", p, { ...o, workProb: m.workProb, ...extra }).label, 0)!.steps.find((s) => s.chargeTo)!.node;
+  assert.equal(stopOf(mk(0.4), {}), "S1");                                   // shortest path without a threshold
+  assert.equal(stopOf(mk(0.4), { minWorkProb: 0.5 }), "S2");                 // p_min threshold
+  assert.equal(stopOf(mk(0.6), { minWorkProb: 0.5 }), "S1");                 // above threshold, no penalty
+  assert.equal(stopOf(mk(0.6), { minWorkProb: 0.5, failurePenaltyH: 0.75 }), "S2"); // (0.95 - 0.6) * 0.75 h exceeds the time difference
 });
 
 test("route: climb and headwind add energy, descent and tailwind reduce it", async () => {
@@ -424,8 +434,8 @@ test("M/G/c queue: Erlang C, waits, places, outages raise load", async () => {
 test("queue-aware plan: multi-place station at noon, nearest one at night", () => {
   const p = findVehicle("nissan-leaf-40")!.params;
   const g = buildGraph([
-    { id: "A", x: 0, y: 0, elevM: 0 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50, reliability: 0.95, places: 1 },
-    { id: "S4", x: 100, y: 10, elevM: 0, chargerKW: 50, reliability: 0.95, places: 4 }, { id: "B", x: 200, y: 0, elevM: 0 }],
+    { id: "A", x: 0, y: 0, elevM: 0 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50, places: 1 },
+    { id: "S4", x: 100, y: 10, elevM: 0, chargerKW: 50, places: 4 }, { id: "B", x: 200, y: 0, elevM: 0 }],
     [{ from: "A", to: "S1", lengthKm: 150, speedKmh: 90 }, { from: "A", to: "S4", lengthKm: 155, speedKmh: 90 },
      { from: "S1", to: "B", lengthKm: 150, speedKmh: 90 }, { from: "S4", to: "B", lengthKm: 155, speedKmh: 90 }], true);
   const o = { tempC: 0, socStart: 0.9, socMin: 0.1, socArriveMin: 0.1, chargeTargets: [0.5, 0.6, 0.7, 0.8, 0.9], personalFactor: 1, useHeuristic: true, vMaxKmh: 90 };

@@ -7,6 +7,7 @@ import type { City, RouteOption, RoutePlanResult } from "@workspace/energy";
 import { list, num, safetyFromHistory } from "@workspace/energy";
 import { EmptyState, Notice, NumberInput, PageHeader, SelectField, StatusPill, Surface } from "@/components/kit";
 import { ChargeProfile } from "@/components/charge-profile";
+import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, SocLegend } from "@/components/route-map";
 import { apiFetch } from "@/lib/api";
 import { tripWeather } from "@/lib/open-meteo";
@@ -73,11 +74,17 @@ function OptionCard({ title, subtitle, option, highlight, reservePct, testId }: 
                 <span className="font-semibold">{st.kind === "station" ? (st.title || "Зарядна станція") : st.kind === "origin" ? "Старт" : "Прибуття"}</span>
                 {st.kind === "station" && (st.own
                   ? <span className="text-dim" data-testid="text-own-stop">, моя точка, {fmt(st.maxKw ?? 0, 1)} кВт {st.ac ? "AC" : "DC"}</span>
-                  : <span className="text-dim">, {st.town}, {fmt(st.maxKw ?? 0, 0)} кВт, надійність {fmt(st.reliabilityPct ?? 0, 0)} %</span>)}
+                  : <span className="text-dim">, {st.town}, {fmt(st.maxKw ?? 0, 0)} кВт</span>)}
                 <span className="block text-dim">
                   {st.kind === "origin" ? `виїзд з ${fmt(st.socArrivePct, 0)} %` : `прибуття з ${st.socArrivePct < 0 ? "0" : fmt(st.socArrivePct, 0)} %`}
                   {st.chargeToPct !== undefined && <>, зарядити до <b className="font-semibold text-[hsl(var(--foreground))]">{fmt(st.chargeToPct, 0)}&nbsp;%</b> за {fmt(st.chargeMinutes ?? 0, 0)} хв</>}
                 </span>
+                {st.kind === "station" && !st.own && st.evses && (
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-dim" data-testid="text-stop-status">
+                    <PlaceStatus evses={st.evses} />
+                    {st.workProbPct !== undefined && <span>працюватиме на час прибуття: {fmt(st.workProbPct, 0)} %</span>}
+                  </span>
+                )}
                 {st.waitMinutes !== undefined && st.loadPct !== undefined && (
                   <span className={`block ${st.waitMinutes >= 15 ? "font-medium text-[hsl(var(--warn))]" : "text-dim"}`} data-testid="text-stop-wait">
                     черга ≈ {fmt(st.waitMinutes, 0)} хв, місце зайняте {fmt(st.loadPct, 0)} % часу, {st.places} {plural(st.places ?? 1, ["місце", "місця", "місць"])}
@@ -329,6 +336,7 @@ export function RoutePlannerPage() {
                   <SocLegend reservePct={reserveNum} />
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>
                   <span className="flex items-center gap-1.5"><BatteryCharging size={13} />{plan.stationsInCorridor} сумісних {plan.ownStations ? "станцій і власних точок" : "DC-станцій"} у смузі {plan.corridorKm} км від {plan.road ? "дороги" : "прямої"}</span>
+                  <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#2f9e64]" />працює<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d]" />не працює<span className="ml-1 rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]">статус – симуляція</span></span>
                   {plan.corridorStations.some((c) => c.own) && <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rotate-45 bg-[hsl(var(--accent))]" />мої точки заряду</span>}
                   <span className="flex items-center gap-1.5"><Clock size={13} />час заряджання враховує {num("connectMinutes")} хв на підключення</span>
                 </div>
@@ -341,7 +349,7 @@ export function RoutePlannerPage() {
               )}
 
               <div className="grid gap-6 lg:grid-cols-2">
-                <OptionCard title="EVPredict" subtitle={`Персональне споживання, надійність станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" />
+                <OptionCard title="EVPredict" subtitle={`Персональне споживання, статус станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" />
                 <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, паспортне споживання, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" />
               </div>
 

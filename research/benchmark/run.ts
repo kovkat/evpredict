@@ -1,6 +1,8 @@
 // Experiment 2: route and charging recommendation, EVPredict vs the Dijkstra baseline.
 // Real Ukrainian stations (Open Charge Map) and cities, Kyiv climate temperatures,
-// hidden driving style and stations that may fail.
+// hidden driving style and stations whose places fail and get repaired (status.ts).
+// Scenario "live": planners with a status feed see the current OCPI status of every place and
+// replan when a station ahead goes down; "nofeed": the same world, but no status is known.
 // WORLD=ua adds relief (Copernicus DEM) and directional wind to the world,
 // plus an EVPredict variant that knows the wind forecast and node elevations.
 // Run: node --experimental-strip-types research/benchmark/run.ts [trips] [seed] [bias]
@@ -9,10 +11,9 @@ import {
   type StationRecord, type DriverProfile, type TripPlan, type VehicleParams, type Connector, type Graph, type CorridorNode,
   DRIVER_PROFILES, VEHICLE_CATALOG, buildCorridorGraph, buildGraph, createRng, executePlan, generateTrips, haversineKm,
   type Adaptation, labelToPlan, safetyFromHistory, plan, planBaseline, replayHistory, segmentEnergyWh, withStateOfHealth, num, list,
-  UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, reliabilityScore, withDefaultParams,
-  type QueueScenario, stationPlaces, placeLoad, sampleWaitH,
+  UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, withDefaultParams,
+  type QueueScenario, stationPlaces, placeLoad, sampleWaitH, type EvseStatus, placeUp, stationWorkProb, unknownWorkProb,
 } from "../../lib/energy/src/index.ts";
-import { diverseStations } from "../sensitivity/diverse.ts";
 
 const N = Number(process.argv[2] ?? 400);
 const SEED = Number(process.argv[3] ?? 2026);
@@ -35,8 +36,7 @@ const TAG = (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 10
 const here = new URL(".", import.meta.url).pathname;
 const NOW = new Date("2026-10-01T00:00:00Z");
 const snapshot: StationRecord[] = JSON.parse(readFileSync(`${here}../stations/data/ua_stations.json`, "utf8"));
-// STATIONS=diverse: stress registry for sensitivity analysis
-const stations = process.env.STATIONS === "diverse" ? diverseStations(snapshot, NOW) : snapshot;
+const stations = snapshot;
 const stationById = new Map(stations.map((s) => [`s${s.id}`, s]));
 
 const CITIES: [string, number, number][] = [
@@ -131,19 +131,30 @@ for (let trip = 0; trip < N; trip++) {
   const common = { tempC: forecastTemp, socStart: SOC_START, socMin: RESERVE, socArriveMin: RESERVE,
     chargeTargets: list("chargeTargets"), useHeuristic: true, vMaxKmh: num("heuristicSpeed") };
   type EvId = Exclude<PlannerId, "baseline" | "naive">;
-  const optionsFor = (id: EvId, c: Corridor): Parameters<typeof plan>[4] => ({
-    physics: { ...common, personalFactor: 1, edgeEnergy: physicsEdge(c.nodeMap, 1) },
-    personal: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety },
-    full: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety, minReliability: num("minReliability"),
-      failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve") },
-    weather: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road", true), safetyFactor: safety, minReliability: num("minReliability"),
-      failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve") },
-    queue: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety, minReliability: num("minReliability"),
-      failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve"), queue: queueScenario },
-  })[id];
+  // planners that use station status: full, weather, queue
+  const usesStatus = (id: PlannerId) => id === "full" || id === "weather" || id === "queue";
+  // feed: status of station places at a moment after departure (or all UNKNOWN without a feed)
+  type Feed = (nid: string, tH: number) => EvseStatus[];
+  const optionsFor = (id: EvId, c: Corridor, feed?: Feed, tNow = 0): Parameters<typeof plan>[4] => {
+    // status snapshot at planning time, propagated to the arrival time by the Markov model
+    const snap = new Map<string, EvseStatus[]>();
+    const unknownProb = unknownWorkProb(id === "queue" ? OUTAGE : 0);
+    const workProb = feed ? (nid: string, hoursAhead: number) => {
+      if (!snap.has(nid)) snap.set(nid, feed(nid, tNow));
+      return stationWorkProb(snap.get(nid)!, hoursAhead, unknownProb);
+    } : undefined;
+    const status = { workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve") };
+    return ({
+      physics: { ...common, personalFactor: 1, edgeEnergy: physicsEdge(c.nodeMap, 1) },
+      personal: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety },
+      full: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety, ...status },
+      weather: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road", true), safetyFactor: safety, ...status },
+      queue: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety, ...status, queue: queueScenario },
+    })[id];
+  };
   // risky fallback only in the widest corridor, as in the app
   const fallback = (c: Corridor, o: Parameters<typeof plan>[4], src: string) => {
-    const r2 = plan(c.graph, src, "B", knownVehicle, { ...o, safetyFactor: 1, minReliability: 0, stationArrivalReserve: 0, chargeTargets: [...o.chargeTargets, 1.0] });
+    const r2 = plan(c.graph, src, "B", knownVehicle, { ...o, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...o.chargeTargets, 1.0] });
     return r2.label ? { ...labelToPlan(r2.label, r2.expanded)!, risky: true } : null;
   };
   const withFallback = (c: Corridor, o: Parameters<typeof plan>[4], src = "A") => {
@@ -153,7 +164,7 @@ for (let trip = 0; trip < N; trip++) {
   const baselineOpts = { whPerKm: rated, socStart: SOC_START, socMin: RESERVE, chargeTo: num("baselineChargeTo") };
   type Chosen = { pl: (TripPlan & { risky?: boolean }) | null; c: Corridor; ms: number };
   // same corridor policy for all planners: narrowest corridor with a plan
-  const choose = (id: PlannerId): Chosen => {
+  const choose = (id: PlannerId, feed?: Feed): Chosen => {
     const t0 = performance.now();
     let last: Chosen | null = null;
     for (const [i, km] of WIDTHS.entries()) {
@@ -163,7 +174,7 @@ for (let trip = 0; trip < N; trip++) {
         last = { pl, c, ms: 0 };
         if (pl) break;
       } else if (id !== "naive") {
-        const o = optionsFor(id, c), r = plan(c.graph, "A", "B", knownVehicle, o);
+        const o = optionsFor(id, c, feed), r = plan(c.graph, "A", "B", knownVehicle, o);
         if (r.label) { last = { pl: { ...labelToPlan(r.label, r.expanded)!, risky: false }, c, ms: 0 }; break; }
         last = { pl: i === WIDTHS.length - 1 ? fallback(c, o, "A") : null, c, ms: 0 };
       }
@@ -174,40 +185,56 @@ for (let trip = 0; trip < N; trip++) {
   const directKm = d * CIRCUITY;
   const first = corridor(WIDTHS[0]);
   const naiveGraph = buildGraph([first.nodes[0], first.nodes[1]], [{ from: "A", to: "B", lengthKm: directKm, speedKmh: V_HW }], true);
-  const chosen = {} as Record<PlannerId, Chosen>;
-  for (const id of PLANNERS) chosen[id] = id === "naive"
+  const fixedPlan = (id: PlannerId): Chosen => id === "naive"
     ? { pl: { steps: [{ node: "A" }, { node: "B" }], plannedTimeH: directKm / V_HW, plannedArriveSoc: SOC_START - (directKm * rated) / (model.params.usableKWh * 1000), expanded: 0 }, c: first, ms: 0 }
     : choose(id);
-  // replanning in the same corridor: on station failure for all, on SoC deviation for full only
-  const adaptFor = (id: PlannerId): Adaptation | undefined => {
-    const c = chosen[id].c;
-    return id === "naive" ? undefined : id === "baseline"
-      ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", model.params, { ...baselineOpts, socStart: soc, exclude }) }
-      : { replan: (from, soc, exclude) => withFallback(c, { ...optionsFor(id, c), socStart: soc, exclude }, from),
-          deviation: id === "full" || id === "weather" || id === "queue" ? num("replanDeviation") : undefined };
-  };
+  const shared = Object.fromEntries(PLANNERS.filter((id) => !usesStatus(id)).map((id) => [id, fixedPlan(id)])) as Record<PlannerId, Chosen>;
 
-  for (const scenario of ["informative", "random"] as const) {
-    // true station state per trip: same for all planners and corridor widths (generator per station);
-    // probability from the index with default parameters
-    const worksCache = new Map<string, boolean>();
-    const stationWorks = (nid: string) => {
-      if (!worksCache.has(nid)) {
-        const st = stationById.get(nid);
-        if (!st) { worksCache.set(nid, false); return false; }
-        const r = createRng(((SEED * 7 + 5000 + trip * 2 + (scenario === "random" ? 1 : 0)) ^ Math.imul(st.id, 0x9e3779b1)) >>> 0);
-        const rel = withDefaultParams(() => reliabilityScore(st, NOW).score);
-        // separate draw for outages
-        const powered = OUTAGE <= 0 || createRng(((SEED * 23 + 11000 + trip * 2 + (scenario === "random" ? 1 : 0)) ^ Math.imul(st.id, 0x85ebca6b)) >>> 0).next() >= OUTAGE;
-        worksCache.set(nid, powered && r.next() < (scenario === "informative" ? Math.min(0.98, rel * 0.95) : 0.8));
-      }
-      return worksCache.get(nid)!;
+  // true state of station places: the same for both scenarios, all planners and corridor widths;
+  // each place alternates between working and failed periods (default parameters, PARAM_OVERRIDES change only the planner)
+  const poweredCache = new Map<string, boolean>();
+  const powered = (st: StationRecord) => {
+    const key = `s${st.id}`;
+    if (!poweredCache.has(key)) poweredCache.set(key, OUTAGE <= 0 || createRng(((SEED * 23 + 11000 + trip * 2) ^ Math.imul(st.id, 0x85ebca6b)) >>> 0).next() >= OUTAGE);
+    return poweredCache.get(key)!;
+  };
+  const placeSeed = (st: StationRecord, i: number) => ((SEED * 7 + 5000 + trip * 2) ^ Math.imul(st.id * 8 + i, 0x9e3779b1)) >>> 0;
+  const placesUp = (st: StationRecord, tH: number) => withDefaultParams(() =>
+    Array.from({ length: stationPlaces(st) }, (_, i) => placeUp(placeSeed(st, i), tH)));
+  const stationWorks = (nid: string, tH: number) => {
+    const st = stationById.get(nid);
+    return !!st && powered(st) && placesUp(st, tH).some(Boolean);
+  };
+  // OCPI feed: stations without power are offline (UNKNOWN)
+  const liveFeed: Feed = (nid, tH) => {
+    const st = stationById.get(nid);
+    if (!st) return [];
+    if (!powered(st)) return Array(stationPlaces(st)).fill("UNKNOWN");
+    return placesUp(st, tH).map((u) => (u ? "AVAILABLE" : "OUTOFORDER"));
+  };
+  const noFeed: Feed = (nid) => { const st = stationById.get(nid); return st ? Array(stationPlaces(st)).fill("UNKNOWN") : []; };
+
+  for (const scenario of ["live", "nofeed"] as const) {
+    const feed = scenario === "live" ? liveFeed : noFeed;
+    const chosen = { ...shared } as Record<PlannerId, Chosen>;
+    for (const id of PLANNERS) if (usesStatus(id)) chosen[id] = choose(id, feed);
+    // replanning in the same corridor: on station failure for all, on SoC deviation and live status for planners with a feed
+    const adaptFor = (id: PlannerId): Adaptation | undefined => {
+      const c = chosen[id].c;
+      return id === "naive" ? undefined : id === "baseline"
+        ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", model.params, { ...baselineOpts, socStart: soc, exclude }) }
+        : { replan: (from, soc, exclude, tH) => withFallback(c, { ...optionsFor(id, c, usesStatus(id) ? feed : undefined, tH), socStart: soc, exclude }, from),
+            deviation: usesStatus(id) ? num("replanDeviation") : undefined,
+            ...(usesStatus(id) && scenario === "live" ? { liveDown: (nid: string, tH: number) => {
+              const st = stationById.get(nid);
+              return !!st && powered(st) && !placesUp(st, tH).some(Boolean);
+            } } : {}) };
     };
     // true queue wait from the M/G/c model at actual arrival time
     const waitH = QWORLD && QUEUE > 0 ? (nid: string, elapsedH: number) => {
       const st = stationById.get(nid);
       if (!st) return 0;
-      const r = createRng(((SEED * 29 + 13000 + trip * 2 + (scenario === "random" ? 1 : 0)) ^ Math.imul(st.id, 0xc2b2ae35)) >>> 0);
+      const r = createRng(((SEED * 29 + 13000 + trip * 2) ^ Math.imul(st.id, 0xc2b2ae35)) >>> 0);
       return sampleWaitH(stationPlaces(st), placeLoad(queueScenario, departureHour + elapsedH), r.next(), r.next());
     } : undefined;
     for (const id of PLANNERS) {
@@ -237,7 +264,7 @@ writeFileSync(`${OUT}/trips_${TAG}seed${SEED}.csv`, [keys.join(","), ...rows.map
 
 // summary
 const summary: Record<string, unknown>[] = [];
-for (const scenario of ["informative", "random"]) for (const planner of PLANNERS) {
+for (const scenario of ["live", "nofeed"]) for (const planner of PLANNERS) {
   const rs = rows.filter((r) => r.scenario === scenario && r.planner === planner);
   const found = rs.filter((r) => r.planFound);
   const ok = found.filter((r) => r.completed);

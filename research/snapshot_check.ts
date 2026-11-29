@@ -1,5 +1,5 @@
 // Core output snapshot to check that refactoring does not change behaviour:
-// routes for all city pairs and three vehicles, forecasts with explanation, reliability index,
+// routes for all city pairs and three vehicles, forecasts with explanation, simulated station status,
 // personalization on a synthetic history.
 // Run: node --experimental-strip-types --no-warnings research/snapshot_check.ts > snapshot.json
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import * as E from "../lib/energy/src/index.ts";
 const stations = JSON.parse(readFileSync(new URL("../artifacts/api-server/src/data/ua_stations.json", import.meta.url), "utf8"));
 const now = new Date("2026-10-10T00:00:00Z");
 const out: Record<string, unknown> = {};
-out.reliability = stations.map((s: E.StationRecord) => Math.round(E.reliabilityScore(s, now).score * 1e9));
+out.status = stations.map((s: E.StationRecord) => E.simulatedStatus(s, now).evses.join(","));
 
 const cars = ["nissan-leaf-40", "kia-niro-ev-64", "tesla-model-3-sr"].map((id) => E.findVehicle(id)!);
 const routes: unknown[] = [];
@@ -18,7 +18,7 @@ for (const v of cars) for (const a of E.UA_CITIES) for (const b of E.UA_CITIES) 
   if (a.id === b.id) continue;
   const r = E.planRoute({ from: a, to: b, vehicle: E.withStateOfHealth(v.params, 90), ratedVehicle: v.params,
     connectors: v.connectors, maxDcKw: v.maxDcKw, socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1.05,
-    stations, now });
+    stations, now, status: (s) => E.simulatedStatus(s, now).evses });
   routes.push([v.id, a.id, b.id, r.corridorKm, opt(r.evpredict), opt(r.baseline)]);
 }
 out.routes = routes;

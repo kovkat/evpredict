@@ -64,7 +64,7 @@ export const personalModels = pgTable("personal_models", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-// Station snapshot with reliability index
+// Station snapshot from the open registry
 export const stations = pgTable("stations", {
   id: serial("id").primaryKey(),
   ocmId: integer("ocm_id").notNull(),
@@ -78,9 +78,6 @@ export const stations = pgTable("stations", {
   points: integer("points").notNull(),
   statusTypeId: integer("status_type_id"),
   lastVerified: timestamp("last_verified", { withTimezone: true }),
-  checkinsOk: integer("checkins_ok").notNull().default(0),
-  checkinsFailed: integer("checkins_failed").notNull().default(0),
-  reliabilityIndex: real("reliability_index").notNull(),
   snapshotDate: timestamp("snapshot_date", { withTimezone: true }).notNull(),
 }, (t) => [uniqueIndex("stations_ocm_uq").on(t.ocmId, t.snapshotDate), index("stations_geo_idx").on(t.lat, t.lon)]);
 

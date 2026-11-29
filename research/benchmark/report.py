@@ -15,7 +15,7 @@ d["planFound"] = d.planFound == True
 d["stranded"] = d.planFound & (d.completed == False)
 d["success"] = d.planFound & (d.completed == True)
 NAMES = {"naive": "Наївний (пряма поїздка без обмежень)", "baseline": "Базовий (Дейкстра, постійне споживання)", "physics": "EVPredict: фізична модель",
-         "personal": "EVPredict: + персоналізація і запас", "full": "EVPredict: + надійність станцій і адаптивність"}
+         "personal": "EVPredict: + персоналізація і запас", "full": "EVPredict: + статус станцій і перепланування"}
 rows = []
 for (sc, pl), g in d.groupby(["scenario", "planner"]):
     per = g.groupby("seed").apply(lambda s: pd.Series(dict(success=s.success.mean(),
@@ -43,7 +43,7 @@ from matplotlib.ticker import FuncFormatter
 COMMA = FuncFormatter(lambda x, _: f"{x:g}".replace(".", ","))
 order = ["naive", "baseline", "physics", "personal", "full"]
 cols = ["#d9d9d9", "#9aa5b1", "#6c8ebf", "#4aa3a2", "#2a9d8f"]
-sub = res[res.scenario == "informative"].set_index("planner").loc[order]
+sub = res[res.scenario == "live"].set_index("planner").loc[order]
 fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
 for ax, (col, sd, title) in zip(axes, [("success_pct", "success_sd", "Успішні поїздки, %"),
                                       ("stranded_pct", "stranded_sd", "Розряд у дорозі, % планів"),
@@ -59,7 +59,7 @@ plt.tight_layout(); plt.savefig(os.path.join(R, "benchmark.png"), dpi=200); plt.
 
 # stranding by temperature
 d["temp_bin"] = pd.cut(d.tempC, [-30, 0, 10, 40], labels=["≤ 0 °C", "0…10 °C", "> 10 °C"])
-t = d[(d.planFound == True) & (d.scenario == "informative")].groupby(["temp_bin", "planner"], observed=False).stranded.mean().unstack() * 100
+t = d[(d.planFound == True) & (d.scenario == "live")].groupby(["temp_bin", "planner"], observed=False).stranded.mean().unstack() * 100
 fig, ax = plt.subplots(figsize=(7.5, 4))
 w = 0.16
 for i, pl in enumerate(order):

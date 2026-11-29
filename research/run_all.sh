@@ -39,4 +39,3 @@ $NODE research/report/numbers.ts
 $NODE research/report/params_table.ts
 # sensitivity analysis (~1 h on 2 cores)
 python3 research/sensitivity/run.py 2
-STATIONS=diverse python3 research/sensitivity/run.py 2

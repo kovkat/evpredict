@@ -11,7 +11,7 @@ R = os.path.join(os.path.dirname(__file__), "results")
 load = lambda pat: pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, pat)))])
 runs = {"adaptive": load("trips_seed*.csv"), "fixed30": load("trips_fixed_seed*.csv")}
 rows = []
-for sc in ["informative", "random"]:
+for sc in ["live", "nofeed"]:
     for planner in ["baseline", "physics", "personal", "full"]:
         for mode, d in runs.items():
             x = d[(d.scenario == sc) & (d.planner == planner)]
@@ -29,7 +29,7 @@ res = pd.DataFrame(rows)
 res.to_csv(os.path.join(R, "corridor.csv"), index=False)
 # trip time on trips completed by the planner in both modes (same trips)
 pair = []
-for sc in ["informative", "random"]:
+for sc in ["live", "nofeed"]:
     for planner in ["baseline", "full"]:
         a, b = (runs[m][(runs[m].scenario == sc) & (runs[m].planner == planner)].set_index("trip") for m in ("adaptive", "fixed30"))
         both = a.index[(a.completed == True) & (b.reindex(a.index).completed == True)]

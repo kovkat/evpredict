@@ -3,7 +3,7 @@ import { type VehicleParams, segmentEnergyWh } from "./physics.ts";
 import { list, num } from "./params.ts";
 import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue.ts";
 
-export interface RouteNode { id: string; x: number; y: number; elevM: number; chargerKW?: number; reliability?: number; ac?: boolean; places?: number; }
+export interface RouteNode { id: string; x: number; y: number; elevM: number; chargerKW?: number; ac?: boolean; places?: number; }
 export interface RouteEdge { from: string; to: string; lengthKm: number; speedKmh: number; }
 export interface Graph { nodes: Map<string, RouteNode>; adj: Map<string, RouteEdge[]>; }
 
@@ -20,9 +20,11 @@ export interface PlanOptions {
   edgeEnergy?: (e: RouteEdge) => number;
   /** Safety factor applied to edge energy in the SoC constraint */
   safetyFactor?: number;
-  /** Minimum station reliability for charging */
-  minReliability?: number;
-  /** Expected time lost at a failed station, h; weighted by (1 − reliability) */
+  /** Probability that the station at a node works hoursAhead from now (default 1) */
+  workProb?: (nodeId: string, hoursAhead: number) => number;
+  /** Minimum probability that a station works on arrival */
+  minWorkProb?: number;
+  /** Expected time lost at a failed station, h; weighted by (1 − probability it works) */
   failurePenaltyH?: number;
   /** Stations excluded from charging */
   exclude?: ReadonlySet<string>;
@@ -146,8 +148,8 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
     if (cur.node === dst && cur.soc >= o.socArriveMin) return { label: cur, expanded };
     const node = g.nodes.get(cur.node)!;
     // charge at a station
-    if (node.chargerKW && (node.reliability ?? 1) >= (o.minReliability ?? 0) && !o.exclude?.has(cur.node)) {
-      const works = (node.reliability ?? 1) * (1 - (o.queue?.outage ?? 0));
+    const works = node.chargerKW ? o.workProb?.(cur.node, cur.etaH ?? cur.timeH) ?? 1 : 0;
+    if (node.chargerKW && works >= (o.minWorkProb ?? 0) && !o.exclude?.has(cur.node)) {
       const risk = (1 - works) * (o.failurePenaltyH ?? 0);
       // expected queue wait at arrival time
       const waitH = o.queue && node.places ? expectedWaitH(node.places, placeLoad(o.queue, clockHour(o.queue, cur.etaH ?? cur.timeH))) : 0;

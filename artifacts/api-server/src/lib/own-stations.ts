@@ -21,7 +21,7 @@ function nearestElev(lat: number, lon: number, registry: StationRecord[]): numbe
 
 export function toStationRecord(r: OwnRow, registry: StationRecord[]): StationRecord {
   return { id: r.id, title: r.title, town: "", lat: r.lat, lon: r.lon, maxKw: r.maxKw, dc: r.dc, connectors: [], points: 1,
-    statusTypeId: null, lastVerified: null, checkinsOk: 0, checkinsFailed: 0, own: true, elevM: nearestElev(r.lat, r.lon, registry) };
+    statusTypeId: null, lastVerified: null, own: true, elevM: nearestElev(r.lat, r.lon, registry) };
 }
 
 export async function ownStationRecords(db: Db, userId: number, registry: StationRecord[]): Promise<StationRecord[]> {

@@ -26,7 +26,7 @@ def boot(a, b, n=5000):
     return [float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))]
 
 out = []
-for sc in ["informative", "random"]:
+for sc in ["live", "nofeed"]:
     x = d[d.scenario == sc]
     piv = lambda col: x.pivot_table(index="key", columns="planner", values=col, aggfunc="first")
     succ, found, comp, below, err, timeH = piv("success"), piv("planFound"), piv("completed"), piv("belowReserve"), piv("arrivalErrorPp"), piv("timeH")

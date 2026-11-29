@@ -7,7 +7,7 @@ import { PARAMS, type ParamDef, type Group } from "../../lib/energy/src/params.t
 const GROUPS: Record<Group, string> = {
   physics: "Фізичні сталі і клімат-система", vehicle: "Типові параметри автомобіля", trip: "Типові частини поїздки",
   personalization: "Персоналізація", forecast: "Інтервал прогнозу і запас σ", explanation: "Пояснення значеннями Шеплі",
-  "what-if": "Сценарії «що буде, якщо»", reliability: "Індекс надійності станцій", graph: "Граф коридору",
+  "what-if": "Сценарії «що буде, якщо»", status: "Статус станцій", graph: "Граф коридору",
   search: "Пошук плану", charging: "Заряджання", queue: "Черга на станціях", baseline: "Базовий планувальник", replanning: "Перепланування",
 };
 const PLAN = { sensitivity: "аналіз чутливості (research/sensitivity)" } as const;

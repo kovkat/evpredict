@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-19T14:17:21.516Z",
+  "generated": "2026-11-29T22:03:20.758Z",
   "shapley": {
     "input": {
       "vehicle": "nissan-leaf-40",
@@ -28,71 +28,92 @@
       "Розгони і гальмування додають 2,6 кВт·год (8 % заряду): кожен розгін після світлофора витрачає енергію, яку рекуперація повертає лише частково."
     ]
   },
-  "reliability": {
-    "snapshot": "2026-10-10",
+  "status": {
+    "dcStations": 523,
     "stations": 572,
-    "dcStations": 524,
-    "median": 0.75,
-    "q1": 0.75,
-    "q3": 0.85,
-    "min": 0.02,
-    "max": 0.98,
-    "belowRhoMin": 5,
-    "belowExclusion": 3,
-    "withCheckins": 3,
-    "byStatus": [
+    "places": [
       [
-        "30",
-        3
+        "1",
+        484
       ],
       [
-        "50",
-        520
+        "2",
+        19
       ],
       [
-        "150",
+        "3",
+        19
+      ],
+      [
+        "4",
         1
       ]
-    ]
+    ],
+    "placesDownPct": 23.04,
+    "stationsDownPct": 21.43,
+    "availability": 0.773,
+    "meanDowntimeH": 72,
+    "workProbAhead": {
+      "1": {
+        "available": 1,
+        "outOfOrder": 0.01,
+        "unknown": 0.77
+      },
+      "3": {
+        "available": 0.99,
+        "outOfOrder": 0.04,
+        "unknown": 0.77
+      },
+      "6": {
+        "available": 0.98,
+        "outOfOrder": 0.08,
+        "unknown": 0.77
+      },
+      "12": {
+        "available": 0.96,
+        "outOfOrder": 0.15,
+        "unknown": 0.77
+      }
+    }
   },
   "routes": [
     {
       "vehicle": "nissan-leaf-40",
       "pairs": 462,
-      "found": 101,
-      "risky": 291,
+      "found": 74,
+      "risky": 318,
       "noPlan": 70,
-      "meanStops": 3.47,
-      "medianMs": 13.31,
-      "p95Ms": 333.68,
-      "maxMs": 1071.51
+      "meanStops": 3.05,
+      "medianMs": 9.95,
+      "p95Ms": 277.73,
+      "maxMs": 653.31
     },
     {
       "vehicle": "kia-niro-ev-64",
       "pairs": 462,
-      "found": 393,
-      "risky": 49,
+      "found": 327,
+      "risky": 115,
       "noPlan": 20,
-      "meanStops": 3.48,
-      "medianMs": 9.26,
-      "p95Ms": 235.45,
-      "maxMs": 971.28
+      "meanStops": 3.16,
+      "medianMs": 7.61,
+      "p95Ms": 296.28,
+      "maxMs": 1146.91
     },
     {
       "vehicle": "tesla-model-3-sr",
       "pairs": 462,
-      "found": 372,
-      "risky": 70,
+      "found": 263,
+      "risky": 179,
       "noPlan": 20,
-      "meanStops": 3.81,
-      "medianMs": 7.69,
-      "p95Ms": 202.98,
-      "maxMs": 727.99
+      "meanStops": 3.19,
+      "medianMs": 9.16,
+      "p95Ms": 221.87,
+      "maxMs": 778.25
     }
   ],
   "perf": {
-    "forecastMedianMs": 0.029,
-    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "forecastMedianMs": 0.02,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
     "cores": 2,
     "node": "v22.23.5"
   }

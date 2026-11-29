@@ -18,7 +18,7 @@ export type Origin = "physical" | "regulation" | "literature" | "derived" | "cal
 export type Plan = "sensitivity";
 export type Group =
   | "physics" | "vehicle" | "trip" | "personalization" | "forecast" | "explanation" | "what-if"
-  | "reliability" | "graph" | "search" | "charging" | "queue" | "baseline" | "replanning";
+  | "status" | "graph" | "search" | "charging" | "queue" | "baseline" | "replanning";
 
 export interface ParamDef {
   symbol: string;
@@ -38,6 +38,7 @@ const FIORI = "Fiori C., Ahn K., Rakha H. A. Power-based electric vehicle energy
 const DOE = "U.S. DOE Vehicle Technologies Office. Impact of Cold Ambient Temperature and Extreme Conditions on Electric Vehicles: Program Record, 2024 (дані Argonne APRF)";
 const WLTP = "UN GTR № 15 (WLTP), цикл WLTC класу 3b; міський цикл – фази Low і Medium (Регламент (ЄС) 2017/1151, дод. XXI)";
 const OED = "Open EV Data (github.com/KilowattApp/open-ev-data), MIT";
+const REMPEL = "Rempel D., Cullen C., Bryan M. M., Cezar G. V. Reliability of open public electric vehicle direct current fast chargers // Human Factors. 2024. Vol. 66, No. 11. P. 2528–2538. DOI 10.1177/00187208231215242";
 const PDR = "Правила дорожнього руху України (постанова КМУ від 10.10.2001 № 1306)";
 
 export const PARAMS = {
@@ -96,30 +97,16 @@ export const PARAMS = {
   whatIfColdTemp: { symbol: "", name: "температура, нижче якої пропонується денний виїзд", value: 10, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
   whatIfWarmerBy: { symbol: "", name: "потепління в сценарії денного виїзду", value: 6, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
 
-  // station reliability index
-  relBaseWorking: { symbol: "b(працює)", name: "базове значення: станція працює", value: 0.85, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relBasePartial: { symbol: "b(частково)", name: "базове значення: працює частково", value: 0.7, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relBaseUnknown: { symbol: "b(невідомо)", name: "базове значення: статус невідомий", value: 0.65, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relBaseTemporarilyDown: { symbol: "b(тимчасово)", name: "базове значення: тимчасово недоступна", value: 0.15, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relBaseDown: { symbol: "b(не працює)", name: "базове значення: не працює", value: 0.05, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relBasePlanned: { symbol: "b(запланована)", name: "базове значення: запланована або виведена з експлуатації", value: 0.02, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relAgeYears: { symbol: "a_1, a_2, a_3", name: "межі давності перевірки", value: [1, 2, 4], unit: "роки", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relAgeAdjust: { symbol: "Δ(a)", name: "поправки за давністю: до a_1, до a_2, до a_3, понад a_3", value: [0.05, 0, -0.1, -0.2], unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relNeverVerified: { symbol: "Δ_0", name: "поправка, якщо станцію не перевіряли", value: -0.1, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relCheckinOk: { symbol: "β_ok", name: "внесок одного відгуку «зарядився»", value: 0.03, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relCheckinOkMax: { symbol: "Δ_ok", name: "найбільший сумарний внесок відгуків «зарядився»", value: 0.06, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relCheckinFail: { symbol: "β_fail", name: "внесок одного відгуку «не вдалося»", value: -0.15, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relClip: { symbol: "[ρ_lo; ρ_hi]", name: "межі індексу однієї точки", value: [0.02, 0.97], unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relSiteMax: { symbol: "ρ_rel,max", name: "верхня межа індексу станції", value: 0.98, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relPointsGamma: { symbol: "γ", name: "внесок кожної додаткової точки заряджання", value: 0.5, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relPointsMax: { symbol: "n_max", name: "кількість точок, після якої індекс не зростає", value: 4, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
+  // live station status: OCPI 2.2.1 statuses of each charging place (EVSE);
+  // until operators share their feeds the status comes from the simulator (status.ts)
+  placeAvailability: { symbol: "A", name: "частка часу, коли зарядне місце DC-станції працює", value: 0.773, unit: "", group: "status", origin: "literature", ref: REMPEL, note: "перевірено 657 роз'ємів CCS на 181 відкритій DC-станції: 22,7 % не працювали; повторна перевірка 10 % роз'ємів приблизно через 8 діб частку не змінила" },
+  meanDowntimeH: { symbol: "D", name: "середня тривалість несправності зарядного місця", value: 72, unit: "год", group: "status", origin: "provisional", plan: "sensitivity" },
+  ownPointWorkProb: { symbol: "p_own", name: "ймовірність роботи власної точки заряду", value: 1, unit: "", group: "status", origin: "definition", note: "точку позначає сам користувач і відповідає за її роботу; даних про її стан немає" },
 
   // corridor graph
   circuity: { symbol: "κ", name: "коефіцієнт непрямолінійності доріг", value: 1.25, unit: "", group: "graph", origin: "derived", ref: "OSRM, мережа OpenStreetMap (ODbL), 22 обласні центри України", note: "медіана 1,255 (IQR 1,18–1,31) для 462 пар міст (research/params/circuity.ts)" },
   corridorStepsKm: { symbol: "w", name: "ширини коридору пошуку станцій", value: [30, 60, 100], unit: "км", group: "graph", origin: "provisional", plan: "sensitivity" },
   corridorAlongMarginKm: { symbol: "", name: "допуск розташування станції до A і після B", value: 10, unit: "км", group: "graph", level: "setting", origin: "provisional", plan: "sensitivity" },
-  minNodeReliability: { symbol: "ρ_excl", name: "мінімальний індекс станції для включення в граф", value: 0.05, unit: "", group: "graph", origin: "provisional", plan: "sensitivity" },
-  ownStationReliability: { symbol: "ρ_own", name: "індекс надійності власної точки заряду користувача", value: 1, unit: "", group: "graph", origin: "definition", note: "точку позначає сам користувач і відповідає за її роботу; відкритих даних про неї немає" },
   defaultStationKw: { symbol: "P_def", name: "потужність станції, якщо її не вказано в реєстрі", value: 120, unit: "кВт", group: "graph", origin: "derived", note: "медіана потужності 524 DC-станцій знімка OCM (research/params/dc_power.py)" },
   highwayEdgeMinKm: { symbol: "l_hw", name: "довжина, з якої ребро вважається трасовим", value: 25, unit: "км", group: "graph", origin: "provisional", plan: "sensitivity" },
   edgeSpeedHighway: { symbol: "V_hw", name: "швидкість на трасових ребрах", value: 90, unit: "км/год", group: "graph", origin: "regulation", ref: `${PDR}, п. 12.6: інші дороги поза населеними пунктами` },
@@ -133,7 +120,7 @@ export const PARAMS = {
   chargeTargets: { symbol: "Σ", name: "допустимі рівні заряджання", value: [0.5, 0.6, 0.7, 0.8, 0.9], unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   minChargeIncrement: { symbol: "δ", name: "мінімальний приріст заряду на зупинці", value: 0.05, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   socTolerance: { symbol: "ε", name: "допуск порівняння заряду в домінуванні міток", value: 0.005, unit: "", group: "search", level: "setting", origin: "provisional", plan: "sensitivity" },
-  minReliability: { symbol: "ρ_min", name: "мінімальний індекс станції для зупинки", value: 0.5, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
+  minWorkProb: { symbol: "p_min", name: "мінімальна ймовірність роботи станції на час прибуття", value: 0.5, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   failurePenaltyH: { symbol: "T_f", name: "очікувана втрата часу, якщо станція не працює", value: 0.75, unit: "год", group: "search", origin: "provisional", plan: "sensitivity" },
   stationArrivalReserve: { symbol: "r", name: "додатковий резерв при прибутті на станцію", value: 0.1, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   heuristicSpeed: { symbol: "V_max", name: "швидкість в евристиці A*", value: 90, unit: "км/год", group: "search", level: "setting", origin: "derived", note: "дорівнює найбільшій швидкості на ребрах, тож оцінка не завищує час" },

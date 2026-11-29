@@ -8,6 +8,7 @@ import { type CorridorNode, type RoadAxis, type StationRecord, type Wind, bearin
 import { type TripPlan, labelToPlan, plan, planBaseline, chargeTimeH, idlePowerW } from "./routing.ts";
 import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue.ts";
 import { DEFAULT_SAFETY } from "./forecast.ts";
+import { type EvseStatus, stationWorkProb, unknownWorkProb } from "./status.ts";
 import { num, list } from "./params.ts";
 
 export interface RoutePlanRequest {
@@ -30,6 +31,8 @@ export interface RoutePlanRequest {
   now?: Date;
   road?: RoadAxis;                  // road geometry (OSRM)
   queue?: QueueScenario;            // queue and outage scenario
+  status?: (s: StationRecord) => EvseStatus[];   // live status of station places
+  statusLeadH?: number;             // hours from the status snapshot to departure
 }
 
 export interface RouteStop {
@@ -42,7 +45,8 @@ export interface RouteStop {
   maxKw?: number;
   own?: boolean;                     // user-defined point
   ac?: boolean;
-  reliabilityPct?: number;
+  workProbPct?: number;              // probability the station works on arrival
+  evses?: EvseStatus[];              // place status at planning time
   socArrivePct: number;
   chargeToPct?: number;
   chargeMinutes?: number;
@@ -74,11 +78,16 @@ export interface RoutePlanResult {
   baseline: RouteOption;
   stationsInCorridor: number;
   corridorKm: number;
-  corridorStations: { lat: number; lon: number; reliabilityPct: number; maxKw: number; own?: boolean }[];
+  corridorStations: { lat: number; lon: number; state: StationState; maxKw: number; own?: boolean }[];
   road: boolean;                     // corridor along the road
 }
 
 const CIRCUITY = num("circuity");
+
+/** Station state now: a place works, all places are down, or no data */
+export type StationState = "up" | "down" | "unknown";
+export const stationState = (evses?: readonly EvseStatus[]): StationState =>
+  !evses?.length || evses.every((e) => e === "UNKNOWN") ? "unknown" : evses.some((e) => e === "AVAILABLE" || e === "CHARGING") ? "up" : "down";
 
 /** Corridor width grows when no plan is found */
 export const CORRIDOR_STEPS_KM = list("corridorStepsKm");
@@ -99,7 +108,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   const bestWhKm = Math.min(segmentEnergyWh(req.vehicle, ideal).energyWh, segmentEnergyWh(req.ratedVehicle, ideal).energyWh) * num("edgePruneFactor");
   const maxEdgeKm = Math.min(num("maxEdgeKm"), (req.ratedVehicle.usableKWh * 1000) / bestWhKm);
   const { graph, nodes } = buildCorridorGraph(req.from, req.to, req.stations, {
-    corridorKm, circuity: CIRCUITY, maxEdgeKm, highwayKmh: num("edgeSpeedHighway"), connectors: req.connectors, vehicleMaxDcKw: req.maxDcKw, vehicleMaxAcKw: req.maxAcKw, now: req.now, road: req.road });
+    corridorKm, circuity: CIRCUITY, maxEdgeKm, highwayKmh: num("edgeSpeedHighway"), connectors: req.connectors, vehicleMaxDcKw: req.maxDcKw, vehicleMaxAcKw: req.maxAcKw, now: req.now, road: req.road, status: req.status });
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const k = req.personalFactor;
   const kr = req.roadFactors ?? { city: k, suburban: k, highway: k };
@@ -112,15 +121,22 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     (segmentEnergyWh(p, { lengthM: e.lengthKm * 1000, speedMs: e.speedKmh / 3.6, gradePct: 0, tempC: temp, headWindMs: hw(e),
       stopsPerKm: e.lengthKm > hwKm ? num("edgeStopsHighway") : num("edgeStopsCity") }).energyWh + reliefEnergyWh(p, Math.max(dh(e), 0), Math.max(-dh(e), 0))) * kk(e.lengthKm);
   const ours = edgeWh(req.vehicle, (km) => (km > hwKm ? kr.highway : kr.city), req.tempC);
+  // probability that a station works on arrival, from its live status
+  const unknownProb = unknownWorkProb(req.queue?.outage ?? 0);
+  const workProb = (id: string, hoursAhead: number) => {
+    const n = nodeMap.get(id);
+    if (n?.station?.own) return num("ownPointWorkProb");
+    return n?.evses ? stationWorkProb(n.evses, (req.statusLeadH ?? 0) + hoursAhead, unknownProb) : 1;
+  };
   const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: req.reservePct / 100,
     chargeTargets: list("chargeTargets"), personalFactor: k, useHeuristic: true, vMaxKmh: num("heuristicSpeed"), edgeEnergy: ours,
-    safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, minReliability: num("minReliability"), failurePenaltyH: num("failurePenaltyH"),
+    safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: num("failurePenaltyH"),
     stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue };
   let risky = false;
   let r = plan(graph, req.from.id, req.to.id, req.vehicle, opts);
   if (!r.label && allowFallback) {
     risky = true;
-    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minReliability: 0, stationArrivalReserve: 0, chargeTargets: [...opts.chargeTargets, 1] });
+    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...opts.chargeTargets, 1] });
   }
   const oursPlan = labelToPlan(r.label, r.expanded);
   // baseline: rated consumption at fixed speed and temperature
@@ -145,7 +161,11 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
       const stop: RouteStop = { nodeId: s.node, kind: i === 0 ? "origin" : i === pl.steps.length - 1 ? "destination" : "station",
         title: n.station?.title ?? "", town: n.station?.town ?? "", lat: n.lat, lon: n.lon, maxKw: n.chargerKW,
         ...(n.station?.own ? { own: true } : {}), ...(n.ac ? { ac: true } : {}),
-        reliabilityPct: n.reliability !== undefined ? n.reliability * 100 : undefined, socArrivePct: soc * 100, kmFromStart: km };
+        socArrivePct: soc * 100, kmFromStart: km };
+      if (i > 0 && i < pl.steps.length - 1 && n.chargerKW) {
+        stop.workProbPct = workProb(s.node, (drive + charge + waited) / 60) * 100;
+        if (n.evses) stop.evses = n.evses;
+      }
       if (s.chargeTo !== undefined && soc < s.chargeTo) {
         // expected queue wait at arrival
         if (req.queue && n.places) {
@@ -169,7 +189,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     stationsInCorridor: nodes.length - 2,
     corridorKm,
     road: !!req.road,
-    corridorStations: nodes.filter((n) => n.chargerKW).map((n) => ({ lat: n.lat, lon: n.lon, reliabilityPct: (n.reliability ?? 0) * 100, maxKw: n.chargerKW!, ...(n.station?.own ? { own: true } : {}) })),
+    corridorStations: nodes.filter((n) => n.chargerKW).map((n) => ({ lat: n.lat, lon: n.lon, state: n.station?.own ? "up" as const : stationState(n.evses), maxKw: n.chargerKW!, ...(n.station?.own ? { own: true } : {}) })),
   };
 }
 

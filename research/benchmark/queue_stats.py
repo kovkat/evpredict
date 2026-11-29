@@ -58,7 +58,7 @@ out.sort(key=lambda r: (r["scenario"], r["u"], r["outagePct"]))
 os.makedirs(R, exist_ok=True)
 json.dump(out, open(os.path.join(R, "queue_stats.json"), "w"), ensure_ascii=False, indent=1)
 fmt = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
-for sc in ["informative", "random"]:
+for sc in ["live", "nofeed"]:
     lines += [f"\n### {sc}\n", "| Завантаженість | Відключено | Успішні: базовий / full / queue | Очікування full / queue, хв | Зсув оцінки часу full / queue, хв | p (успіх) |",
               "|---|---|---|---|---|---|"]
     for r in [r for r in out if r["scenario"] == sc]:

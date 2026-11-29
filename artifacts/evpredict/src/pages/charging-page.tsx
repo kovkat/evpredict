@@ -1,8 +1,9 @@
-// Nearby stations from the Open Charge Map snapshot with reliability index,
-// and user-defined charging points
+// Nearby stations from the Open Charge Map snapshot with the live status of their places
+// (simulated until operator feeds are connected), and user-defined charging points
 import { Activity, ExternalLink, MapPinned, PlugZap } from "lucide-react";
 import { useEffect, useState } from "react";
-import { num, type City } from "@workspace/energy";
+import type { City, EvseStatus } from "@workspace/energy";
+import { PlaceStatus } from "@/components/place-status";
 import { EmptyState, HeaderNote, Notice, PageHeader, SelectField, Surface } from "@/components/kit";
 import { apiFetch } from "@/lib/api";
 import { OwnStations } from "@/components/own-stations";
@@ -12,14 +13,10 @@ import { day, fmt, plural } from "@/lib/format";
 
 interface NearbyStation {
   id: number; title: string; town: string; lat: number; lon: number; maxKw: number; dc: boolean; connectors: string[];
-  points: number; statusTypeId: number | null; lastVerified: string | null; checkinsOk: number; checkinsFailed: number;
-  distanceKm: number; reliabilityPct: number;
+  built: boolean; distanceKm: number; evses: EvseStatus[]; statusUpdated: string; simulated: boolean;
 }
 interface NearbyResponse { snapshot: string; total: number; stations: NearbyStation[] }
 
-// Open Charge Map status codes
-const STATUS: Record<number, string> = { 10: "працює", 20: "працює", 50: "працює", 75: "працює частково", 30: "тимчасово недоступна", 100: "не працює", 150: "запланована", 200: "виведена з експлуатації", 210: "виведена з експлуатації" };
-const statusLabel = (id: number | null) => (id === null || id === 0 ? "статус невідомий" : STATUS[id] ?? (id >= 150 ? "не введена в експлуатацію" : "статус невідомий"));
 
 export function ChargingPage() {
   const vehicle = useVehicle();
@@ -60,7 +57,6 @@ export function ChargingPage() {
     );
   };
 
-  const rhoMin = num("minReliability") * 100;
   const stations = data?.stations ?? [];
 
   return (
@@ -96,11 +92,6 @@ export function ChargingPage() {
           </div>
           <button type="button" className="action-secondary mt-5" data-testid="button-use-location" onClick={useMyLocation}><MapPinned size={14} />Моє місцезнаходження</button>
           {error && <div className="mt-4"><Notice tone="error" testId="text-charging-error">{error}</Notice></div>}
-          <div className="mt-5">
-            <Notice>
-              Станції з надійністю нижче {fmt(rhoMin, 0)} % планувальник не використовує.
-            </Notice>
-          </div>
         </Surface>
         <OwnStations maxAcKw={model?.maxAcKw} maxDcKw={model?.maxDcKw} />
         </div>
@@ -108,7 +99,7 @@ export function ChargingPage() {
         <Surface className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-5 py-4">
             <h2 className="text-[17px] font-semibold">Станції поблизу</h2>
-            <span className="num text-[12px] text-dim" data-testid="text-stations-count">{loading ? "шукаємо" : `${stations.length} ${plural(stations.length, ["станція", "станції", "станцій"])}`}</span>
+            <span className="num text-[12.5px] text-dim" data-testid="text-stations-count">{loading ? "шукаємо" : `${stations.length} ${plural(stations.length, ["станція", "станції", "станцій"])}`}{stations[0]?.simulated && !loading ? <>, статус на {new Date(stations[0].statusUpdated).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })}, <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]">симуляція</span></> : null}</span>
           </div>
           {!loading && !stations.length && (
             <div className="min-h-[360px]"><EmptyState icon={loading ? Activity : PlugZap} title="Станцій не знайдено" detail="Збільште радіус або послабте фільтри." /></div>
@@ -126,17 +117,14 @@ export function ChargingPage() {
                       <span className="text-[14.5px] font-semibold leading-snug">{s.title || "Зарядна станція"}</span>
                       <a href={`https://openchargemap.org/site/poi/details/${s.id}`} target="_blank" rel="noreferrer" className="mt-0.5 shrink-0 text-dim hover:text-[hsl(var(--primary))]" aria-label="Відкрити в Open Charge Map"><ExternalLink size={14} /></a>
                     </div>
-                    <div className="mt-0.5 text-[13px] text-dim">{s.town}, {statusLabel(s.statusTypeId).toLowerCase()}, {s.lastVerified ? `перевірено ${day(s.lastVerified)}` : "дата перевірки невідома"}</div>
+                    <div className="mt-0.5 text-[13px] text-dim">{s.town}{s.built ? "" : ", ще не введена в експлуатацію"}</div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {(s.connectors.length ? s.connectors : ["роз'єми невідомі"]).map((c) => <span key={c} className="rounded bg-[hsl(var(--secondary))] px-1.5 py-0.5 text-[12px] font-medium text-[hsl(var(--secondary-foreground))]">{c}</span>)}
                     </div>
                   </div>
                   <div className="w-[118px] text-right">
                     <div className="num text-[17px] font-bold">{fmt(s.distanceKm, 1)} км</div>
-                    <div className={`num mt-1 whitespace-nowrap text-[12.5px] ${s.reliabilityPct < rhoMin ? "font-semibold text-[hsl(var(--destructive))]" : "text-dim"}`}>надійність {fmt(s.reliabilityPct, 0)} %</div>
-                    <div className="mt-1 h-1.5 rounded-full bg-[hsl(var(--secondary))]">
-                      <div className={`h-1.5 rounded-full ${s.reliabilityPct < rhoMin ? "bg-[hsl(var(--destructive))]" : "bg-[hsl(var(--ok))]"}`} style={{ width: `${s.reliabilityPct}%` }} />
-                    </div>
+                    <div className="mt-1.5"><PlaceStatus evses={s.evses} testId="text-station-status" /></div>
                   </div>
                 </div>
               ))}

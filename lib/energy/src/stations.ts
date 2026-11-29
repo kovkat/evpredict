@@ -1,9 +1,10 @@
-// Charging stations: reliability index from open data and the corridor graph.
+// Charging stations from the open registry and the corridor graph.
 import type { Connector } from "./vehicles.ts";
 import type { Graph, RouteEdge, RouteNode } from "./routing.ts";
 import { buildGraph } from "./routing.ts";
-import { num, list } from "./params.ts";
+import { num } from "./params.ts";
 import { stationPlaces } from "./queue.ts";
+import type { EvseStatus } from "./status.ts";
 
 export interface StationRecord {
   id: number;
@@ -18,49 +19,12 @@ export interface StationRecord {
   statusTypeId: number | null;
   operatorId?: number | null;
   lastVerified: string | null;
-  checkinsOk: number;
-  checkinsFailed: number;
   elevM?: number;          // elevation, m
   own?: boolean;           // user-defined charging point
 }
 
-export interface Reliability {
-  score: number;                       // prior probability that the station works
-  factors: { label: string; delta: number }[];
-}
-
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
-
-/** Heuristic reliability index from Open Charge Map: status, verification age, check-ins, number of points */
-export function reliabilityScore(s: StationRecord, now = new Date()): Reliability {
-  if (s.own) return { score: num("ownStationReliability"), factors: [{ label: "own charging point", delta: num("ownStationReliability") }] };
-  const factors: { label: string; delta: number }[] = [];
-  // OCM status: 10/20/50 operational, 75 partly, 30 temporarily unavailable, 100 not operational,
-  // 150 planned, >= 200 removed, 0 unknown
-  const st = s.statusTypeId;
-  const base = st === 50 || st === 10 || st === 20 ? num("relBaseWorking") : st === 75 ? num("relBasePartial")
-    : st === 30 ? num("relBaseTemporarilyDown") : st === 100 ? num("relBaseDown")
-    : st !== null && st >= 150 ? num("relBasePlanned") : num("relBaseUnknown");
-  factors.push({ label: "status", delta: base });
-  let p = base;
-  if (s.lastVerified) {
-    const years = (now.getTime() - new Date(s.lastVerified).getTime()) / (365.25 * 86400000);
-    const [a1, a2, a3] = list("relAgeYears"), [d1, d2, d3, d4] = list("relAgeAdjust");
-    const d = years <= a1 ? d1 : years <= a2 ? d2 : years <= a3 ? d3 : d4;
-    p += d; factors.push({ label: `verified ${years.toFixed(1)} years ago`, delta: d });
-  } else { const d = num("relNeverVerified"); p += d; factors.push({ label: "never verified", delta: d }); }
-  if (s.checkinsOk) { const d = Math.min(num("relCheckinOkMax"), num("relCheckinOk") * s.checkinsOk); p += d; factors.push({ label: "successful check-ins", delta: d }); }
-  if (s.checkinsFailed) { const d = num("relCheckinFail") * s.checkinsFailed; p += d; factors.push({ label: "failed check-ins", delta: d }); }
-  const [lo, hi] = list("relClip");
-  p = clamp(p, lo, hi);
-  const n = Math.min(Math.max(s.points, 1), num("relPointsMax"));
-  if (n > 1) {
-    const site = 1 - (1 - p) ** (1 + num("relPointsGamma") * (n - 1));   // points of one site are not fully independent
-    factors.push({ label: `${s.points} charging points`, delta: site - p });
-    p = site;
-  }
-  return { score: clamp(p, lo, num("relSiteMax")), factors };
-}
+/** OCM status 150 planned, 200+ removed: such stations do not exist on the road yet or any more */
+export const isBuilt = (s: Pick<StationRecord, "statusTypeId">) => s.statusTypeId === null || s.statusTypeId < 150;
 
 export const haversineKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
   const r = Math.PI / 180;
@@ -101,6 +65,7 @@ export interface CorridorOptions {
   vehicleMaxAcKw?: number;   // onboard charger limit for AC points
   now?: Date;
   road?: RoadAxis;           // road geometry A–B
+  status?: (s: StationRecord) => EvseStatus[];   // live status of the places, if known
 }
 
 /** Road A–B from the router (OSRM) */
@@ -111,7 +76,7 @@ export interface RoadAxis {
   scale?: number;                           // correction of estimated edges from checked legs
 }
 
-export interface CorridorNode extends RouteNode { lat: number; lon: number; reliability?: number; station?: StationRecord; }
+export interface CorridorNode extends RouteNode { lat: number; lon: number; evses?: EvseStatus[]; station?: StationRecord; }
 
 /** Graph of A, B and compatible stations in the corridor; edges go forward along the route */
 export function buildCorridorGraph(a: Place, b: Place, stations: StationRecord[], o: CorridorOptions): { graph: Graph; nodes: CorridorNode[] } {
@@ -154,10 +119,10 @@ export function buildCorridorGraph(a: Place, b: Place, stations: StationRecord[]
     const p = toXY(s.lat, s.lon);
     const { along, across } = project(p);
     if (along < -margin || along > (o.road ? total : straightTotal) + margin || across > o.corridorKm) continue;
-    const rel = reliabilityScore(s, o.now).score;
-    if (rel < num("minNodeReliability")) continue;
+    if (!s.own && !isBuilt(s)) continue;
     nodes.push({ id: s.own ? `own${s.id}` : `s${s.id}`, lat: s.lat, lon: s.lon, x: p.x, y: p.y, elevM: s.elevM ?? 0,
-      chargerKW: Math.min(s.maxKw || num("defaultStationKw"), ac ? o.vehicleMaxAcKw! : o.vehicleMaxDcKw), reliability: rel, station: s, along, across,
+      chargerKW: Math.min(s.maxKw || num("defaultStationKw"), ac ? o.vehicleMaxAcKw! : o.vehicleMaxDcKw), station: s, along, across,
+      ...(!s.own && o.status ? { evses: o.status(s) } : {}),
       // no queue at own points
       ...(s.own ? {} : { places: stationPlaces(s) }),
       ...(ac ? { ac } : {}) });

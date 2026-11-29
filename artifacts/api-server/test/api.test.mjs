@@ -66,9 +66,10 @@ test("simulator and personalization", async () => {
   assert.ok(r.personalFactor > 1);
 });
 
-test("nearby stations with reliability", async () => {
+test("nearby stations with simulated live status", async () => {
   const r = await (await fetch(base + "/stations/nearby?lat=50.45&lon=30.52&radiusKm=10&dcOnly=1")).json();
-  assert.ok(r.stations.length > 5 && r.stations.every((s) => s.dc && s.distanceKm <= 10 && s.reliabilityPct >= 0 && s.reliabilityPct <= 100));
+  assert.ok(r.stations.length > 5 && r.stations.every((s) => s.dc && s.distanceKm <= 10 && s.simulated && s.evses.length >= 1
+    && s.evses.every((e) => ["AVAILABLE", "CHARGING", "OUTOFORDER", "UNKNOWN"].includes(e))));
   assert.ok(r.stations.every((s, i, a) => i === 0 || a[i - 1].distanceKm <= s.distanceKm));
   assert.equal((await fetch(base + "/stations/nearby?lat=10&lon=30")).status, 400);
 });
@@ -86,7 +87,7 @@ test("Kyiv to Odesa: EVPredict arrives with reserve, compared with the baseline"
   assert.ok(r.evpredict.minSocPct >= 10 - 1e-6);
   assert.equal(r.evpredict.stops[0].kind, "origin");
   assert.equal(r.evpredict.stops.at(-1).kind, "destination");
-  assert.ok(r.evpredict.stops.slice(1, -1).every((s) => s.chargeMinutes > 0 && s.reliabilityPct >= 50));
+  assert.ok(r.evpredict.stops.slice(1, -1).every((s) => s.chargeMinutes > 0 && s.workProbPct >= 50));
   assert.ok(r.baseline.found);
 });
 

@@ -14,3 +14,4 @@ export * from "./places.ts";
 export * from "./route-planner.ts";
 export * from "./params.ts";
 export * from "./queue.ts";
+export * from "./status.ts";

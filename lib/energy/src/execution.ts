@@ -20,15 +20,18 @@ export interface WorldTruth {
   wind?: Wind;                         // wind with direction
   relief?: boolean;                    // use node elevations
   edgeNoise: () => number;             // edge noise multiplier
-  stationWorks: (nodeId: string) => boolean;
+  /** Does the station work elapsedH after departure */
+  stationWorks: (nodeId: string, elapsedH: number) => boolean;
   /** Queue wait at a station, h, when arriving elapsedH after departure */
   waitH?: (nodeId: string, elapsedH: number) => number;
   circuity: number;
 }
 
 export interface Adaptation {
-  /** Replan from the current node with the current SoC */
-  replan: (from: string, soc: number, exclude: ReadonlySet<string>) => TripPlan | null;
+  /** Replan from the current node with the current SoC, elapsedH after departure */
+  replan: (from: string, soc: number, exclude: ReadonlySet<string>, elapsedH: number) => TripPlan | null;
+  /** Live status feed: is a planned station reported down elapsedH after departure */
+  liveDown?: (nodeId: string, elapsedH: number) => boolean;
   /** Replan when actual SoC is below plan by more than this */
   deviation?: number;
   maxReplans?: number;
@@ -75,7 +78,7 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
   let steps = plan.steps;
   const tryReplan = (from: string) => {
     if (!adapt || replans >= (adapt.maxReplans ?? num("maxReplans"))) return false;
-    const np = adapt.replan(from, soc, exclude);
+    const np = adapt.replan(from, soc, exclude, timeH);
     if (!np) return false;
     replans++; steps = np.steps; return true;
   };
@@ -86,7 +89,7 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
       && soc < step.socArrive - adapt.deviation && tryReplan(step.node)) { i = -1; continue; }
     if (step.chargeTo !== undefined && soc < step.chargeTo) {
       const here = nodes.get(step.node)!;
-      if (w.stationWorks(step.node)) {
+      if (w.stationWorks(step.node, timeH)) {
         wait(step.node);
         timeH += chargeTimeH(w.vehicle, here.chargerKW!, Math.max(soc, 0), step.chargeTo, here.ac);
         soc = step.chargeTo; chargeStops++;
@@ -97,7 +100,7 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
         if (tryReplan(step.node)) { i = -1; continue; }
         // without replanning the driver looks for another station within 20 km
         const alt = [...nodes.values()]
-          .filter((n) => n.chargerKW && n.id !== here.id && w.stationWorks(n.id))
+          .filter((n) => n.chargerKW && n.id !== here.id && w.stationWorks(n.id, timeH))
           .map((n) => ({ n, km: haversineKm(here.lat, here.lon, n.lat, n.lon) * w.circuity }))
           .filter((x) => x.km <= 20)
           .sort((a, b) => a.km - b.km)[0];
@@ -116,6 +119,11 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
       }
     }
     if (i === steps.length - 1) break;
+    // live feed: a planned station ahead went down, replan before driving on
+    if (adapt?.liveDown) {
+      const down = steps.slice(i + 1).find((x) => x.chargeTo !== undefined && !exclude.has(x.node) && adapt.liveDown!(x.node, timeH));
+      if (down) { exclude.add(down.node); if (tryReplan(step.node)) { i = -1; continue; } }
+    }
     const e = g.adj.get(step.node)!.find((x) => x.to === steps[i + 1].node)!;
     soc -= trueEdgeWh(w, e, { from: nodes.get(e.from)!, to: nodes.get(e.to)! }) / cap;
     timeH += e.lengthKm / (e.speedKmh * w.driver.speedFactor);

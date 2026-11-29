@@ -1,6 +1,6 @@
 """Ukrainian charging stations from the Open Charge Map export (github.com/openchargemap/ocm-export).
 
-Keeps only the fields needed for the reliability index and the station graph.
+Keeps only the fields needed for the station graph: location, power, connectors, number of places, registry status.
 Run: python research/stations/prepare_ocm.py <ocm-export/data/UA>
 """
 import glob, json, os, sys
@@ -15,7 +15,6 @@ for f in sorted(glob.glob(os.path.join(src, "*.json"))):
     conns = x.get("Connections") or []
     if a.get("Latitude") is None:
         continue
-    comments = x.get("UserComments") or []
     rows.append({
         "id": x["ID"],
         "title": a.get("Title") or "",
@@ -29,8 +28,6 @@ for f in sorted(glob.glob(os.path.join(src, "*.json"))):
         "operatorId": x.get("OperatorID"),
         "lastVerified": x.get("DateLastVerified") or x.get("DateLastStatusUpdate") or x.get("DateCreated"),
         "dateCreated": x.get("DateCreated"),
-        "checkinsOk": sum(1 for c in comments if c.get("CheckinStatusTypeID") == 10),
-        "checkinsFailed": sum(1 for c in comments if (c.get("CheckinStatusTypeID") or 0) in range(20, 30)),
     })
 json.dump(rows, open(out, "w"), ensure_ascii=False, indent=0)
 print(len(rows), "stations ->", out)

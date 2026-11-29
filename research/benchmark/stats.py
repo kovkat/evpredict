@@ -18,7 +18,7 @@ for tag, pattern in [("base", "trips_seed*.csv"), ("bias15", "trips_bias15_seed*
     d["key"] = d.seed + "_" + d.trip.astype(str)
     d["completed"] = d.completed.fillna(False).astype(bool)
     d["success"] = d.planFound.astype(bool) & d.completed
-    for sc in ["informative", "random"]:
+    for sc in ["live", "nofeed"]:
         x = d[d.scenario == sc]
         piv = lambda col: x.pivot_table(index="key", columns="planner", values=col, aggfunc="first")
         succ, found, timeH, err = piv("success"), piv("planFound"), piv("timeH"), piv("arrivalErrorPp")

@@ -20,7 +20,7 @@ const tooltip = { background: "hsl(var(--card))", border: "1px solid hsl(var(--b
 const GROUPS: Record<string, string> = {
   physics: "Фізичні сталі і клімат-система", vehicle: "Типові параметри автомобіля", trip: "Типові частини поїздки",
   personalization: "Персоналізація", forecast: "Інтервал прогнозу і запас σ", explanation: "Пояснення",
-  "what-if": "Сценарії «що буде, якщо»", reliability: "Індекс надійності станцій", graph: "Граф коридору",
+  "what-if": "Сценарії «що буде, якщо»", status: "Статус станцій", graph: "Граф коридору",
   search: "Пошук плану", charging: "Заряджання", queue: "Черга на станціях", baseline: "Простий планувальник", replanning: "Перепланування",
 };
 // order = strength of justification
@@ -40,7 +40,7 @@ const TONE: Record<string, string> = {
 const LEVELS = { model: "Параметри моделей", setting: "Налаштування і технічні", all: "Усі параметри" } as const;
 const PLANNERS: Record<string, string> = {
   naive: "Пряма поїздка без енергетичних обмежень", baseline: "Дейкстра з постійним споживанням", physics: "EVPredict: фізична модель",
-  personal: "+ персоналізація і запас σ", full: "+ надійність станцій і перепланування",
+  personal: "+ персоналізація і запас σ", nofeed: "+ перепланування, статус станцій невідомий", full: "+ статус станцій і перепланування",
 };
 
 interface WeatherMetrics { success_pct: number; stranded_pct_of_plans: number; below_reserve_pct: number; mean_abs_arrival_err_pp: number }
@@ -73,8 +73,11 @@ export function ModelsPage() {
     });
   }, [summary]);
 
-  const bench = (benchmarkStats as BenchRow[]).filter((r) => r.tag === "base" && r.scenario === "informative");
-  const weatherRow = (weatherStats as WeatherRow[]).find((r) => r.scenario === "informative");
+  const all = benchmarkStats as BenchRow[];
+  const noFeed = all.find((r) => r.tag === "base" && r.scenario === "nofeed" && r.planner === "full");
+  const bench = all.filter((r) => r.tag === "base" && r.scenario === "live")
+    .flatMap((r) => (r.planner === "full" && noFeed ? [{ ...noFeed, planner: "nofeed" }, r] : [r]));
+  const weatherRow = (weatherStats as WeatherRow[]).find((r) => r.scenario === "live");
   const benchTrips = bench[0]?.trips ?? 0;
 
 
@@ -186,9 +189,6 @@ export function ModelsPage() {
               </li>
             ))}
           </ul>
-          {(group === "reliability" || group === "all") && level !== "setting" && (
-            <p className="mt-2 text-[12.5px] text-dim">Індекс надійності станцій – евристична оцінка за ознаками реєстру, а не виміряна ймовірність роботи.</p>
-          )}
         </div>
         <div className="max-h-[520px] overflow-auto" tabIndex={0} role="region" aria-label="Реєстр параметрів">
           <table className="w-full min-w-[760px] table-fixed text-[13px]" data-testid="table-params">

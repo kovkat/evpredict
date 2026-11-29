@@ -1,84 +1,84 @@
 [
  {
-  "scenario": "informative",
+  "scenario": "live",
   "trips": 1200,
   "baseline": {
-   "success_pct": 41.41666666666667,
-   "stranded_pct_of_plans": 57.98816568047338,
-   "below_reserve_pct": 73.28825021132714,
-   "mean_abs_arrival_err_pp": 14.910462117866947
+   "success_pct": 40.5,
+   "stranded_pct_of_plans": 58.91800507185123,
+   "below_reserve_pct": 73.79543533389688,
+   "mean_abs_arrival_err_pp": 14.95014876409043
   },
   "full": {
-   "success_pct": 83.33333333333334,
-   "stranded_pct_of_plans": 12.049252418645562,
-   "below_reserve_pct": 24.450307827616534,
-   "mean_abs_arrival_err_pp": 6.591670022146532
+   "success_pct": 91.5,
+   "stranded_pct_of_plans": 3.430079155672827,
+   "below_reserve_pct": 15.655233069481088,
+   "mean_abs_arrival_err_pp": 6.143435954188352
   },
   "weather": {
-   "success_pct": 83.91666666666666,
-   "stranded_pct_of_plans": 10.963748894783375,
-   "below_reserve_pct": 17.418213969938108,
-   "mean_abs_arrival_err_pp": 5.692180914115111
+   "success_pct": 92.58333333333333,
+   "stranded_pct_of_plans": 1.7683465959328015,
+   "below_reserve_pct": 7.869142351900972,
+   "mean_abs_arrival_err_pp": 5.214666396817057
   },
-  "stranded_only_full": 26,
-  "stranded_only_weather": 19,
-  "mcnemar_p": 0.3712980344710104,
-  "success_diff_pp": 0.5833333333333246,
+  "stranded_only_full": 16,
+  "stranded_only_weather": 3,
+  "mcnemar_p": 0.004425048828125,
+  "success_diff_pp": 1.083333333333325,
   "success_diff_ci95": [
-   -0.5,
-   1.7500000000000002
+   0.33333333333333337,
+   1.9166666666666665
   ],
-  "below_reserve_diff_pp": -6.945863125638406,
+  "below_reserve_diff_pp": -6.868131868131869,
   "below_reserve_diff_ci95": [
-   -9.090909090909092,
-   -4.800817160367722
+   -8.791208791208792,
+   -4.853479853479854
   ],
-  "common_completed": 979,
-  "abs_err_full_pp": 6.612212695218526,
-  "abs_err_weather_pp": 5.725218216088199,
-  "abs_err_wilcoxon_p": 7.32487189137319e-09,
-  "time_diff_min_mean": 1.0770601682226704,
-  "time_wilcoxon_p": 0.13433514019857182
+  "common_completed": 1092,
+  "abs_err_full_pp": 6.108685767676552,
+  "abs_err_weather_pp": 5.218584269250123,
+  "abs_err_wilcoxon_p": 5.648583634142807e-09,
+  "time_diff_min_mean": 1.2301476634153987,
+  "time_wilcoxon_p": 0.10785285190984815
  },
  {
-  "scenario": "random",
+  "scenario": "nofeed",
   "trips": 1200,
   "baseline": {
-   "success_pct": 41.083333333333336,
-   "stranded_pct_of_plans": 58.32628909551987,
-   "below_reserve_pct": 73.28825021132714,
-   "mean_abs_arrival_err_pp": 14.72278876542893
+   "success_pct": 40.5,
+   "stranded_pct_of_plans": 58.91800507185123,
+   "below_reserve_pct": 73.79543533389688,
+   "mean_abs_arrival_err_pp": 14.95014876409043
   },
   "full": {
-   "success_pct": 84.91666666666666,
-   "stranded_pct_of_plans": 10.378188214599826,
-   "below_reserve_pct": 22.427440633245382,
-   "mean_abs_arrival_err_pp": 6.450838648825803
+   "success_pct": 84.41666666666666,
+   "stranded_pct_of_plans": 10.90589270008795,
+   "below_reserve_pct": 22.691292875989447,
+   "mean_abs_arrival_err_pp": 6.310592360379727
   },
   "weather": {
-   "success_pct": 85.41666666666666,
-   "stranded_pct_of_plans": 9.372236958443859,
-   "below_reserve_pct": 16.180371352785148,
-   "mean_abs_arrival_err_pp": 5.499881917795399
+   "success_pct": 85.66666666666667,
+   "stranded_pct_of_plans": 9.106984969053933,
+   "below_reserve_pct": 15.207780725022104,
+   "mean_abs_arrival_err_pp": 5.600254205987781
   },
-  "stranded_only_full": 27,
-  "stranded_only_weather": 21,
-  "mcnemar_p": 0.470879013621712,
-  "success_diff_pp": 0.5000000000000004,
+  "stranded_only_full": 38,
+  "stranded_only_weather": 23,
+  "mcnemar_p": 0.07217743850092258,
+  "success_diff_pp": 1.2500000000000067,
   "success_diff_ci95": [
-   -0.75,
-   1.7500000000000002
+   -0.08333333333333334,
+   2.5833333333333335
   ],
-  "below_reserve_diff_pp": -6.432160804020101,
+  "below_reserve_diff_pp": -6.788247213779128,
   "below_reserve_diff_ci95": [
-   -8.542713567839195,
-   -4.321608040201005
+   -8.915906788247213,
+   -4.761904761904762
   ],
-  "common_completed": 995,
-  "abs_err_full_pp": 6.477684500499977,
-  "abs_err_weather_pp": 5.497084115086033,
-  "abs_err_wilcoxon_p": 4.853178931002158e-10,
-  "time_diff_min_mean": 0.6502132775875068,
-  "time_wilcoxon_p": 0.43123823258773464
+  "common_completed": 987,
+  "abs_err_full_pp": 6.3190049250760945,
+  "abs_err_weather_pp": 5.61599527384272,
+  "abs_err_wilcoxon_p": 1.863866133383031e-06,
+  "time_diff_min_mean": 1.3069438129690882,
+  "time_wilcoxon_p": 0.07461686070640053
  }
 ]

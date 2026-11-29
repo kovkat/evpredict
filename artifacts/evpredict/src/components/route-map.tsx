@@ -5,7 +5,6 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import type { RouteOption, RouteStop } from "@workspace/energy";
-import { num } from "@workspace/energy";
 import { fmt } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 
@@ -14,7 +13,7 @@ export interface MapPlan {
   to: { id: string; name: string; lat: number; lon: number };
   evpredict: RouteOption;
   baseline: RouteOption;
-  corridorStations: { lat: number; lon: number; reliabilityPct: number; maxKw: number; own?: boolean }[];
+  corridorStations: { lat: number; lon: number; state: "up" | "down" | "unknown"; maxKw: number; own?: boolean }[];
 }
 
 type LL = [number, number];
@@ -48,10 +47,11 @@ function splitByStops(line: LL[], stops: RouteStop[]): LL[][] {
 
 function stopHtml(st: RouteStop, n: number) {
   const rows = [
-    `<b>${n}. ${st.own ? "Моя точка" : st.title || "Станція"}</b>${st.town ? ` · ${st.town}` : ""}`,
+    `<b>${n}. ${st.own ? "Моя точка" : st.title || "Станція"}</b>${st.town ? `, ${st.town}` : ""}`,
     `${fmt(st.kmFromStart, 0)} км від старту`,
     `прибуття ${fmt(Math.max(st.socArrivePct, 0), 0)} % → заряд до ${fmt(st.chargeToPct ?? 0, 0)} %`,
-    `${fmt(st.chargeMinutes ?? 0, 0)} хв, ${fmt(st.maxKw ?? 0, 0)} кВт${st.ac ? " AC" : ""}${st.reliabilityPct !== undefined ? ` · надійність ${fmt(st.reliabilityPct, 0)} %` : ""}`,
+    `${fmt(st.chargeMinutes ?? 0, 0)} хв, ${fmt(st.maxKw ?? 0, 0)} кВт${st.ac ? " AC" : ""}`,
+    ...(st.workProbPct !== undefined && !st.own ? [`працюватиме на час прибуття: ${fmt(st.workProbPct, 0)} %`] : []),
     ...(st.waitMinutes !== undefined ? [`черга ≈ ${fmt(st.waitMinutes, 0)} хв (зайнято ${fmt(st.loadPct ?? 0, 0)} % часу)`] : []),
   ];
   return rows.join("<br>");
@@ -71,14 +71,14 @@ export function RouteMap({ plan, reservePct }: { plan: MapPlan; reservePct: numb
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, маршрути OSRM',
     }).addTo(map);
 
-    const rhoMin = num("minReliability") * 100;
+    const STATE = { up: "працює", down: "не працює", unknown: "немає зв'язку" };
     for (const c of plan.corridorStations) {
       if (c.own) {
         L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "", html: `<div style="width:11px;height:11px;background:#f5b800;transform:rotate(45deg);border:1.5px solid ${ink}"></div>`, iconSize: [11, 11] }) })
           .bindTooltip(`Моя точка заряду · ${fmt(c.maxKw, 0)} кВт`).addTo(map);
       } else {
-        L.circleMarker([c.lat, c.lon], { radius: 2.5, weight: 0, fillOpacity: 0.75, fillColor: c.reliabilityPct >= rhoMin ? grey : "#e5484d" })
-          .bindTooltip(`${fmt(c.maxKw, 0)} кВт · надійність ${fmt(c.reliabilityPct, 0)} %`).addTo(map);
+        L.circleMarker([c.lat, c.lon], { radius: 2.5, weight: 0, fillOpacity: 0.8, fillColor: c.state === "down" ? "#e5484d" : c.state === "up" ? "#2f9e64" : grey })
+          .bindTooltip(`${fmt(c.maxKw, 0)} кВт, ${STATE[c.state]}`).addTo(map);
       }
     }
 

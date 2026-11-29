@@ -9,7 +9,7 @@ R = os.path.join(os.path.dirname(__file__), "results")
 rows = []
 for tf, pat in [(0.0, "trips_tf0_seed*.csv"), (0.75, "trips_seed*.csv"), (1.5, "trips_tf150_seed*.csv"), (3.0, "trips_tf300_seed*.csv")]:
     d = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, pat)))])
-    for sc in ["informative", "random"]:
+    for sc in ["live", "nofeed"]:
         x = d[(d.planner == "full") & (d.scenario == sc)]
         f = x[x.planFound == True]
         ok = f[f.completed == True]

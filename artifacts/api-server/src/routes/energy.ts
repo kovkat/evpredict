@@ -14,7 +14,9 @@ import {
   DEFAULT_SAFETY,
   list,
   haversineKm,
-  reliabilityScore,
+  simulatedStatus,
+  isBuilt,
+  kyivHour,
   type StationRecord,
   type VehicleParams,
 } from "@workspace/energy";
@@ -179,17 +181,20 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const relief = b.useRelief !== false;
   const flat = <T extends { elevM?: number }>(p: T) => (relief ? p : { ...p, elevM: 0 });
   // queue scenario, departure hour in Kyiv time
-  const kyivHour = (d: Date) => { const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number); return h + m / 60; };
   const levels = list("queueLoadLevels");
   const load = { none: 0, low: levels[0], high: levels[1], "very-high": levels[2] }[b.queueLoad ?? "none"];
   const outage = (b.outagePct ?? 0) / 100;
   const queue = load > 0 || outage > 0 ? { load, outage, departureHour: kyivHour(departure) } : undefined;
+  const statusAt = new Date();
   const planReq = {
     from: flat(from), to: flat(to), vehicle, ratedVehicle: model.params, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
     socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
     roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, stations: [...STATIONS, ...own].map((s) => (relief ? s : flat(s))),
     queue,
+    // live status of station places now (simulated until operator feeds are connected)
+    status: (s: StationRecord) => simulatedStatus(s, statusAt, { load, outage }).evses,
+    statusLeadH: Math.max(departure.getTime() - statusAt.getTime(), 0) / 3.6e6,
   };
   // road corridor; plan legs are checked against road distances, checked legs become exact,
   // the rest are corrected by the median ratio of real to estimated legs, then the plan is rebuilt
@@ -250,7 +255,7 @@ router.get("/weather", async (req, res, next) => {
   } catch (e) { return next(e); }
 });
 
-// stations with reliability index
+// stations with live status of their places (simulated until operator feeds are connected)
 router.get("/stations/nearby", (req, res) => {
   const parsed = z.object({
     lat: z.coerce.number().min(44).max(53),
@@ -262,19 +267,18 @@ router.get("/stations/nearby", (req, res) => {
   }).safeParse(req.query);
   if (!parsed.success) return badRequest(res, "Вкажіть координати в межах України", z.flattenError(parsed.error));
   const q = parsed.data;
-  const now = new Date(STATIONS_SNAPSHOT);
-  const list = STATIONS.map((s) => ({ s, km: haversineKm(q.lat, q.lon, s.lat, s.lon) }))
+  const now = new Date(), load = list("queueLoadLevels")[0];
+  const found = STATIONS.map((s) => ({ s, km: haversineKm(q.lat, q.lon, s.lat, s.lon) }))
     .filter(({ s, km }) => km <= q.radiusKm && s.maxKw >= q.minKw && (q.dcOnly !== "1" || s.dc)
       && (!q.connector || s.connectors.some((c) => c.toLowerCase() === q.connector!.toLowerCase())))
     .sort((a, b) => a.km - b.km)
     .slice(0, 60)
     .map(({ s, km }) => {
-      const r = reliabilityScore(s, now);
+      const st = simulatedStatus(s, now, { load, outage: 0 });
       return { id: s.id, title: s.title, town: s.town, lat: s.lat, lon: s.lon, maxKw: s.maxKw, dc: s.dc, connectors: s.connectors,
-        points: s.points, statusTypeId: s.statusTypeId, lastVerified: s.lastVerified, checkinsOk: s.checkinsOk, checkinsFailed: s.checkinsFailed,
-        distanceKm: km, reliabilityPct: r.score * 100 };
+        built: isBuilt(s), distanceKm: km, evses: st.evses, statusUpdated: st.updated, simulated: st.simulated };
     });
-  return res.json({ snapshot: STATIONS_SNAPSHOT, total: STATIONS.length, stations: list });
+  return res.json({ snapshot: STATIONS_SNAPSHOT, total: STATIONS.length, stations: found });
 });
 
 export default router;

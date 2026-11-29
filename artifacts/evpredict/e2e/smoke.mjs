@@ -119,7 +119,7 @@ await t("E16 models: learning curve, experiment, parameter registry", async () =
   if ((await p.locator("[data-testid=table-benchmark] tbody tr").count()) < 3) throw new Error("benchmark");
   if (!(await p.textContent("[data-testid=table-weather-benchmark]")).includes("З прогнозом і рельєфом")) throw new Error("weather benchmark");
   const all = await p.locator("[data-testid=table-params] tbody tr").count();
-  await p.selectOption("[data-testid=select-param-group]", "reliability");
+  await p.selectOption("[data-testid=select-param-group]", "status");
   const rel = await p.locator("[data-testid=table-params] tbody tr").count(); if (!(rel > 0 && rel < all)) throw new Error(`${rel}/${all}`);
   await p.screenshot({ path: `${SHOTS}/models.png`, fullPage: true });
 });
@@ -128,9 +128,9 @@ await t("E17 overview shows vehicle, trips, error", async () => {
   const v = await p.textContent("[data-testid=text-metric-mape]"); if (!v.includes("%")) throw new Error(v);
   await p.screenshot({ path: `${SHOTS}/dashboard.png` });
 });
-await t("E18 nearby stations with reliability", async () => {
+await t("E18 nearby stations with live status", async () => {
   await p.click("[data-testid=link-nav-charging]"); await p.waitForSelector("[data-testid=list-stations] > div");
-  await p.check("[data-testid=checkbox-dc-only]"); await p.waitForTimeout(700); await p.waitForSelector("[data-testid=list-stations] > div");
+  await p.check("[data-testid=checkbox-dc-only]"); await p.waitForTimeout(700); await p.waitForSelector("[data-testid=list-stations] > div [data-testid=text-station-status]");
   await p.screenshot({ path: `${SHOTS}/charging.png`, fullPage: true });
 });
 await t("E19 route: car without DC gets an explanation", async () => {

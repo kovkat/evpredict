@@ -3,12 +3,10 @@
 Each parameter is set to a low and a high value (default x0.5 and x1.5, clipped to its valid range;
 special ranges below), the benchmark (research/benchmark/run.ts, 400 trips, seeds 2026-2028) is rerun
 with PARAM_OVERRIDES, and metrics of the full EVPredict planner are compared with the default run.
-The simulated world (station failures, energy) does not depend on the overrides, see run.ts.
+The simulated world (failures of station places, energy) does not depend on the overrides, see run.ts.
 
 Usage (from the repo root): python research/sensitivity/run.py [jobs]
 Output: research/sensitivity/results/oat.csv, oat.json, oat.md; raw runs in research/sensitivity/runs (gitignored).
-With STATIONS=diverse the station-dependent parameters are rerun on a stress registry where every branch of the
-reliability index is used (research/sensitivity/diverse.ts); output files get the suffix _diverse.
 Besides metric changes, each row reports the share of trips whose plan or outcome changed at all ("activity"):
 a parameter with zero activity is not shown to be unimportant, only unused in that world.
 """
@@ -17,9 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).parent
-DIVERSE = os.environ.get("STATIONS") == "diverse"
-SUFFIX = "_diverse" if DIVERSE else ""
-RUNS, RES = HERE / f"runs{SUFFIX}", HERE / "results"
+SUFFIX = ""
+RUNS, RES = HERE / "runs", HERE / "results"
 SEEDS = [2026, 2027, 2028]
 JOBS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 
@@ -30,15 +27,10 @@ reg = json.loads(subprocess.check_output(
      'Object.entries(m.PARAMS).filter(([,p])=>p.origin==="provisional"&&p.plan==="sensitivity").map(([k,p])=>[k,p.value])))))'],
     cwd=ROOT, text=True))
 
-if DIVERSE:  # only parameters that act through the station registry
-    reg = {k: v for k, v in reg.items() if k.startswith("rel") or k in ("minNodeReliability", "minReliability", "failurePenaltyH", "corridorStepsKm")}
-PROB = {k for k in reg if k.startswith("relBase") or k in ("minReliability", "minNodeReliability", "relCheckinOkMax")}
+PROB = {k for k in reg if k in ("minWorkProb",)}
 SPECIAL = {
-    "relClip": ([0.01, 0.9], [0.05, 0.99]),
-    "relSiteMax": (0.95, 0.99),
     "chargeTargets": ([0.6, 0.8], [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]),
     "maxReplans": (1, 5),
-    "relPointsMax": (2, 6),
 }
 
 def scale(v, f, k):
@@ -54,7 +46,7 @@ def run(tag, overrides, seed):
     f = out / f"summary_seed{seed}.json"
     if not f.exists():
         out.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, "OUT": str(out), "PARAM_OVERRIDES": json.dumps(overrides)}  # STATIONS passes through
+        env = {**os.environ, "OUT": str(out), "PARAM_OVERRIDES": json.dumps(overrides)}
         subprocess.run(["node", "--experimental-strip-types", "--no-warnings", "research/benchmark/run.ts", "400", str(seed)],
                        cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
     return json.loads(f.read_text())
@@ -84,7 +76,7 @@ def activity(tag):
     return 100 * changed / total
 
 table = []
-for scenario in ["informative", "random"]:
+for scenario in ["live", "nofeed"]:
     base = per_seed("default", scenario)
     for k, v in reg.items():
         lo, hi = levels(k, v)
@@ -103,7 +95,7 @@ RES.mkdir(exist_ok=True)
 cols = list(table[0].keys())
 q = lambda c, x: f'"{x}"' if c in ("value", "default") else str(x)
 (RES / f"oat{SUFFIX}.csv").write_text("\n".join([",".join(cols)] + [",".join(q(c, r[c]) for c in cols) for r in table]) + "\n")
-mean_base = {sc: {m: sum(r[m] for r in per_seed("default", sc).values()) / len(SEEDS) for m in METRICS} for sc in ["informative", "random"]}
+mean_base = {sc: {m: sum(r[m] for r in per_seed("default", sc).values()) / len(SEEDS) for m in METRICS} for sc in ["live", "nofeed"]}
 (RES / f"oat{SUFFIX}.json").write_text(json.dumps({"seeds": SEEDS, "trips_per_seed": 400, "planner": "full", "default": mean_base, "rows": table}, indent=1, ensure_ascii=False) + "\n")
 
 # summary: largest change over both levels and scenarios; practical threshold
