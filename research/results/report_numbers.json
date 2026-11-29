@@ -1,0 +1,99 @@
+{
+  "generated": "2026-11-19T14:17:21.516Z",
+  "shapley": {
+    "input": {
+      "vehicle": "nissan-leaf-40",
+      "sohPct": 88,
+      "k": 1.12,
+      "cityKm": 10,
+      "highwayKm": 80,
+      "highwaySpeedKmh": 110,
+      "tempC": -5,
+      "elevGainM": 150,
+      "elevLossM": 120
+    },
+    "forecastKWh": 23.24,
+    "referenceKWh": 9.37,
+    "contributions": {
+      "швидкість": 5.65,
+      "погода (температура, вітер)": 3.37,
+      "рельєф": 0.42,
+      "розгони і гальмування": 2.62,
+      "ваш стиль водіння": 1.81
+    },
+    "additivityErrorKWh": 0,
+    "explanation": [
+      "Швидкість додає 5,7 кВт·год (17 % заряду): на 110 км/год аеродинамічний опір значно більший, ніж на 70 км/год.",
+      "Погода (температура, вітер) додає 3,4 кВт·год (10 % заряду): при −5 °C енергія йде на обігрів салону і батареї.",
+      "Розгони і гальмування додають 2,6 кВт·год (8 % заряду): кожен розгін після світлофора витрачає енергію, яку рекуперація повертає лише частково."
+    ]
+  },
+  "reliability": {
+    "snapshot": "2026-10-10",
+    "stations": 572,
+    "dcStations": 524,
+    "median": 0.75,
+    "q1": 0.75,
+    "q3": 0.85,
+    "min": 0.02,
+    "max": 0.98,
+    "belowRhoMin": 5,
+    "belowExclusion": 3,
+    "withCheckins": 3,
+    "byStatus": [
+      [
+        "30",
+        3
+      ],
+      [
+        "50",
+        520
+      ],
+      [
+        "150",
+        1
+      ]
+    ]
+  },
+  "routes": [
+    {
+      "vehicle": "nissan-leaf-40",
+      "pairs": 462,
+      "found": 101,
+      "risky": 291,
+      "noPlan": 70,
+      "meanStops": 3.47,
+      "medianMs": 13.31,
+      "p95Ms": 333.68,
+      "maxMs": 1071.51
+    },
+    {
+      "vehicle": "kia-niro-ev-64",
+      "pairs": 462,
+      "found": 393,
+      "risky": 49,
+      "noPlan": 20,
+      "meanStops": 3.48,
+      "medianMs": 9.26,
+      "p95Ms": 235.45,
+      "maxMs": 971.28
+    },
+    {
+      "vehicle": "tesla-model-3-sr",
+      "pairs": 462,
+      "found": 372,
+      "risky": 70,
+      "noPlan": 20,
+      "meanStops": 3.81,
+      "medianMs": 7.69,
+      "p95Ms": 202.98,
+      "maxMs": 727.99
+    }
+  ],
+  "perf": {
+    "forecastMedianMs": 0.029,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "node": "v22.23.5"
+  }
+}
