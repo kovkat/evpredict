@@ -8,8 +8,12 @@
 //   calibrated   fitted on synthetic histories, checked on VED (research/calibration)
 //   convention   statistical convention
 //   definition   reference value or setting, no effect on accuracy
-//   provisional  no direct source, checked by sensitivity analysis (research/sensitivity)
+//   provisional  model assumption without a direct source, checked by sensitivity analysis (research/sensitivity)
+// level:
+//   model        default: drives the forecast or the plan
+//   setting      explanation reference, what-if and baseline settings, user defaults, numerical tolerances
 
+export type Level = "model" | "setting";
 export type Origin = "physical" | "regulation" | "literature" | "derived" | "calibrated" | "convention" | "definition" | "provisional";
 export type Plan = "sensitivity";
 export type Group =
@@ -22,6 +26,7 @@ export interface ParamDef {
   value: number | readonly number[];
   unit: string;
   group: Group;
+  level?: Level;
   origin: Origin;
   plan?: Plan;
   ref?: string;
@@ -48,18 +53,18 @@ export const PARAMS = {
   regenEff: { symbol: "η_r", name: "ККД рекуперації (колесо → батарея)", value: 0.75, unit: "", group: "vehicle", origin: "derived", ref: FIORI, note: "0,92 · 0,91 · 0,898, де 0,898 – частка рекуперації exp(−0,0411/|a|), зважена за енергією гальмування циклу WLTC 3b (research/params/wltc.py)" },
   auxBasePower: { symbol: "P_0", name: "базова потужність допоміжних систем", value: 185, unit: "Вт", group: "vehicle", origin: "literature", ref: DOE, note: "середнє інших навантажень двох BEV при 22 °C без клімат-системи (research/params/hvac_fit.py)" },
   hvacPerDegree: { symbol: "h", name: "приріст потужності клімат-системи на 1 °C", value: 87, unit: "Вт/°C", group: "vehicle", origin: "derived", ref: DOE, note: "МНК без вільного члена за 8 вимірюваннями при −18…35 °C, RMSE 351 Вт (research/params/hvac_fit.py)" },
-  sohMinPct: { symbol: "SoH_min", name: "нижня межа SoH, яку приймає система", value: 40, unit: "%", group: "vehicle", origin: "definition" },
+  sohMinPct: { symbol: "SoH_min", name: "нижня межа SoH, яку приймає система", value: 40, unit: "%", group: "vehicle", level: "setting", origin: "definition" },
 
   // trip parts
   citySpeed: { symbol: "v_city", name: "типова швидкість частини поїздки містом", value: 34, unit: "км/год", group: "trip", origin: "derived", ref: WLTP, note: "середня швидкість руху без простоїв у міському циклі WLTP (research/params/wltc.py)" },
   suburbanSpeed: { symbol: "v_sub", name: "типова швидкість частини поїздки приміською дорогою", value: 61, unit: "км/год", group: "trip", origin: "derived", ref: WLTP, note: "середня швидкість руху без простоїв у фазі High (research/params/wltc.py)" },
-  highwaySpeed: { symbol: "v_hw", name: "типова швидкість частини поїздки трасою", value: 110, unit: "км/год", group: "trip", origin: "regulation", ref: `${PDR}, п. 12.6: дороги з окремими проїзними частинами` },
+  highwaySpeed: { symbol: "v_hw", name: "сценарна швидкість частини поїздки трасою", value: 110, unit: "км/год", group: "trip", origin: "regulation", ref: `${PDR}, п. 12.6: дороги з окремими проїзними частинами`, note: "дозволена, а не виміряна типова швидкість; фактичну швидкість водій задає сам" },
   cityStops: { symbol: "n_city", name: "розгони з місця на 1 км у місті", value: 4.52, unit: "1/км", group: "trip", origin: "derived", ref: WLTP, note: "еквівалентна кількість розгонів з місця на 1 км: дає ту саму позитивну кінетичну енергію (PKE), що й міський цикл WLTP при v_city: n = PKE·1000/v² (research/params/wltc.py)" },
   suburbanStops: { symbol: "n_sub", name: "розгони з місця на 1 км на приміській дорозі", value: 0.93, unit: "1/км", group: "trip", origin: "derived", ref: WLTP, note: "еквівалентна кількість розгонів з місця на 1 км: дає ту саму позитивну кінетичну енергію (PKE), що й фаза High при v_sub (research/params/wltc.py)" },
   highwayStops: { symbol: "n_hw", name: "розгони з місця на 1 км на трасі", value: 0.27, unit: "1/км", group: "trip", origin: "derived", ref: WLTP, note: "еквівалентна кількість розгонів з місця на 1 км: дає ту саму позитивну кінетичну енергію (PKE), що й фаза Extra-high при v_hw (research/params/wltc.py)" },
 
   // personalization
-  ewmaAlpha: { symbol: "α", name: "коефіцієnt експоненційного згладжування k", value: 0.2, unit: "", group: "personalization", origin: "calibrated", note: "на синтетиці MAPE у межах 0,1 п. п. від найкращої для α = 0,2…0,4; серед них на перевірних авто VED найменша при 0,2 (21,4 % проти 21,8 % при 0,3); на тестових авто VED 25,8 %" },
+  ewmaAlpha: { symbol: "α", name: "коефіцієнт експоненційного згладжування k", value: 0.2, unit: "", group: "personalization", origin: "calibrated", note: "на синтетиці MAPE у межах 0,1 п. п. від найкращої для α = 0,2…0,4; серед них на перевірних авто VED найменша при 0,2 (21,4 % проти 21,8 % при 0,3); на тестових авто VED 25,8 %" },
   ratioClip: { symbol: "[k_min; k_max]", name: "межі відношення «факт / модель» при оновленні k", value: [0.5, 2], unit: "", group: "personalization", origin: "calibrated", note: "запобіжник від помилок введення: на синтетиці й тестових авто VED межі від [0,67; 1,5] і ширші змінюють MAPE не більше ніж на 0,05 п. п.; на тестових авто VED поза межами 4,9 % поїздок" },
   minSocDropPct: { symbol: "ΔSoC_min", name: "мінімальне зниження SoC для навчання", value: 5, unit: "п. п.", group: "personalization", origin: "derived",
     note: "покази SoC цілі (крок 1 %), тож похибка різниці до 1 п. п.; за зниження на 5 п. п. похибка фактичної енергії не перевищує 20 %" },
@@ -76,20 +81,20 @@ export const PARAMS = {
   safetyDefault: { symbol: "σ_0", name: "запас без достатньої історії", value: 1.32, unit: "", group: "forecast", origin: "calibrated", note: "квантиль 0,9 відношення «факт / модель» перших поїздок синтетичних водіїв (r_hi); на тестових авто VED покриває 81,5 % поїздок" },
   safetyQuantile: { symbol: "q_σ", name: "квантиль відношень для запасу σ", value: 0.9, unit: "", group: "forecast", origin: "convention", note: "верхня межа 80-відсоткового інтервалу" },
   safetyClip: { symbol: "[σ_min; σ_max]", name: "межі запасу σ", value: [1.03, 1.5], unit: "", group: "forecast", origin: "calibrated", note: "σ_min – як w_hi; на синтетиці межі не досягаються; на тестових авто VED σ упирається в σ_max у 46 % прогнозів, а частка поїздок у межах прогноз·σ – 92,0 %" },
-  arriveReserveDefaultPct: { symbol: "s_min", name: "типовий резерв заряду при прибутті", value: 10, unit: "%", group: "forecast", origin: "definition", note: "налаштування користувача" },
+  arriveReserveDefaultPct: { symbol: "s_min", name: "типовий резерв заряду при прибутті", value: 10, unit: "%", group: "forecast", level: "setting", origin: "definition", note: "налаштування користувача" },
 
   // Shapley explanation
-  referenceSpeed: { symbol: "v_0", name: "еталонна швидкість пояснення", value: 70, unit: "км/год", group: "explanation", origin: "definition", note: "на прогноз не впливає" },
-  referenceTemp: { symbol: "T_0", name: "еталонна температура пояснення", value: 20, unit: "°C", group: "explanation", origin: "definition", note: "на прогноз не впливає" },
+  referenceSpeed: { symbol: "v_0", name: "еталонна швидкість пояснення", value: 70, unit: "км/год", group: "explanation", level: "setting", origin: "definition", note: "на прогноз не впливає" },
+  referenceTemp: { symbol: "T_0", name: "еталонна температура пояснення", value: 20, unit: "°C", group: "explanation", level: "setting", origin: "definition", note: "на прогноз не впливає" },
 
   // what-if scenarios
-  whatIfHighwayFloor: { symbol: "", name: "нижня межа швидкості в сценарії «повільніше трасою»", value: 90, unit: "км/год", group: "what-if", origin: "regulation", ref: `${PDR}, п. 12.6: інші дороги поза населеними пунктами` },
-  whatIfHighwayDrop: { symbol: "", name: "зниження швидкості трасою в сценарії", value: 20, unit: "км/год", group: "what-if", origin: "definition" },
-  whatIfSlowerShare: { symbol: "", name: "множник швидкості в сценарії «усі ділянки повільніше»", value: 0.9, unit: "", group: "what-if", origin: "definition" },
-  whatIfEcoHvacShare: { symbol: "", name: "множник потужності клімат-системи в економному режимі", value: 0.5, unit: "", group: "what-if", origin: "definition" },
-  whatIfClimateDelta: { symbol: "", name: "відхилення від T_c, з якого пропонується економний режим", value: 5, unit: "°C", group: "what-if", origin: "definition" },
-  whatIfColdTemp: { symbol: "", name: "температура, нижче якої пропонується денний виїзд", value: 10, unit: "°C", group: "what-if", origin: "definition" },
-  whatIfWarmerBy: { symbol: "", name: "потепління в сценарії денного виїзду", value: 6, unit: "°C", group: "what-if", origin: "definition" },
+  whatIfHighwayFloor: { symbol: "", name: "нижня межа швидкості в сценарії «повільніше трасою»", value: 90, unit: "км/год", group: "what-if", level: "setting", origin: "regulation", ref: `${PDR}, п. 12.6: інші дороги поза населеними пунктами` },
+  whatIfHighwayDrop: { symbol: "", name: "зниження швидкості трасою в сценарії", value: 20, unit: "км/год", group: "what-if", level: "setting", origin: "definition" },
+  whatIfSlowerShare: { symbol: "", name: "множник швидкості в сценарії «усі ділянки повільніше»", value: 0.9, unit: "", group: "what-if", level: "setting", origin: "definition" },
+  whatIfEcoHvacShare: { symbol: "", name: "множник потужності клімат-системи в економному режимі", value: 0.5, unit: "", group: "what-if", level: "setting", origin: "definition" },
+  whatIfClimateDelta: { symbol: "", name: "відхилення від T_c, з якого пропонується економний режим", value: 5, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
+  whatIfColdTemp: { symbol: "", name: "температура, нижче якої пропонується денний виїзд", value: 10, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
+  whatIfWarmerBy: { symbol: "", name: "потепління в сценарії денного виїзду", value: 6, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
 
   // station reliability index
   relBaseWorking: { symbol: "b(працює)", name: "базове значення: станція працює", value: 0.85, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
@@ -105,14 +110,14 @@ export const PARAMS = {
   relCheckinOkMax: { symbol: "Δ_ok", name: "найбільший сумарний внесок відгуків «зарядився»", value: 0.06, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
   relCheckinFail: { symbol: "β_fail", name: "внесок одного відгуку «не вдалося»", value: -0.15, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
   relClip: { symbol: "[ρ_lo; ρ_hi]", name: "межі індексу однієї точки", value: [0.02, 0.97], unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
-  relSiteMax: { symbol: "ρ_max", name: "верхня межа індексу станції", value: 0.98, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
+  relSiteMax: { symbol: "ρ_rel,max", name: "верхня межа індексу станції", value: 0.98, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
   relPointsGamma: { symbol: "γ", name: "внесок кожної додаткової точки заряджання", value: 0.5, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
   relPointsMax: { symbol: "n_max", name: "кількість точок, після якої індекс не зростає", value: 4, unit: "", group: "reliability", origin: "provisional", plan: "sensitivity" },
 
   // corridor graph
   circuity: { symbol: "κ", name: "коефіцієнт непрямолінійності доріг", value: 1.25, unit: "", group: "graph", origin: "derived", ref: "OSRM, мережа OpenStreetMap (ODbL), 22 обласні центри України", note: "медіана 1,255 (IQR 1,18–1,31) для 462 пар міст (research/params/circuity.ts)" },
   corridorStepsKm: { symbol: "w", name: "ширини коридору пошуку станцій", value: [30, 60, 100], unit: "км", group: "graph", origin: "provisional", plan: "sensitivity" },
-  corridorAlongMarginKm: { symbol: "", name: "допуск розташування станції до A і після B", value: 10, unit: "км", group: "graph", origin: "provisional", plan: "sensitivity" },
+  corridorAlongMarginKm: { symbol: "", name: "допуск розташування станції до A і після B", value: 10, unit: "км", group: "graph", level: "setting", origin: "provisional", plan: "sensitivity" },
   minNodeReliability: { symbol: "ρ_excl", name: "мінімальний індекс станції для включення в граф", value: 0.05, unit: "", group: "graph", origin: "provisional", plan: "sensitivity" },
   ownStationReliability: { symbol: "ρ_own", name: "індекс надійності власної точки заряду користувача", value: 1, unit: "", group: "graph", origin: "definition", note: "точку позначає сам користувач і відповідає за її роботу; відкритих даних про неї немає" },
   defaultStationKw: { symbol: "P_def", name: "потужність станції, якщо її не вказано в реєстрі", value: 120, unit: "кВт", group: "graph", origin: "derived", note: "медіана потужності 524 DC-станцій знімка OCM (research/params/dc_power.py)" },
@@ -121,38 +126,38 @@ export const PARAMS = {
   edgeSpeedCity: { symbol: "V_city", name: "швидкість на коротких (міських) ребрах", value: 50, unit: "км/год", group: "graph", origin: "regulation", ref: `${PDR}, п. 12.4: населені пункти` },
   edgeStopsHighway: { symbol: "n_hw,e", name: "розгони з місця на 1 км на трасових ребрах", value: 0.4, unit: "1/км", group: "graph", origin: "derived", ref: WLTP, note: "еквівалентна кількість розгонів з місця на 1 км: дає ту саму позитивну кінетичну енергію (PKE), що й фаза Extra-high при V_hw (research/params/wltc.py)" },
   edgeStopsCity: { symbol: "n_city,e", name: "розгони з місця на 1 км на міських ребрах", value: 2.09, unit: "1/км", group: "graph", origin: "derived", ref: WLTP, note: "еквівалентна кількість розгонів з місця на 1 км: дає ту саму позитивну кінетичну енергію (PKE), що й міський цикл WLTP при V_city (research/params/wltc.py)" },
-  maxEdgeKm: { symbol: "", name: "найбільша довжина ребра", value: 700, unit: "км", group: "graph", origin: "derived", note: "перевищує запас ходу будь-якого автомобіля довідника; ребра довші не можуть увійти в план" },
-  edgePruneFactor: { symbol: "", name: "множник оптимістичної оцінки споживання для відсікання ребер", value: 0.5, unit: "", group: "graph", origin: "derived", note: "нижня межа споживання; відсікаються лише ребра, недосяжні за будь-яких умов" },
+  maxEdgeKm: { symbol: "", name: "найбільша довжина ребра", value: 700, unit: "км", group: "graph", level: "setting", origin: "derived", note: "перевищує запас ходу будь-якого автомобіля довідника; ребра довші не можуть увійти в план" },
+  edgePruneFactor: { symbol: "", name: "множник оптимістичної оцінки споживання для відсікання ребер", value: 0.5, unit: "", group: "graph", level: "setting", origin: "derived", note: "нижня межа споживання; відсікаються лише ребра, недосяжні за будь-яких умов" },
 
   // plan search
   chargeTargets: { symbol: "Σ", name: "допустимі рівні заряджання", value: [0.5, 0.6, 0.7, 0.8, 0.9], unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   minChargeIncrement: { symbol: "δ", name: "мінімальний приріст заряду на зупинці", value: 0.05, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
-  socTolerance: { symbol: "ε", name: "допуск порівняння заряду в домінуванні міток", value: 0.005, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
+  socTolerance: { symbol: "ε", name: "допуск порівняння заряду в домінуванні міток", value: 0.005, unit: "", group: "search", level: "setting", origin: "provisional", plan: "sensitivity" },
   minReliability: { symbol: "ρ_min", name: "мінімальний індекс станції для зупинки", value: 0.5, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   failurePenaltyH: { symbol: "T_f", name: "очікувана втрата часу, якщо станція не працює", value: 0.75, unit: "год", group: "search", origin: "provisional", plan: "sensitivity" },
   stationArrivalReserve: { symbol: "r", name: "додатковий резерв при прибутті на станцію", value: 0.1, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
-  heuristicSpeed: { symbol: "V_max", name: "швидкість в евристиці A*", value: 90, unit: "км/год", group: "search", origin: "derived", note: "дорівнює найбільшій швидкості на ребрах, тож оцінка не завищує час" },
+  heuristicSpeed: { symbol: "V_max", name: "швидкість в евристиці A*", value: 90, unit: "км/год", group: "search", level: "setting", origin: "derived", note: "дорівнює найбільшій швидкості на ребрах, тож оцінка не завищує час" },
 
   // charging
   chargeCurveGeneric: { symbol: "f(s)", name: "частка найбільшої DC-потужності при SoC 0, 10, …, 100 %, якщо крива автомобіля невідома", value: [1, 1, 1, 1, 1, 1, 0.83, 0.67, 0.5, 0.35, 0.2], unit: "", group: "charging", origin: "derived", ref: OED, note: "медіана нормованих кривих 876 автомобілів (research/params/oed_vehicles.py)" },
   connectMinutes: { symbol: "", name: "час на під'єднання й оплату", value: 5, unit: "хв", group: "charging", origin: "provisional", plan: "sensitivity" },
-  chargeStep: { symbol: "", name: "крок чисельного інтегрування часу заряджання", value: 0.01, unit: "", group: "charging", origin: "derived", note: "відповідає кроку показу SoC" },
+  chargeStep: { symbol: "", name: "крок чисельного інтегрування часу заряджання", value: 0.01, unit: "", group: "charging", level: "setting", origin: "derived", note: "відповідає кроку показу SoC" },
 
   // station queue (M/G/c)
   queueServiceMin: { symbol: "S", name: "середній час, протягом якого авто займає зарядне місце DC-станції", value: 34.4, unit: "хв", group: "queue", origin: "derived", ref: UK_RAPIDS, note: "середня тривалість підключення сесій до 180 хв (99 % з 108 746 сесій, довші – авто, залишені підключеними); за межі 90–240 хв – 30,7–35,3 хв (research/params/queue_uk.py)" },
   queueServiceCv2: { symbol: "c_s²", name: "квадрат коефіцієнта варіації часу обслуговування", value: 0.545, unit: "", group: "queue", origin: "derived", ref: UK_RAPIDS, note: "ті самі сесії; входить у наближення Аллена – Каннена для черги M/G/c" },
-  queueProfile: { symbol: "g(h)", name: "добовий профіль завантаженості DC-станцій (година 0–23, середнє = 1)", value: [0.189, 0.166, 0.114, 0.099, 0.082, 0.122, 0.224, 0.471, 0.92, 1.531, 1.821, 1.93, 2.06, 2.044, 1.982, 1.773, 1.691, 1.545, 1.518, 1.298, 0.98, 0.684, 0.452, 0.302], unit: "", group: "queue", origin: "derived", ref: UK_RAPIDS, note: "частка часу, коли місце зайняте, у кожну годину доби, нормована на середнє (218 станцій з даними ≥ 60 діб)" },
+  queueProfile: { symbol: "g(h)", name: "добовий профіль завантаженості DC-станцій (година 0–23, середнє = 1)", value: [0.189, 0.166, 0.114, 0.099, 0.082, 0.122, 0.224, 0.471, 0.92, 1.531, 1.821, 1.93, 2.06, 2.044, 1.982, 1.773, 1.691, 1.545, 1.518, 1.298, 0.98, 0.684, 0.452, 0.302], unit: "", group: "queue", origin: "derived", ref: UK_RAPIDS, note: "частка часу, коли місце зайняте, у кожну годину доби, нормована на середнє (218 станцій з даними ≥ 60 діб); відкритих погодинних даних по Україні немає, тому профіль Великої Британії є основою сценарного моделювання" },
   queueLoadLevels: { symbol: "u", name: "сценарії середньої завантаженості станцій: низька, висока, дуже висока", value: [0.0342, 0.097, 0.2015], unit: "", group: "queue", origin: "derived", ref: UK_RAPIDS, note: "середнє, 90-й процентиль і максимум частки часу зайнятості станцій; рівня для України немає, тому це сценарії" },
-  queueRhoMax: { symbol: "ρ_max", name: "найбільше завантаження місця в моделі черги", value: 0.95, unit: "", group: "queue", origin: "definition", note: "за ρ ≥ 1 черга нескінченна; обмеження лише робить модель стаціонарною" },
+  queueRhoMax: { symbol: "ρ_q,max", name: "найбільше завантаження місця в моделі черги", value: 0.95, unit: "", group: "queue", origin: "definition", note: "за ρ ≥ 1 черга нескінченна; обмеження лише робить модель стаціонарною" },
 
   // baseline planner
-  baselineSpeed: { symbol: "", name: "швидкість для паспортного питомого споживання", value: 90, unit: "км/год", group: "baseline", origin: "regulation", ref: `${PDR}, п. 12.6` },
-  baselineTemp: { symbol: "", name: "температура для паспортного питомого споживання", value: 23, unit: "°C", group: "baseline", origin: "regulation", ref: "Регламент (ЄС) 2017/1151, дод. XXI, піддод. 6: випробування Type 1 за 23 °C" },
-  baselineChargeTo: { symbol: "", name: "рівень заряджання на кожній зупинці", value: 0.8, unit: "", group: "baseline", origin: "definition", note: "правило базового планувальника: заряджати до 80 %, після чого потужність більшості автомобілів падає (див. chargeCurveGeneric)" },
+  baselineSpeed: { symbol: "", name: "швидкість для паспортного питомого споживання", value: 90, unit: "км/год", group: "baseline", level: "setting", origin: "regulation", ref: `${PDR}, п. 12.6` },
+  baselineTemp: { symbol: "", name: "температура для паспортного питомого споживання", value: 23, unit: "°C", group: "baseline", level: "setting", origin: "regulation", ref: "Регламент (ЄС) 2017/1151, дод. XXI, піддод. 6: випробування Type 1 за 23 °C" },
+  baselineChargeTo: { symbol: "", name: "рівень заряджання на кожній зупинці", value: 0.8, unit: "", group: "baseline", level: "setting", origin: "definition", note: "правило базового планувальника: заряджати до 80 %, після чого потужність більшості автомобілів падає (див. chargeCurveGeneric)" },
 
   // replanning
-  replanDeviation: { symbol: "Δ_rep", name: "відхилення заряду від плану, що запускає перепланування", value: 0.05, unit: "", group: "replanning", origin: "provisional", plan: "sensitivity" },
-  maxReplans: { symbol: "", name: "найбільша кількість перепланувань за поїздку", value: 3, unit: "", group: "replanning", origin: "provisional", plan: "sensitivity" },
+  replanDeviation: { symbol: "Δ_rep", name: "відхилення заряду від плану, що запускає перепланування", value: 0.05, unit: "", group: "replanning", level: "setting", origin: "provisional", plan: "sensitivity" },
+  maxReplans: { symbol: "", name: "найбільша кількість перепланувань за поїздку", value: 3, unit: "", group: "replanning", level: "setting", origin: "provisional", plan: "sensitivity" },
 } satisfies Record<string, ParamDef>;
 
 export type ParamId = keyof typeof PARAMS;

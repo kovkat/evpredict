@@ -21,18 +21,23 @@ const GROUPS: Record<string, string> = {
   physics: "Фізичні сталі і клімат-система", vehicle: "Типові параметри автомобіля", trip: "Типові частини поїздки",
   personalization: "Персоналізація", forecast: "Інтервал прогнозу і запас σ", explanation: "Пояснення",
   "what-if": "Сценарії «що буде, якщо»", reliability: "Індекс надійності станцій", graph: "Граф коридору",
-  search: "Пошук плану", charging: "Заряджання", baseline: "Простий планувальник", replanning: "Перепланування",
+  search: "Пошук плану", charging: "Заряджання", queue: "Черга на станціях", baseline: "Простий планувальник", replanning: "Перепланування",
 };
-const ORIGIN: Record<ParamDef["origin"], { label: string; cls: string }> = {
-  physical: { label: "фізична стала", cls: "text-[hsl(var(--primary))]" },
-  regulation: { label: "норматив", cls: "text-[hsl(var(--primary))]" },
-  literature: { label: "дослідження", cls: "text-[hsl(var(--primary))]" },
-  calibrated: { label: "калібровано", cls: "text-[hsl(var(--primary))]" },
-  derived: { label: "виведено", cls: "text-[hsl(var(--primary))]" },
-  convention: { label: "статистична домовленість", cls: "text-[hsl(var(--info))]" },
-  definition: { label: "визначення", cls: "text-[hsl(var(--info))]" },
-  provisional: { label: "аналіз чутливості", cls: "text-[hsl(var(--warn))]" },
+// order = strength of justification
+const ORIGIN: Record<ParamDef["origin"], { label: string; hint: string; tone: string }> = {
+  physical: { label: "фізична стала", hint: "загальновідоме значення", tone: "ok" },
+  regulation: { label: "норматив", hint: "нормативний документ", tone: "ok" },
+  literature: { label: "дослідження", hint: "опубліковане дослідження", tone: "ok" },
+  derived: { label: "з даних", hint: "власний розрахунок за відкритими даними", tone: "ok" },
+  calibrated: { label: "калібровано", hint: "підібрано на синтетиці, перевірено на VED", tone: "primary" },
+  convention: { label: "домовленість", hint: "статистична домовленість", tone: "info" },
+  definition: { label: "визначення", hint: "налаштування, на точність не впливає", tone: "info" },
+  provisional: { label: "припущення", hint: "прямого джерела немає, вплив перевірено зміною ±50 %", tone: "warn" },
 };
+const TONE: Record<string, string> = {
+  ok: "bg-[hsl(var(--ok)/.16)]", primary: "bg-[hsl(var(--primary)/.14)]", info: "bg-[hsl(var(--info)/.16)]", warn: "bg-[hsl(var(--accent)/.3)]",
+};
+const LEVELS = { model: "Параметри моделей", setting: "Налаштування і технічні", all: "Усі параметри" } as const;
 const PLANNERS: Record<string, string> = {
   naive: "Пряма поїздка без енергетичних обмежень", baseline: "Дейкстра з постійним споживанням", physics: "EVPredict: фізична модель",
   personal: "+ персоналізація і запас σ", full: "+ надійність станцій і перепланування",
@@ -49,10 +54,13 @@ export function ModelsPage() {
   const trips = useTrips(vehicle?.vehicleId);
   const { summary } = usePersonalization(vehicle, trips);
   const [group, setGroup] = useState("all");
+  const [level, setLevel] = useState<keyof typeof LEVELS>("model");
 
   const params = Object.entries(PARAMS) as [string, ParamDef][];
-  const counts = params.reduce<Record<string, number>>((m, [, p]) => { m[p.origin] = (m[p.origin] ?? 0) + 1; return m; }, {});
-  const shown = params.filter(([, p]) => group === "all" || p.group === group);
+  const inLevel = params.filter(([, p]) => level === "all" || (p.level ?? "model") === level);
+  const counts = inLevel.reduce<Record<string, number>>((m, [, p]) => { m[p.origin] = (m[p.origin] ?? 0) + 1; return m; }, {});
+  const shown = inLevel.filter(([, p]) => group === "all" || p.group === group);
+  const groups = Object.entries(GROUPS).filter(([g]) => inLevel.some(([, p]) => p.group === g));
 
   // rolling error (10 trips) with and without personalization
   const curve = useMemo(() => {
@@ -151,17 +159,36 @@ export function ModelsPage() {
       </div>
 
       <Surface className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] px-5 py-4 md:flex-row md:items-center md:justify-between">
-          <div>
+        <div className="border-b border-[hsl(var(--border))] px-5 py-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="text-[17px] font-semibold">Реєстр параметрів</div>
-            <div className="mt-0.5 text-[12px] text-dim">
-              {Object.entries(counts).map(([o, n]) => `${ORIGIN[o as ParamDef["origin"]].label}: ${n}`).join("; ")}. Попередні значення використовуються до калібрування.
+            <div className="flex flex-wrap gap-2">
+              <div role="radiogroup" aria-label="Рівень" className="flex rounded-[10px] bg-[hsl(var(--secondary))] p-1">
+                {(Object.keys(LEVELS) as (keyof typeof LEVELS)[]).map((l) => (
+                  <button key={l} type="button" role="radio" aria-checked={level === l} data-testid={`button-param-level-${l}`}
+                    onClick={() => { setLevel(l); setGroup("all"); }}
+                    className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors ${level === l ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-[0_1px_2px_hsl(218_45%_20%/.12)]" : "text-dim hover:text-[hsl(var(--foreground))]"}`}>
+                    {LEVELS[l]} <span className="num text-dim">{params.filter(([, p]) => l === "all" || (p.level ?? "model") === l).length}</span>
+                  </button>
+                ))}
+              </div>
+              <select aria-label="Група параметрів" className="select-field md:w-60" value={group} onChange={(e) => setGroup(e.target.value)} data-testid="select-param-group">
+                <option value="all">Усі групи</option>
+                {groups.map(([g, l]) => <option key={g} value={g}>{l}</option>)}
+              </select>
             </div>
           </div>
-          <select aria-label="Група параметрів" className="select-field md:w-64" value={group} onChange={(e) => setGroup(e.target.value)} data-testid="select-param-group">
-            <option value="all">Усі групи</option>
-            {Object.entries(GROUPS).map(([g, l]) => <option key={g} value={g}>{l}</option>)}
-          </select>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]" aria-label="Походження значень">
+            {(Object.keys(ORIGIN) as ParamDef["origin"][]).filter((o) => counts[o]).map((o) => (
+              <li key={o} className="flex items-center gap-1.5" title={ORIGIN[o].hint}>
+                <span className={`rounded px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))] ${TONE[ORIGIN[o].tone]}`}>{ORIGIN[o].label}</span>
+                <span className="text-dim">{ORIGIN[o].hint}, <span className="num">{counts[o]}</span></span>
+              </li>
+            ))}
+          </ul>
+          {(group === "reliability" || group === "all") && level !== "setting" && (
+            <p className="mt-2 text-[12.5px] text-dim">Індекс надійності станцій – евристична оцінка за ознаками реєстру, а не виміряна ймовірність роботи.</p>
+          )}
         </div>
         <div className="max-h-[520px] overflow-auto" tabIndex={0} role="region" aria-label="Реєстр параметрів">
           <table className="w-full min-w-[760px] table-fixed text-[13px]" data-testid="table-params">
@@ -180,8 +207,8 @@ export function ModelsPage() {
                   <td className="px-5 py-2 num [overflow-wrap:anywhere]">{p.symbol || "–"}</td>
                   <td className="px-3 py-2">{p.name}</td>
                   <td className="px-3 py-2 text-right num">{valueOf(p)}</td>
-                  <td className="px-5 py-2 [overflow-wrap:anywhere]"><span className={ORIGIN[p.origin].cls}>{ORIGIN[p.origin].label}</span>
-                    <span className="text-dim">{p.origin === "provisional" ? ". Прямого джерела немає, вплив перевірено зміною ±50 %" : p.ref ? `. ${p.ref}` : p.note ? `. ${p.note}` : ""}</span></td>
+                  <td className="px-5 py-2 [overflow-wrap:anywhere]"><span className={`mr-1.5 rounded px-1.5 py-0.5 text-[12px] font-medium text-[hsl(var(--foreground))] ${TONE[ORIGIN[p.origin].tone]}`}>{ORIGIN[p.origin].label}</span>
+                    <span className="text-dim">{p.origin === "provisional" ? "перевірено зміною ±50 %" : [p.ref, p.note && p.note[0].toUpperCase() + p.note.slice(1)].filter(Boolean).join(". ")}</span></td>
                 </tr>
               ))}
             </tbody>

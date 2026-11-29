@@ -23,7 +23,7 @@ const origin = (p: ParamDef) => {
     case "calibrated": return `калібровано: ${p.note}`;
     case "convention": return `статистична домовленість${p.note ? `: ${p.note}` : ""}${p.ref ? ` [${p.ref}]` : ""}`;
     case "definition": return `визначення${p.note ? `: ${p.note}` : ""}`;
-    case "provisional": return `без прямого джерела; перевірка – ${PLAN[p.plan!]}`;
+    case "provisional": return `припущення без прямого джерела; перевірка – ${PLAN[p.plan!]}`;
   }
 };
 
@@ -31,21 +31,29 @@ const all = Object.values(PARAMS) as ParamDef[];
 const lines = ["# Параметри моделей і алгоритму EVPredict", "",
   "Згенеровано з `lib/energy/src/params.ts`. Скрипти, з яких виведено значення, – у `research/params`.", ""];
 const counts: Record<string, number> = {};
-for (const g of Object.keys(GROUPS) as Group[]) {
-  const ps = all.filter((p) => p.group === g);
-  if (!ps.length) continue;
-  lines.push(`## ${GROUPS[g]}`, "", "| Позначення | Параметр | Значення | Походження |", "|---|---|---|---|");
-  for (const p of ps) {
-    lines.push(`| ${p.symbol || "–"} | ${p.name} | ${value(p)} | ${origin(p)} |`);
-    counts[p.origin] = (counts[p.origin] ?? 0) + 1;
+const LEVELS: [string, (p: ParamDef) => boolean][] = [
+  ["Параметри моделей", (p) => (p.level ?? "model") === "model"],
+  ["Налаштування і технічні параметри", (p) => p.level === "setting"],
+];
+for (const [title, inLevel] of LEVELS) {
+  lines.push(`# ${title} (${all.filter(inLevel).length})`, "");
+  for (const g of Object.keys(GROUPS) as Group[]) {
+    const ps = all.filter((p) => p.group === g && inLevel(p));
+    if (!ps.length) continue;
+    lines.push(`## ${GROUPS[g]}`, "", "| Позначення | Параметр | Значення | Походження |", "|---|---|---|---|");
+    for (const p of ps) {
+      lines.push(`| ${p.symbol || "–"} | ${p.name} | ${value(p)} | ${origin(p)} |`);
+      counts[p.origin] = (counts[p.origin] ?? 0) + 1;
+    }
+    lines.push("");
   }
-  lines.push("");
 }
 // summary by justification level
 const CATEGORY: [string, string, string[]][] = [
   ["Фізичні сталі, нормативи, дослідження", "публікації, нормативні документи, фізичні сталі", ["physical", "regulation", "literature"]],
   ["Параметри з даних", "розрахунок за реальними наборами даних (WLTC, OSRM, Open EV Data, OCM) і властивостями моделі", ["derived"]],
-  ["Алгоритмічні параметри", "калібрування на синтетиці з перевіркою на VED; аналіз чутливості ±50 %", ["calibrated", "provisional"]],
+  ["Калібровані параметри", "калібрування на синтетиці з перевіркою на VED", ["calibrated"]],
+  ["Припущення моделі", "прямого джерела немає; аналіз чутливості ±50 %", ["provisional"]],
   ["Визначення і домовленості", "на точність прогнозу не впливають (еталони пояснення, налаштування, статистичні домовленості)", ["definition", "convention"]],
 ];
 lines.push("## Підсумок за рівнем обґрунтування", "", "| Категорія | Метод | Кількість |", "|---|---|---|",
