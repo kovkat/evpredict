@@ -1,0 +1,132 @@
+// Route map: OSM tiles (CARTO), EVPredict road line coloured by SoC, baseline dashed,
+// stops with tooltips, corridor stations and own points.
+// Straight lines when the router was unavailable.
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { useEffect, useRef } from "react";
+import type { RouteOption, RouteStop } from "@workspace/energy";
+import { num } from "@workspace/energy";
+import { fmt } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
+
+export interface MapPlan {
+  from: { id: string; name: string; lat: number; lon: number };
+  to: { id: string; name: string; lat: number; lon: number };
+  evpredict: RouteOption;
+  baseline: RouteOption;
+  corridorStations: { lat: number; lon: number; reliabilityPct: number; maxKw: number; own?: boolean }[];
+}
+
+type LL = [number, number];
+
+/** SoC colour: green from 50 %, amber near 25 %, red at reserve */
+function socColor(soc: number, reserve: number) {
+  const t = Math.min(Math.max((soc - reserve) / Math.max(50 - reserve, 1), 0), 1);
+  return `hsl(${Math.round(4 + t * 138)} 78% 52%)`;
+}
+
+const d2 = (a: LL, b: LL) => (a[0] - b[0]) ** 2 + ((a[1] - b[1]) * Math.cos((a[0] * Math.PI) / 180)) ** 2;
+
+/** Split the route line at stops (nearest line point, monotone) */
+function splitByStops(line: LL[], stops: RouteStop[]): LL[][] {
+  const idx = [0];
+  for (let s = 1; s < stops.length - 1; s++) {
+    const p: LL = [stops[s].lat, stops[s].lon];
+    let best = idx[idx.length - 1], bd = Infinity;
+    for (let i = idx[idx.length - 1]; i < line.length; i++) { const d = d2(line[i], p); if (d < bd) { bd = d; best = i; } }
+    idx.push(best);
+  }
+  idx.push(line.length - 1);
+  return idx.slice(1).map((end, k) => {
+    const seg = line.slice(idx[k], end + 1);
+    // connect the road line to the stop
+    if (k > 0) seg.unshift([stops[k].lat, stops[k].lon]);
+    if (k < stops.length - 2) seg.push([stops[k + 1].lat, stops[k + 1].lon]);
+    return seg;
+  });
+}
+
+function stopHtml(st: RouteStop, n: number) {
+  const rows = [
+    `<b>${n}. ${st.own ? "Моя точка" : st.title || "Станція"}</b>${st.town ? ` · ${st.town}` : ""}`,
+    `${fmt(st.kmFromStart, 0)} км від старту`,
+    `прибуття ${fmt(Math.max(st.socArrivePct, 0), 0)} % → заряд до ${fmt(st.chargeToPct ?? 0, 0)} %`,
+    `${fmt(st.chargeMinutes ?? 0, 0)} хв, ${fmt(st.maxKw ?? 0, 0)} кВт${st.ac ? " AC" : ""}${st.reliabilityPct !== undefined ? ` · надійність ${fmt(st.reliabilityPct, 0)} %` : ""}`,
+    ...(st.waitMinutes !== undefined ? [`черга ≈ ${fmt(st.waitMinutes, 0)} хв (зайнято ${fmt(st.loadPct ?? 0, 0)} % часу)`] : []),
+  ];
+  return rows.join("<br>");
+}
+
+export function RouteMap({ plan, reservePct }: { plan: MapPlan; reservePct: number }) {
+  const el = useRef<HTMLDivElement>(null);
+  const theme = useTheme();
+  useEffect(() => {
+    if (!el.current) return;
+    const dark = theme === "dark";
+    const ink = dark ? "#e6eaee" : "#14202b", paper = dark ? "#15181c" : "#ffffff", grey = dark ? "#959faa" : "#5a6773";
+    const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {
+      maxZoom: 18, subdomains: "abcd",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · маршрути OSRM',
+    }).addTo(map);
+
+    const rhoMin = num("minReliability") * 100;
+    for (const c of plan.corridorStations) {
+      if (c.own) {
+        L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "", html: `<div style="width:11px;height:11px;background:#f5b800;transform:rotate(45deg);border:1.5px solid ${ink}"></div>`, iconSize: [11, 11] }) })
+          .bindTooltip(`Моя точка заряду · ${fmt(c.maxKw, 0)} кВт`).addTo(map);
+      } else {
+        L.circleMarker([c.lat, c.lon], { radius: 2.5, weight: 0, fillOpacity: 0.75, fillColor: c.reliabilityPct >= rhoMin ? grey : "#e5484d" })
+          .bindTooltip(`${fmt(c.maxKw, 0)} кВт · надійність ${fmt(c.reliabilityPct, 0)} %`).addTo(map);
+      }
+    }
+
+    const lineOf = (o: RouteOption): LL[] => o.geometry?.length ? o.geometry : o.stops.map((s) => [s.lat, s.lon] as LL);
+    const bounds = L.latLngBounds([[plan.from.lat, plan.from.lon], [plan.to.lat, plan.to.lon]]);
+    if (plan.baseline.found) {
+      const line = lineOf(plan.baseline);
+      L.polyline(line, { color: grey, weight: 2.5, dashArray: "6 6", opacity: 0.9 }).bindTooltip("Простий планувальник").addTo(map);
+      line.forEach((p) => bounds.extend(p));
+      plan.baseline.stops.filter((s) => s.kind === "station").forEach((s) =>
+        L.circleMarker([s.lat, s.lon], { radius: 5, color: grey, weight: 2, fill: false }).bindTooltip(`Простий планувальник: ${s.title || "станція"}`).addTo(map));
+    }
+    if (plan.evpredict.found) {
+      const ev = plan.evpredict, line = lineOf(ev);
+      const legs = splitByStops(line, ev.stops);
+      legs.forEach((seg, k) => {
+        // SoC changes linearly along a leg
+        const start = ev.stops[k].chargeToPct ?? ev.stops[k].socArrivePct, end = ev.stops[k + 1].socArrivePct;
+        const n = Math.max(seg.length - 1, 1), step = Math.max(Math.ceil(n / 24), 1);
+        for (let i = 0; i < n; i += step) {
+          const part = seg.slice(i, Math.min(i + step, n) + 1);
+          const soc = start + ((end - start) * (i + step / 2)) / n;
+          L.polyline(part, { color: socColor(soc, reservePct), weight: 5, opacity: 0.95, lineCap: "round" }).addTo(map);
+        }
+      });
+      line.forEach((p) => bounds.extend(p));
+      ev.stops.filter((s) => s.kind === "station").forEach((s, i) =>
+        L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "", iconSize: [24, 24],
+          html: `<div style="width:24px;height:24px;border-radius:5px;background:#0f5bb5;color:#fff;display:grid;place-items:center;font:700 12px/1 'Fixel Text',system-ui;border:2px solid #fff;box-shadow:0 0 0 1px #0f5bb5,0 1px 4px rgb(0 0 0/.35)">${i + 1}</div>` }) })
+          .bindTooltip(stopHtml(s, i + 1), { direction: "top" }).addTo(map));
+    }
+    for (const c of [plan.from, plan.to]) {
+      L.circleMarker([c.lat, c.lon], { radius: 7, color: ink, weight: 2.5, fillColor: paper, fillOpacity: 1 })
+        .bindTooltip(c.name, { permanent: true, direction: "right", className: "route-city" }).addTo(map);
+    }
+    map.fitBounds(bounds.pad(0.08));
+    return () => { map.remove(); };
+  }, [plan, reservePct, theme]);
+
+  return <div ref={el} className="h-[380px] w-full overflow-hidden rounded-md" data-testid="map-route" role="region" aria-label="Карта маршруту; зупинки перелічено нижче в плані" />;
+}
+
+/** SoC colour legend */
+export function SocLegend({ reservePct }: { reservePct: number }) {
+  const stops = [reservePct, (reservePct + 50) / 2, 50];
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="inline-block h-[5px] w-12 rounded" style={{ background: `linear-gradient(90deg, ${stops.map((s) => socColor(s, reservePct)).join(",")})` }} />
+      заряд у дорозі: резерв {fmt(reservePct, 0)} % → 50 %+
+    </span>
+  );
+}
