@@ -251,6 +251,7 @@ input[type="range"] { accent-color: hsl(var(--primary)); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* route map (Leaflet) */
+.map-tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(1.02) contrast(.9) saturate(.45); }
 .leaflet-container.leaflet-container { background: hsl(var(--muted)); font: inherit; }
 .leaflet-tooltip { background: hsl(var(--popover)); color: hsl(var(--popover-foreground)); border: 1px solid hsl(var(--border)); border-radius: 6px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgb(0 0 0 / .15); }
 .leaflet-tooltip.route-city { background: transparent; border: 0; box-shadow: none; font-weight: 700; font-size: 13px; color: hsl(var(--foreground)); text-shadow: 0 0 3px var(--map-halo), 0 0 2px var(--map-halo), 0 0 1px var(--map-halo); }

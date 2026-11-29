@@ -65,9 +65,10 @@ export function RouteMap({ plan, reservePct }: { plan: MapPlan; reservePct: numb
     const dark = theme === "dark";
     const ink = dark ? "#e6eaee" : "#14202b", paper = dark ? "#15181c" : "#ffffff", grey = dark ? "#959faa" : "#5a6773";
     const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {
-      maxZoom: 18, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · маршрути OSRM',
+    // OpenStreetMap tiles need no key; the dark theme inverts them
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, className: dark ? "map-tiles-dark" : "",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, маршрути OSRM',
     }).addTo(map);
 
     const rhoMin = num("minReliability") * 100;
