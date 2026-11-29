@@ -20,7 +20,7 @@ import {
 } from "@workspace/energy";
 // Open Charge Map snapshot for Ukraine (research/stations/prepare_ocm.py)
 import uaStations from "../data/ua_stations.json" with { type: "json" };
-import { tripWeather, weatherAt } from "../lib/open-meteo.js";
+import { combineTrip, tripWeather, weatherAt } from "../lib/open-meteo.js";
 import { ownStationsForRequest } from "../lib/own-stations.js";
 import { roadRoute, roadsEnabled, type LatLon } from "../lib/osrm.js";
 
@@ -132,6 +132,11 @@ router.get("/route/cities", (_req, res) => {
 
 const roadFactorsSchema = z.object({ city: z.number().min(0.3).max(3), suburban: z.number().min(0.3).max(3), highway: z.number().min(0.3).max(3) });
 
+const weatherPoint = z.object({
+  time: z.string().max(40), tempC: z.number().min(-60).max(60), windMs: z.number().min(0).max(80),
+  windFromDeg: z.number().min(0).max(360), source: z.enum(["forecast", "archive"]),
+});
+
 export const routeRequestSchema = vehicleRefSchema.extend({
   fromId: z.string(),
   toId: z.string(),
@@ -139,6 +144,7 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   reservePct: z.number().min(0).max(30),
   tempC: z.number().min(-40).max(50).optional(),       // required without forecast weather
   useWeather: z.boolean().optional(),                   // forecast temperature and wind at departure
+  weather: z.object({ from: weatherPoint, to: weatherPoint }).optional(),  // fetched by the client
   departure: z.iso.datetime({ offset: true }).optional(),
   useRelief: z.boolean().optional(),                    // DEM elevations (default on)
   useRoads: z.boolean().optional(),                     // road corridor via OSRM (default on)
@@ -164,7 +170,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
 
   if (!b.useWeather && b.tempC === undefined) return { status: 400, payload: { error: "Вкажіть температуру повітря або увімкніть прогноз погоди" } };
   const departure = b.departure ? new Date(b.departure) : new Date();
-  const weather = b.useWeather ? await tripWeather(from, to, departure) : null;
+  const weather = !b.useWeather ? null : b.weather ? combineTrip(b.weather.from, b.weather.to, from, to) : await tripWeather(from, to, departure);
   const tempC = weather?.tempC ?? b.tempC;
   if (tempC === undefined) {
     return { status: 503, payload: { error: "Прогноз погоди зараз недоступний. Вимкніть прогноз і вкажіть температуру вручну." } };
@@ -185,21 +191,28 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, stations: [...STATIONS, ...own].map((s) => (relief ? s : flat(s))),
     queue,
   };
-  // road corridor; plan legs are checked against road distances and replanned (up to 4 times)
+  // road corridor; plan legs are checked against road distances, checked legs become exact,
+  // the rest are corrected by the median ratio of real to estimated legs, then the plan is rebuilt
   const axis = b.useRoads !== false && roadsEnabled() ? await roadRoute([from, to]) : null;
-  const road = axis ? { points: axis.points.map(([lat, lon]) => ({ lat, lon })), km: axis.km, legKm: {} as Record<string, number> } : undefined;
+  const road = axis ? { points: axis.points.map(([lat, lon]) => ({ lat, lon })), km: axis.km, legKm: {} as Record<string, number>, scale: 1 } : undefined;
   let result = planRoute({ ...planReq, road });
   let verified: Awaited<ReturnType<typeof roadRoute>> = null;
   for (let i = 0; road && result.evpredict.found && i < 4; i++) {
     const stops = result.evpredict.stops;
     const r = await roadRoute(stops);
     if (!r || r.legs.length !== stops.length - 1) break;
-    let changed = false;
+    const ratios: number[] = [];
+    let ok = true;
     r.legs.forEach((l, j) => {
       const planned = stops[j + 1].kmFromStart - stops[j].kmFromStart;
-      if (Math.abs(l.km - planned) > 0.5) { road.legKm[`${stops[j].nodeId}>${stops[j + 1].nodeId}`] = l.km; changed = true; }
+      const key = `${stops[j].nodeId}>${stops[j + 1].nodeId}`;
+      if (!(key in road.legKm) && planned > 0) ratios.push(l.km / planned);
+      if (Math.abs(l.km - planned) > Math.max(0.5, 0.01 * l.km)) ok = false;
+      road.legKm[key] = l.km;
     });
-    if (!changed) { verified = r; break; }
+    if (ok) { verified = r; break; }
+    if (i === 3) break;
+    if (ratios.length) road.scale *= ratios.sort((x, y) => x - y)[Math.floor(ratios.length / 2)];
     result = planRoute({ ...planReq, road });
   }
   const line = async (o: { found: boolean; stops: LatLon[] }) => (o.found && road ? (await roadRoute(o.stops))?.points : undefined);

@@ -108,6 +108,7 @@ export interface RoadAxis {
   points: { lat: number; lon: number }[];   // simplified road polyline
   km: number;                               // road length
   legKm?: Record<string, number>;           // exact road distance per edge "u>v"
+  scale?: number;                           // correction of estimated edges from checked legs
 }
 
 export interface CorridorNode extends RouteNode { lat: number; lon: number; reliability?: number; station?: StationRecord; }
@@ -169,7 +170,8 @@ export function buildCorridorGraph(a: Place, b: Place, stations: StationRecord[]
     // without a road: straight distance × κ
     const km = o.road?.legKm?.[`${u.id}>${v.id}`]
       ?? (o.road && u.id === a.id && v.id === b.id ? o.road.km : undefined)
-      ?? (o.road ? Math.max(Math.min((v.along - u.along) * scale + (u.across + v.across) * o.circuity, straight * o.circuity), straight) : straight * o.circuity);
+      ?? (o.road ? Math.max(Math.min((v.along - u.along) * scale + (u.across + v.across) * o.circuity, straight * o.circuity), straight) * (o.road.scale ?? 1)
+        : straight * o.circuity);
     if (km > o.maxEdgeKm) continue;
     edges.push({ from: u.id, to: v.id, lengthKm: km, speedKmh: km > num("highwayEdgeMinKm") ? o.highwayKmh : num("edgeSpeedCity") });
   }
