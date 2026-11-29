@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: evpredict
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @workspace/evpredict run build && pnpm --filter @workspace/api-server run build
+    startCommand: node artifacts/api-server/dist/server.mjs
+    healthCheckPath: /api/healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
