@@ -1,6 +1,7 @@
 // Weather from Open-Meteo: temperature and wind for a given hour.
 // Past hours from the ERA5 archive, future hours from the forecast (up to 16 days).
 // Responses are cached; on failure functions return null.
+// The client fetches weather itself and sends it with the route request; the server fetch is a fallback.
 import { bearingDeg, haversineKm, headWindComponent, meanWind, num, type Wind } from "@workspace/energy";
 import { logger } from "./logger.js";
 
@@ -81,7 +82,11 @@ const toWind = (w: Weather): Wind => ({ speedMs: w.windMs, fromDeg: w.windFromDe
 export async function tripWeather(from: { lat: number; lon: number }, to: { lat: number; lon: number }, departure: Date) {
   const arrival = new Date(departure.getTime() + roughDriveHours(from, to) * 3600000);
   const [a, b] = await Promise.all([weatherAt(from.lat, from.lon, departure), weatherAt(to.lat, to.lon, arrival)]);
-  if (!a || !b) return null;
+  return a && b ? combineTrip(a, b, from, to) : null;
+}
+
+/** Combines weather at departure and arrival (from the server or the client) */
+export function combineTrip(a: Weather, b: Weather, from: { lat: number; lon: number }, to: { lat: number; lon: number }) {
   const wind = meanWind([toWind(a), toWind(b)]);
   const brg = bearingDeg(from, to);
   return { from: a, to: b, tempC: (a.tempC + b.tempC) / 2, wind, bearingDeg: brg, headWindMs: headWindComponent(wind, brg) };

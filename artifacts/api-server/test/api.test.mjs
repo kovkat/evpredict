@@ -322,6 +322,18 @@ test("queues and outages: waits at noon stops, outages lengthen queues", async (
   assert.equal((await post("/route/plan", { ...req, outagePct: 95 })).status, 400);
 });
 
+test("route: weather sent by the client is used instead of the server fetch", async () => {
+  const w = (tempC) => ({ time: "2026-06-10T09:00:00Z", tempC, windMs: 3, windFromDeg: 270, source: "forecast" });
+  const before = meteo.calls.forecast;
+  const r = await (await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "lviv", socStartPct: 80, reservePct: 10,
+    useWeather: true, useRoads: false, departure: "2026-06-10T09:00:00Z", weather: { from: w(-4), to: w(-8) } })).json();
+  assert.equal(r.conditions.tempC, -6);
+  assert.ok(r.conditions.weatherAvailable && r.conditions.headWindMs > 0);
+  assert.equal(meteo.calls.forecast, before);
+  assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "lviv", socStartPct: 80, reservePct: 10,
+    useWeather: true, weather: { from: w(-4), to: { ...w(0), tempC: 99 } } })).status, 400);
+});
+
 // last: after a failure the router is paused
 test("router unavailable: plan without roads", async () => {
   process.env.OSRM_URL = "http://127.0.0.1:9";
