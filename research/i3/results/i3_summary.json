@@ -1,0 +1,53 @@
+{
+ "vehicle": {
+  "crr": 0.0095,
+  "drivetrainEff": 0.84,
+  "regenEff": 0.75,
+  "auxBaseW": 185,
+  "hvacWPerDeg": 87,
+  "massKg": 1270,
+  "cd": 0.29,
+  "frontalAreaM2": 2.38,
+  "usableKWh": 18.8
+ },
+ "excluded": 3,
+ "finalK": 1.1777467417436798,
+ "all": {
+  "trips": 67,
+  "mapeB0": 23.595230834127904,
+  "mapeModel": 13.585329027600617,
+  "mapePersonal": 13.868188570402006,
+  "medianRatioModel": 1.0867728842559157
+ },
+ "summer": {
+  "trips": 31,
+  "mapeB0": 14.193506027331708,
+  "mapeModel": 15.09476389770822,
+  "mapePersonal": 18.686188338764634,
+  "medianRatioModel": 1.0268161350525833
+ },
+ "winter": {
+  "trips": 36,
+  "mapeB0": 31.691160528869073,
+  "mapeModel": 12.285537889452407,
+  "mapePersonal": 9.71935543653419,
+  "medianRatioModel": 1.131681362082631
+ },
+ "over20km": {
+  "trips": 14,
+  "mapeB0": 18.49288617656939,
+  "mapeModel": 12.831748721105445,
+  "mapePersonal": 16.820813979395155,
+  "medianRatioModel": 1.0268161350525833
+ },
+ "intervalCoveragePct": 91.93548387096774,
+ "intervalTrips": 62,
+ "hvac": {
+  "measuredMeanKw": 1.456534463407857,
+  "modelMeanKw": 0.9176342382700367,
+  "winterMeasuredKw": 1.8678701511505302,
+  "winterModelKw": 1.403899601913442,
+  "summerMeasuredKw": 0.9788543099002368,
+  "summerModelKw": 0.35293897726479184
+ }
+}

@@ -35,6 +35,10 @@ python3 research/benchmark/corridor.py
 # queues and outages (~30 min)
 bash research/benchmark/queue_experiment.sh > /dev/null
 
+# BMW i3 trips (needs research/i3/data/raw from IEEE DataPort, DOI 10.21227/6jr9-5235)
+[ -d research/i3/data/raw ] && python3 research/i3/prepare.py
+$NODE research/i3/experiment.ts > /dev/null
+
 $NODE research/report/numbers.ts
 $NODE research/report/params_table.ts
 # sensitivity analysis (~1 h on 2 cores)
