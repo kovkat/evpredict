@@ -33,7 +33,7 @@
     "replansPerTrip": 0.0392156862745098,
     "foundAt30kmPct": 89.25,
     "noPlanPct": 10.75,
-    "meanPlanMs": 0.8021844750000146
+    "meanPlanMs": 1.1649949499999412
   },
   {
     "scenario": "live",
@@ -51,7 +51,7 @@
     "replansPerTrip": 0.11854103343465046,
     "foundAt30kmPct": 82.25,
     "noPlanPct": 17.75,
-    "meanPlanMs": 20.83972932500005
+    "meanPlanMs": 24.242481962499983
   },
   {
     "scenario": "live",
@@ -69,7 +69,7 @@
     "replansPerTrip": 0.16408668730650156,
     "foundAt30kmPct": 80.75,
     "noPlanPct": 19.25,
-    "meanPlanMs": 18.93937140000003
+    "meanPlanMs": 24.254658030000016
   },
   {
     "scenario": "live",
@@ -87,7 +87,7 @@
     "replansPerTrip": 0.10526315789473684,
     "foundAt30kmPct": 80.75,
     "noPlanPct": 19.25,
-    "meanPlanMs": 18.786679090000007
+    "meanPlanMs": 23.37772860750004
   },
   {
     "scenario": "nofeed",
@@ -123,7 +123,7 @@
     "replansPerTrip": 0.0392156862745098,
     "foundAt30kmPct": 89.25,
     "noPlanPct": 10.75,
-    "meanPlanMs": 0.8021844750000146
+    "meanPlanMs": 1.1649949499999412
   },
   {
     "scenario": "nofeed",
@@ -141,7 +141,7 @@
     "replansPerTrip": 0.11854103343465046,
     "foundAt30kmPct": 82.25,
     "noPlanPct": 17.75,
-    "meanPlanMs": 20.83972932500005
+    "meanPlanMs": 24.242481962499983
   },
   {
     "scenario": "nofeed",
@@ -159,7 +159,7 @@
     "replansPerTrip": 0.16408668730650156,
     "foundAt30kmPct": 80.75,
     "noPlanPct": 19.25,
-    "meanPlanMs": 18.93937140000003
+    "meanPlanMs": 24.254658030000016
   },
   {
     "scenario": "nofeed",
@@ -177,6 +177,6 @@
     "replansPerTrip": 0.2693498452012384,
     "foundAt30kmPct": 80.75,
     "noPlanPct": 19.25,
-    "meanPlanMs": 23.30733412250001
+    "meanPlanMs": 29.417430800000034
   }
 ]

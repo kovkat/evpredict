@@ -37,7 +37,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.6937012075000024
+    "meanPlanMs": 1.3085715699999623
   },
   {
     "scenario": "live",
@@ -57,7 +57,7 @@
     "foundAt60kmPct": 9.75,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 5,
-    "meanPlanMs": 13.44455173749997
+    "meanPlanMs": 20.018651505000012
   },
   {
     "scenario": "live",
@@ -77,7 +77,7 @@
     "foundAt60kmPct": 12.75,
     "foundAt100kmPct": 13,
     "noPlanPct": 6.25,
-    "meanPlanMs": 17.720128524999986
+    "meanPlanMs": 28.323267465000022
   },
   {
     "scenario": "live",
@@ -97,7 +97,7 @@
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 20.459731990000016
+    "meanPlanMs": 32.756122035000054
   },
   {
     "scenario": "nofeed",
@@ -137,7 +137,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.6937012075000024
+    "meanPlanMs": 1.3085715699999623
   },
   {
     "scenario": "nofeed",
@@ -157,7 +157,7 @@
     "foundAt60kmPct": 9.75,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 5,
-    "meanPlanMs": 13.44455173749997
+    "meanPlanMs": 20.018651505000012
   },
   {
     "scenario": "nofeed",
@@ -177,7 +177,7 @@
     "foundAt60kmPct": 12.75,
     "foundAt100kmPct": 13,
     "noPlanPct": 6.25,
-    "meanPlanMs": 17.720128524999986
+    "meanPlanMs": 28.323267465000022
   },
   {
     "scenario": "nofeed",
@@ -197,6 +197,6 @@
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 17.37052041999998
+    "meanPlanMs": 26.895714702499994
   }
 ]

@@ -37,7 +37,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8285568174999913
+    "meanPlanMs": 1.2828312524999494
   },
   {
     "scenario": "live",
@@ -57,7 +57,7 @@
     "foundAt60kmPct": 9.75,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 5,
-    "meanPlanMs": 14.214420605
+    "meanPlanMs": 19.87899933250002
   },
   {
     "scenario": "live",
@@ -77,7 +77,7 @@
     "foundAt60kmPct": 12.75,
     "foundAt100kmPct": 13,
     "noPlanPct": 6.25,
-    "meanPlanMs": 18.45279799249996
+    "meanPlanMs": 26.378973014999957
   },
   {
     "scenario": "live",
@@ -97,7 +97,7 @@
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 21.101097612500027
+    "meanPlanMs": 26.963544359999858
   },
   {
     "scenario": "live",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 15,
     "foundAt100kmPct": 22,
     "noPlanPct": 6.5,
-    "meanPlanMs": 20.840287915000022
+    "meanPlanMs": 27.824068474999976
   },
   {
     "scenario": "nofeed",
@@ -157,7 +157,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8285568174999913
+    "meanPlanMs": 1.2828312524999494
   },
   {
     "scenario": "nofeed",
@@ -177,7 +177,7 @@
     "foundAt60kmPct": 9.75,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 5,
-    "meanPlanMs": 14.214420605
+    "meanPlanMs": 19.87899933250002
   },
   {
     "scenario": "nofeed",
@@ -197,7 +197,7 @@
     "foundAt60kmPct": 12.75,
     "foundAt100kmPct": 13,
     "noPlanPct": 6.25,
-    "meanPlanMs": 18.45279799249996
+    "meanPlanMs": 26.378973014999957
   },
   {
     "scenario": "nofeed",
@@ -217,7 +217,7 @@
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 20.683321592499993
+    "meanPlanMs": 28.115720430000046
   },
   {
     "scenario": "nofeed",
@@ -237,6 +237,6 @@
     "foundAt60kmPct": 13,
     "foundAt100kmPct": 20,
     "noPlanPct": 6.5,
-    "meanPlanMs": 18.187460457500023
+    "meanPlanMs": 25.06228631750001
   }
 ]

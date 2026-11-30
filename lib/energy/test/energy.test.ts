@@ -143,6 +143,8 @@ test("live status: working places stay likely up, failed ones recover towards th
   assert.ok(Math.abs(placeWorkProb("AVAILABLE", 1e5) - A) < 1e-9 && Math.abs(placeWorkProb("OUTOFORDER", 1e5) - A) < 1e-9);
   // two places: the station works if any place works
   assert.ok(Math.abs(stationWorkProb(["UNKNOWN", "UNKNOWN"], 0) - (1 - (1 - A) ** 2)) < 1e-12);
+  // an outage switches off the whole station once, not each place on its own
+  assert.ok(Math.abs(stationWorkProb(["UNKNOWN", "UNKNOWN"], 0, 0.5) - 0.5 * (1 - (1 - A) ** 2)) < 1e-12);
   assert.equal(stationWorkProb(["OUTOFORDER", "CHARGING"], 0), 1);
   // simulated places are up about A of the time, the status is repeatable
   let up = 0; for (let i = 0; i < 4000; i++) if (placeUp(i * 7919 + 1, 500)) up++;
@@ -445,8 +447,10 @@ test("queue-aware plan: multi-place station at noon, nearest one at night", () =
   const noon = run({ queue: { load: u, outage: 0, departureHour: 10.5 } });   // arrival ~12:10
   assert.equal(noon.node, "S4");
   assert.equal(run({ queue: { load: u, outage: 0, departureHour: 1 } }).node, "S1");
-  // 50 % outage doubles the load of the remaining station
+  // outages move demand to the remaining station
   const s1 = (q: { load: number; outage: number; departureHour: number }) => labelToPlan(plan(buildGraph([...g.nodes.values()].filter((n) => n.id !== "S4"),
-    [...g.adj.values()].flat().filter((e) => e.from !== "S4" && e.to !== "S4"), true), "A", "B", p, { ...o, queue: q }).label, 0)!.steps.find((s) => s.chargeTo)!;
-  assert.ok(s1({ load: u, outage: 0.5, departureHour: 10.5 }).waitH! > 2 * s1({ load: u, outage: 0, departureHour: 10.5 }).waitH!);
+    [...g.adj.values()].flat().filter((e) => e.from !== "S4" && e.to !== "S4"), true), "A", "B", p, { ...o, queue: q }).label, 0)?.steps.find((s) => s.chargeTo);
+  assert.ok(s1({ load: u, outage: 0.25, departureHour: 10.5 })!.waitH! > 1.5 * s1({ load: u, outage: 0, departureHour: 10.5 })!.waitH!);
+  // at 50 % the two-hour wait would drain the car below the reserve, so the station is not used
+  assert.equal(s1({ load: u, outage: 0.5, departureHour: 10.5 }), undefined);
 });

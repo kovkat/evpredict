@@ -21,7 +21,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8622421749999902
+    "meanPlanMs": 1.1437002550000157
   },
   {
     "scenario": "live",
@@ -45,7 +45,7 @@
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 24.79648489999996
+    "meanPlanMs": 30.4621711375
   },
   {
     "scenario": "live",
@@ -56,20 +56,20 @@
     "strandedPct": 3.466666666666667,
     "belowReservePct": 12.533333333333333,
     "successPct": 90.5,
-    "meanTimeH_common": 4.223810234035767,
-    "meanAbsArrivalErrPp": 6.055950212208408,
+    "meanTimeH_common": 4.222215399560616,
+    "meanAbsArrivalErrPp": 6.04229154793164,
     "meanStops": 1.7733333333333334,
-    "meanWaitMin": 5.295220890664597,
-    "meanTimeH_completed": 5.173155597591004,
-    "meanAbsEtaErrMin": 21.536598648060963,
-    "meanEtaBiasMin": -5.711947973483723,
+    "meanWaitMin": 5.25065669968709,
+    "meanTimeH_completed": 5.17244024571262,
+    "meanAbsEtaErrMin": 21.537531356434595,
+    "meanEtaBiasMin": -5.804231574238759,
     "failedStationsPerTrip": 0.037333333333333336,
     "replansPerTrip": 0.11733333333333333,
     "foundAt30kmPct": 57.25,
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 27.036041989999994
+    "meanPlanMs": 32.226109897500066
   },
   {
     "scenario": "nofeed",
@@ -93,7 +93,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8622421749999902
+    "meanPlanMs": 1.1437002550000157
   },
   {
     "scenario": "nofeed",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 25.692340232500015
+    "meanPlanMs": 28.797563365000016
   },
   {
     "scenario": "nofeed",
@@ -130,17 +130,17 @@
     "successPct": 82.75,
     "meanTimeH_common": 4.215647736524936,
     "meanAbsArrivalErrPp": 6.1756537337105275,
-    "meanStops": 1.528,
+    "meanStops": 1.5306666666666666,
     "meanWaitMin": 3.9374748631374077,
     "meanTimeH_completed": 5.048692301071448,
     "meanAbsEtaErrMin": 19.786850476687206,
     "meanEtaBiasMin": -2.410824005629909,
-    "failedStationsPerTrip": 0.408,
+    "failedStationsPerTrip": 0.4106666666666667,
     "replansPerTrip": 0.352,
     "foundAt30kmPct": 60.75,
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 24.866840770000014
+    "meanPlanMs": 29.62180512749998
   }
 ]

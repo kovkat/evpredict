@@ -8,7 +8,7 @@ import { type CorridorNode, type RoadAxis, type StationRecord, type Wind, bearin
 import { type TripPlan, labelToPlan, plan, planBaseline, chargeTimeH, idlePowerW } from "./routing.ts";
 import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue.ts";
 import { DEFAULT_SAFETY } from "./forecast.ts";
-import { type EvseStatus, stationWorkProb, unknownWorkProb } from "./status.ts";
+import { type EvseStatus, stationWorkProb } from "./status.ts";
 import { num, list } from "./params.ts";
 
 export interface RoutePlanRequest {
@@ -122,11 +122,11 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
       stopsPerKm: e.lengthKm > hwKm ? num("edgeStopsHighway") : num("edgeStopsCity") }).energyWh + reliefEnergyWh(p, Math.max(dh(e), 0), Math.max(-dh(e), 0))) * kk(e.lengthKm);
   const ours = edgeWh(req.vehicle, (km) => (km > hwKm ? kr.highway : kr.city), req.tempC);
   // probability that a station works on arrival, from its live status
-  const unknownProb = unknownWorkProb(req.queue?.outage ?? 0);
+  const outage = req.queue?.outage ?? 0;
   const workProb = (id: string, hoursAhead: number) => {
     const n = nodeMap.get(id);
     if (n?.station?.own) return num("ownPointWorkProb");
-    return n?.evses ? stationWorkProb(n.evses, (req.statusLeadH ?? 0) + hoursAhead, unknownProb) : 1;
+    return n?.evses ? stationWorkProb(n.evses, (req.statusLeadH ?? 0) + hoursAhead, outage) : 1;
   };
   const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: req.reservePct / 100,
     chargeTargets: list("chargeTargets"), personalFactor: k, useHeuristic: true, vMaxKmh: num("heuristicSpeed"), edgeEnergy: ours,

@@ -12,7 +12,7 @@ import {
   DRIVER_PROFILES, VEHICLE_CATALOG, buildCorridorGraph, buildGraph, createRng, executePlan, generateTrips, haversineKm,
   type Adaptation, labelToPlan, safetyFromHistory, plan, planBaseline, replayHistory, segmentEnergyWh, withStateOfHealth, num, list,
   UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, withDefaultParams,
-  type QueueScenario, stationPlaces, placeLoad, sampleWaitH, type EvseStatus, placeUp, stationWorkProb, unknownWorkProb,
+  type QueueScenario, stationPlaces, placeLoad, sampleWaitH, type EvseStatus, placeUp, stationWorkProb,
 } from "../../lib/energy/src/index.ts";
 
 const N = Number(process.argv[2] ?? 400);
@@ -138,10 +138,10 @@ for (let trip = 0; trip < N; trip++) {
   const optionsFor = (id: EvId, c: Corridor, feed?: Feed, tNow = 0): Parameters<typeof plan>[4] => {
     // status snapshot at planning time, propagated to the arrival time by the Markov model
     const snap = new Map<string, EvseStatus[]>();
-    const unknownProb = unknownWorkProb(id === "queue" ? OUTAGE : 0);
+    const outage = id === "queue" ? OUTAGE : 0;
     const workProb = feed ? (nid: string, hoursAhead: number) => {
       if (!snap.has(nid)) snap.set(nid, feed(nid, tNow));
-      return stationWorkProb(snap.get(nid)!, hoursAhead, unknownProb);
+      return stationWorkProb(snap.get(nid)!, hoursAhead, outage);
     } : undefined;
     const status = { workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve") };
     return ({

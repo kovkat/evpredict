@@ -21,7 +21,7 @@
     "foundAt60kmPct": 9.5,
     "foundAt100kmPct": 2,
     "noPlanPct": 2,
-    "meanPlanMs": 0.9575458524999856
+    "meanPlanMs": 1.1861636375000066
   },
   {
     "scenario": "live",
@@ -45,7 +45,7 @@
     "foundAt60kmPct": 15,
     "foundAt100kmPct": 24,
     "noPlanPct": 6,
-    "meanPlanMs": 54.47096943
+    "meanPlanMs": 57.960952927499996
   },
   {
     "scenario": "live",
@@ -53,23 +53,23 @@
     "trips": 400,
     "planFoundPct": 94,
     "riskyPlanPct": 13.25,
-    "strandedPct": 3.4574468085106385,
-    "belowReservePct": 16.22340425531915,
-    "successPct": 90.75,
+    "strandedPct": 3.723404255319149,
+    "belowReservePct": 15.957446808510639,
+    "successPct": 90.5,
     "meanTimeH_common": 4.184083478984833,
-    "meanAbsArrivalErrPp": 6.016504260382223,
-    "meanStops": 1.797872340425532,
-    "meanWaitMin": 14.095193538163429,
-    "meanTimeH_completed": 5.455257934065817,
-    "meanAbsEtaErrMin": 26.301108093918657,
-    "meanEtaBiasMin": -7.30548125816508,
-    "failedStationsPerTrip": 0.023936170212765957,
-    "replansPerTrip": 0.11436170212765957,
+    "meanAbsArrivalErrPp": 5.981809644963416,
+    "meanStops": 1.7952127659574468,
+    "meanWaitMin": 13.79523146764963,
+    "meanTimeH_completed": 5.4323704731361255,
+    "meanAbsEtaErrMin": 26.30729159678824,
+    "meanEtaBiasMin": -7.839168267275256,
+    "failedStationsPerTrip": 0.026595744680851064,
+    "replansPerTrip": 0.11170212765957446,
     "foundAt30kmPct": 55.25,
     "foundAt60kmPct": 15,
     "foundAt100kmPct": 23.75,
     "noPlanPct": 6,
-    "meanPlanMs": 61.45194339750001
+    "meanPlanMs": 63.78374376499998
   },
   {
     "scenario": "nofeed",
@@ -93,7 +93,7 @@
     "foundAt60kmPct": 9.5,
     "foundAt100kmPct": 2,
     "noPlanPct": 2,
-    "meanPlanMs": 0.9575458524999856
+    "meanPlanMs": 1.1861636375000066
   },
   {
     "scenario": "nofeed",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 12.75,
     "foundAt100kmPct": 21.75,
     "noPlanPct": 6,
-    "meanPlanMs": 42.979209317500064
+    "meanPlanMs": 49.10400124500003
   },
   {
     "scenario": "nofeed",
@@ -125,22 +125,22 @@
     "trips": 400,
     "planFoundPct": 94,
     "riskyPlanPct": 10,
-    "strandedPct": 9.574468085106384,
+    "strandedPct": 9.840425531914894,
     "belowReservePct": 22.074468085106382,
-    "successPct": 85,
-    "meanTimeH_common": 4.165336251533569,
-    "meanAbsArrivalErrPp": 6.254235236396819,
+    "successPct": 84.75,
+    "meanTimeH_common": 4.153375594022645,
+    "meanAbsArrivalErrPp": 6.253141808806234,
     "meanStops": 1.5984042553191489,
-    "meanWaitMin": 12.834344336303493,
-    "meanTimeH_completed": 5.3553782272671855,
-    "meanAbsEtaErrMin": 25.994675442894867,
-    "meanEtaBiasMin": -3.2562925292288494,
-    "failedStationsPerTrip": 0.34308510638297873,
+    "meanWaitMin": 12.71406279214708,
+    "meanTimeH_completed": 5.351079371631627,
+    "meanAbsEtaErrMin": 26.19058540680408,
+    "meanEtaBiasMin": -3.3331673318439266,
+    "failedStationsPerTrip": 0.34574468085106386,
     "replansPerTrip": 0.32978723404255317,
     "foundAt30kmPct": 60,
     "foundAt60kmPct": 12.5,
     "foundAt100kmPct": 21.5,
     "noPlanPct": 6,
-    "meanPlanMs": 42.295525367500034
+    "meanPlanMs": 49.857529065000044
   }
 ]

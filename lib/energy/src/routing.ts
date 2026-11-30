@@ -154,7 +154,9 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
       // expected queue wait at arrival time
       const waitH = o.queue && node.places ? expectedWaitH(node.places, placeLoad(o.queue, clockHour(o.queue, cur.etaH ?? cur.timeH))) : 0;
       const socW = cur.soc - (idlePowerW(p, o.tempC) * waitH) / (p.usableKWh * 1000);
-      if (socW >= 0) for (const tgt of o.chargeTargets) if (tgt > socW + minInc) {
+      // the driver's reserve holds after waiting in the queue too;
+      // a car already below it (replanning en route) only must not run flat
+      if (socW >= (cur.soc >= o.socMin ? o.socMin : 0)) for (const tgt of o.chargeTargets) if (tgt > socW + minInc) {
         const dt = chargeTimeH(p, node.chargerKW, socW, tgt, node.ac);
         pushLabel({ node: cur.node, timeH: cur.timeH + waitH + dt + risk, etaH: (cur.etaH ?? 0) + waitH + dt, soc: tgt, energyWh: cur.energyWh, prev: cur, chargeTo: tgt,
           ...(waitH > 0 ? { waitH } : {}),

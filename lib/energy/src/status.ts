@@ -27,22 +27,24 @@ const rates = () => {
 };
 
 /** Probability that a place works hoursAhead from now, given its status now */
-export function placeWorkProb(status: EvseStatus, hoursAhead: number, unknownProb = num("placeAvailability")): number {
+export function placeWorkProb(status: EvseStatus, hoursAhead: number): number {
   const { A, mu, lambda } = rates();
   const e = Math.exp(-(lambda + mu) * Math.max(hoursAhead, 0));
   if (status === "OUTOFORDER") return A * (1 - e);
-  if (status === "UNKNOWN") return unknownProb;
+  if (status === "UNKNOWN") return A;           // no link to this place only
   return A + (1 - A) * e;
 }
 
-/** Probability that at least one place works (places fail independently) */
-export function stationWorkProb(evses: readonly EvseStatus[], hoursAhead: number, unknownProb?: number): number {
-  if (!evses.length) return unknownProb ?? num("placeAvailability");
-  return 1 - evses.reduce((q, s) => q * (1 - placeWorkProb(s, hoursAhead, unknownProb)), 1);
+/** Probability that at least one place works hoursAhead from now.
+ *  Places fail independently; a station with no data from any place is offline as a whole
+ *  (shared power or link), so the outage share s applies once per station, not per place. */
+export function stationWorkProb(evses: readonly EvseStatus[], hoursAhead: number, outage = 0): number {
+  const A = num("placeAvailability");
+  if (!evses.length || evses.every((e) => e === "UNKNOWN"))
+    return (1 - outage) * (1 - (1 - A) ** Math.max(evses.length, 1));
+  return 1 - evses.reduce((q, s) => q * (1 - placeWorkProb(s, hoursAhead)), 1);
 }
 
-/** Prior for a place without status data: offline stations are mostly unpowered during outages */
-export const unknownWorkProb = (outage = 0) => num("placeAvailability") * (1 - outage);
 
 /** Is the place up t hours after the start of its process (stationary at t = 0) */
 export function placeUp(seed: number, tHours: number): boolean {
@@ -73,7 +75,7 @@ export function simulatedStatus(s: Pick<StationRecord, "id" | "points" | "connec
   const places = stationPlaces(s);
   const offline = (scenario?.outage ?? 0) > 0 && createRng(hash(s.id, 7)).next() < scenario!.outage;
   const slot = Math.floor(t * 4);                                    // occupancy changes every 15 min
-  const load = scenario?.load ? placeLoad({ load: scenario.load, outage: scenario.outage, departureHour: kyivHour(at) }, 0) : 0;
+  const load = scenario?.load ? placeLoad({ load: scenario.load, outage: scenario.outage, departureHour: kyivHour(at) }, kyivHour(at)) : 0;
   const evses: EvseStatus[] = Array.from({ length: places }, (_, i) => {
     if (offline) return "UNKNOWN";
     if (!placeUp(hash(s.id, i, 1), t)) return "OUTOFORDER";

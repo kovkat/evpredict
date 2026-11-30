@@ -21,7 +21,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8895127750000228
+    "meanPlanMs": 1.0527482625000182
   },
   {
     "scenario": "live",
@@ -45,7 +45,7 @@
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 28.050377992500003
+    "meanPlanMs": 26.347938447500024
   },
   {
     "scenario": "live",
@@ -61,15 +61,15 @@
     "meanStops": 1.808,
     "meanWaitMin": 1.5658395040663318,
     "meanTimeH_completed": 5.096350506229461,
-    "meanAbsEtaErrMin": 18.512746774304247,
-    "meanEtaBiasMin": -5.288903014392486,
+    "meanAbsEtaErrMin": 18.467289046738014,
+    "meanEtaBiasMin": -5.3343607419587205,
     "failedStationsPerTrip": 0.04,
     "replansPerTrip": 0.12,
     "foundAt30kmPct": 57.25,
     "foundAt60kmPct": 15.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 6.25,
-    "meanPlanMs": 31.068089607500063
+    "meanPlanMs": 28.614152722500013
   },
   {
     "scenario": "nofeed",
@@ -93,7 +93,7 @@
     "foundAt60kmPct": 7,
     "foundAt100kmPct": 1.75,
     "noPlanPct": 2,
-    "meanPlanMs": 0.8895127750000228
+    "meanPlanMs": 1.0527482625000182
   },
   {
     "scenario": "nofeed",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 27.752390887500038
+    "meanPlanMs": 28.495660192500083
   },
   {
     "scenario": "nofeed",
@@ -130,17 +130,17 @@
     "successPct": 82.25,
     "meanTimeH_common": 4.1829433761529105,
     "meanAbsArrivalErrPp": 6.100452076576415,
-    "meanStops": 1.528,
+    "meanStops": 1.5306666666666666,
     "meanWaitMin": 1.559298166840223,
     "meanTimeH_completed": 4.975710373376084,
     "meanAbsEtaErrMin": 18.51555541342897,
     "meanEtaBiasMin": -0.8420771608438428,
-    "failedStationsPerTrip": 0.416,
+    "failedStationsPerTrip": 0.4186666666666667,
     "replansPerTrip": 0.35733333333333334,
     "foundAt30kmPct": 60.75,
     "foundAt60kmPct": 14.5,
     "foundAt100kmPct": 18.5,
     "noPlanPct": 6.25,
-    "meanPlanMs": 27.27471330500004
+    "meanPlanMs": 29.263976792500053
   }
 ]

@@ -37,7 +37,7 @@
     "foundAt60kmPct": 8.5,
     "foundAt100kmPct": 2,
     "noPlanPct": 0.25,
-    "meanPlanMs": 0.8981251924999978
+    "meanPlanMs": 1.3594118099999826
   },
   {
     "scenario": "live",
@@ -57,7 +57,7 @@
     "foundAt60kmPct": 11,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 3.25,
-    "meanPlanMs": 27.21037429500003
+    "meanPlanMs": 31.873635815000025
   },
   {
     "scenario": "live",
@@ -77,7 +77,7 @@
     "foundAt60kmPct": 14,
     "foundAt100kmPct": 11.75,
     "noPlanPct": 3.5,
-    "meanPlanMs": 26.72721093750002
+    "meanPlanMs": 34.721334935000016
   },
   {
     "scenario": "live",
@@ -97,7 +97,7 @@
     "foundAt60kmPct": 13.5,
     "foundAt100kmPct": 21,
     "noPlanPct": 3.5,
-    "meanPlanMs": 38.65627516249999
+    "meanPlanMs": 49.98699332500003
   },
   {
     "scenario": "live",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 13.75,
     "foundAt100kmPct": 20.75,
     "noPlanPct": 4,
-    "meanPlanMs": 37.39424318750005
+    "meanPlanMs": 44.1356394
   },
   {
     "scenario": "nofeed",
@@ -157,7 +157,7 @@
     "foundAt60kmPct": 8.5,
     "foundAt100kmPct": 2,
     "noPlanPct": 0.25,
-    "meanPlanMs": 0.8981251924999978
+    "meanPlanMs": 1.3594118099999826
   },
   {
     "scenario": "nofeed",
@@ -177,7 +177,7 @@
     "foundAt60kmPct": 11,
     "foundAt100kmPct": 8.5,
     "noPlanPct": 3.25,
-    "meanPlanMs": 27.21037429500003
+    "meanPlanMs": 31.873635815000025
   },
   {
     "scenario": "nofeed",
@@ -197,7 +197,7 @@
     "foundAt60kmPct": 14,
     "foundAt100kmPct": 11.75,
     "noPlanPct": 3.5,
-    "meanPlanMs": 26.72721093750002
+    "meanPlanMs": 34.721334935000016
   },
   {
     "scenario": "nofeed",
@@ -217,7 +217,7 @@
     "foundAt60kmPct": 13.5,
     "foundAt100kmPct": 17.75,
     "noPlanPct": 3.5,
-    "meanPlanMs": 36.90367331999992
+    "meanPlanMs": 45.03456788749995
   },
   {
     "scenario": "nofeed",
@@ -237,6 +237,6 @@
     "foundAt60kmPct": 13.75,
     "foundAt100kmPct": 17.75,
     "noPlanPct": 4,
-    "meanPlanMs": 33.121022835000005
+    "meanPlanMs": 40.981677412499955
   }
 ]
