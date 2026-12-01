@@ -35,6 +35,13 @@ python3 research/benchmark/corridor.py
 # queues and outages (~30 min)
 bash research/benchmark/queue_experiment.sh > /dev/null
 
+# recommendations: following them vs not, without and with queues and outages
+for seed in 2026 2027 2028; do
+  $NODE research/recommend/run.ts 400 $seed > /dev/null
+  QUEUE=2 OUTAGE=0.25 $NODE research/recommend/run.ts 400 $seed > /dev/null
+done
+python3 research/recommend/summary.py > /dev/null
+
 # BMW i3 trips (needs research/i3/data/raw from IEEE DataPort, DOI 10.21227/6jr9-5235)
 [ -d research/i3/data/raw ] && python3 research/i3/prepare.py
 $NODE research/i3/experiment.ts > /dev/null

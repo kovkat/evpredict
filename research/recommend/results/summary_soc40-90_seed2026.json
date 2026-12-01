@@ -1,0 +1,39 @@
+{
+  "trips": 400,
+  "reach": 79,
+  "reachWithRecommendation": 50,
+  "reachFirstByAction": {
+    "route-speed": 39,
+    "start-soc": 11,
+    "departure": 0
+  },
+  "withRecAsIsSuccessPct": 80,
+  "withRecFollowedSuccessPct": 98,
+  "withRecAsIsBelowReservePct": 48,
+  "withRecFollowedBelowReservePct": 14,
+  "reachNoRecommendation": 29,
+  "faster": {
+    "route-speed": {
+      "trips": 36,
+      "plannedSavedMin": 26.7,
+      "actualSavedMin": 28.2,
+      "asIsSuccessPct": 100,
+      "followedSuccessPct": 100
+    },
+    "start-soc": {
+      "trips": 290,
+      "plannedSavedMin": 15.9,
+      "actualSavedMin": 16,
+      "asIsSuccessPct": 99,
+      "followedSuccessPct": 99.3
+    },
+    "departure": {
+      "trips": 0,
+      "plannedSavedMin": null,
+      "actualSavedMin": null,
+      "asIsSuccessPct": 0,
+      "followedSuccessPct": 0
+    }
+  },
+  "meanRecMs": 286.1
+}
