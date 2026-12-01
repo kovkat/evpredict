@@ -91,6 +91,22 @@ test("Kyiv to Odesa: EVPredict arrives with reserve, compared with the baseline"
   assert.ok(r.baseline.found);
 });
 
+test("recommendations: trip changes and route changes, each with its effect", async () => {
+  const trip = { parts: [{ type: "city", km: 10, speedKmh: 34, stopsPerKm: 2 }, { type: "highway", km: 95, speedKmh: 110, stopsPerKm: 0.1 }], tempC: -5, elevGainM: 150, elevLossM: 100 };
+  const f = await (await post("/forecast/recommendations", { vehicleId: "nissan-leaf-40", sohPct: 88, trip, socStartPct: 90, personalFactor: 1.12, lang: "uk" })).json();
+  assert.ok(f.items.length > 0 && f.items.every((x) => x.deltaKWh < 0));
+  assert.deepEqual(f.speedTable.map((s) => s.speedKmh), [100, 90]);
+  assert.ok(f.notEstimated.some((x) => x.id === "driving-style"));
+  assert.equal((await post("/forecast/recommendations", { vehicleId: "nissan-leaf-40", trip: { ...trip, tempC: 90 }, socStartPct: 90 })).status, 400);
+  // low start charge in winter: a safe plan exists; driving slower or charging before departure saves a stop
+  const r = await (await post("/route/recommendations", { vehicleId: "nissan-leaf-40", sohPct: 85, fromId: "kyiv", toId: "zhytomyr", socStartPct: 35, reservePct: 10, tempC: -8, useRoads: false, lang: "uk" })).json();
+  assert.equal(r.goal, "faster");
+  assert.ok(r.items.length > 0 && r.items.every((x) => x.deltaMinutes <= -5 && !x.risky && x.stops < r.base.stops), JSON.stringify(r));
+  assert.ok(r.items.some((x) => x.id === "start-soc"));
+  for (let i = 1; i < r.items.length; i++) assert.ok(r.items[i - 1].totalMinutes <= r.items[i].totalMinutes);
+  assert.equal((await post("/route/recommendations", { vehicleId: "nissan-leaf-40", fromId: "kyiv", toId: "kyiv", socStartPct: 35, reservePct: 10, tempC: 0 })).status, 400);
+});
+
 test("route validation errors", async () => {
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "kyiv", socStartPct: 90, reservePct: 10, tempC: 20 })).status, 400);
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "paris", socStartPct: 90, reservePct: 10, tempC: 20 })).status, 404);

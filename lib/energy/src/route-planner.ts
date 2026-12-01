@@ -5,7 +5,7 @@ import { reliefEnergyWh } from "./trip.ts";
 import type { Connector } from "./vehicles.ts";
 import type { RoadType } from "./trip.ts";
 import { type CorridorNode, type RoadAxis, type StationRecord, type Wind, bearingDeg, buildCorridorGraph, haversineKm, headWindComponent } from "./stations.ts";
-import { type TripPlan, labelToPlan, plan, planBaseline, chargeTimeH, idlePowerW } from "./routing.ts";
+import { type Graph, type TripPlan, labelToPlan, plan, planBaseline, chargeTimeH, idlePowerW } from "./routing.ts";
 import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue.ts";
 import { DEFAULT_SAFETY } from "./forecast.ts";
 import { type EvseStatus, stationWorkProb } from "./status.ts";
@@ -33,6 +33,7 @@ export interface RoutePlanRequest {
   queue?: QueueScenario;            // queue and outage scenario
   status?: (s: StationRecord) => EvseStatus[];   // live status of station places
   statusLeadH?: number;             // hours from the status snapshot to departure
+  highwayKmh?: number;              // speed on highway edges, default edgeSpeedHighway
 }
 
 export interface RouteStop {
@@ -93,22 +94,35 @@ export const stationState = (evses?: readonly EvseStatus[]): StationState =>
 export const CORRIDOR_STEPS_KM = list("corridorStepsKm");
 
 export function planRoute(req: RoutePlanRequest): RoutePlanResult {
-  let last: RoutePlanResult | undefined;
+  return planRouteDetailed(req).result;
+}
+
+/** Search internals of the chosen corridor, for simulation runs */
+export interface RoutePlanDetails {
+  result: RoutePlanResult;
+  graph: Graph;
+  nodes: CorridorNode[];
+  plan: TripPlan | null;
+  options: Parameters<typeof plan>[4];
+}
+
+export function planRouteDetailed(req: RoutePlanRequest): RoutePlanDetails {
+  let last: RoutePlanDetails | undefined;
   // the risky fallback is searched only in the widest corridor
   for (const [i, corridorKm] of CORRIDOR_STEPS_KM.entries()) {
     last = planInCorridor(req, corridorKm, i === CORRIDOR_STEPS_KM.length - 1);
-    if (last.evpredict.found && !last.evpredict.risky) return last;
+    if (last.result.evpredict.found && !last.result.evpredict.risky) return last;
   }
   return last!;
 }
 
-function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback = true): RoutePlanResult {
+function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback = true): RoutePlanDetails {
   // skip edges longer than the best-case range
   const ideal = { lengthM: 1000, speedMs: num("edgeSpeedCity") / 3.6, gradePct: 0, tempC: num("baselineTemp") };
   const bestWhKm = Math.min(segmentEnergyWh(req.vehicle, ideal).energyWh, segmentEnergyWh(req.ratedVehicle, ideal).energyWh) * num("edgePruneFactor");
   const maxEdgeKm = Math.min(num("maxEdgeKm"), (req.ratedVehicle.usableKWh * 1000) / bestWhKm);
   const { graph, nodes } = buildCorridorGraph(req.from, req.to, req.stations, {
-    corridorKm, circuity: CIRCUITY, maxEdgeKm, highwayKmh: num("edgeSpeedHighway"), connectors: req.connectors, vehicleMaxDcKw: req.maxDcKw, vehicleMaxAcKw: req.maxAcKw, now: req.now, road: req.road, status: req.status });
+    corridorKm, circuity: CIRCUITY, maxEdgeKm, highwayKmh: Math.min(req.highwayKmh ?? num("edgeSpeedHighway"), num("edgeSpeedHighway")), connectors: req.connectors, vehicleMaxDcKw: req.maxDcKw, vehicleMaxAcKw: req.maxAcKw, now: req.now, road: req.road, status: req.status });
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const k = req.personalFactor;
   const kr = req.roadFactors ?? { city: k, suburban: k, highway: k };
@@ -183,7 +197,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     return { found: true, risky: isRisky, stops, km, driveMinutes: drive, chargeMinutes: charge, waitMinutes: waited, totalMinutes: drive + charge + waited,
       arriveSocPct: soc * 100, minSocPct: minSoc * 100, energyKWh: energy / 1000, climbM: climb, descentM: descent };
   };
-  return {
+  const result: RoutePlanResult = {
     evpredict: describe(oursPlan, risky),
     baseline: describe(basePlan, false),
     stationsInCorridor: nodes.length - 2,
@@ -191,6 +205,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     road: !!req.road,
     corridorStations: nodes.filter((n) => n.chargerKW).map((n) => ({ lat: n.lat, lon: n.lon, state: n.station?.own ? "up" as const : stationState(n.evses), maxKw: n.chargerKW!, ...(n.station?.own ? { own: true } : {}) })),
   };
+  return { result, graph, nodes, plan: oursPlan, options: opts };
 }
 
 export const straightKm = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => haversineKm(a.lat, a.lon, b.lat, b.lon);

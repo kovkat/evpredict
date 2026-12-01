@@ -3,10 +3,11 @@
 import { AlertTriangle, BatteryCharging, CarFront, CheckCircle2, Clock, Mountain, PlugZap, Route as RouteIcon, Save, Thermometer } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import type { City, RouteOption, RoutePlanResult } from "@workspace/energy";
+import type { City, RouteOption, RoutePlanResult, RouteRecommendation, RouteRecommendations } from "@workspace/energy";
 import { list, num, safetyFromHistory } from "@workspace/energy";
 import { EmptyState, Notice, NumberInput, PageHeader, SelectField, StatusPill, Surface } from "@/components/kit";
 import { ChargeProfile } from "@/components/charge-profile";
+import { RouteRecommendationsCard } from "@/components/recommendations";
 import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, SocLegend } from "@/components/route-map";
 import { apiFetch } from "@/lib/api";
@@ -114,6 +115,9 @@ export function RoutePlannerPage() {
   const [usePersonal, setUsePersonal] = useState(true);
   const [queueLoad, setQueueLoad] = useState<"none" | "low" | "high" | "very-high">("none");
   const [outagePct, setOutagePct] = useState(0);
+  const [highwayKmh, setHighwayKmh] = useState<number | undefined>(undefined);
+  const [reco, setReco] = useState<RouteRecommendations | null>(null);
+  const [recoLoading, setRecoLoading] = useState(false);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -136,9 +140,9 @@ export function RoutePlannerPage() {
       personalFactor: usePersonal && summary ? summary.personalFactor : 1,
       roadFactors: usePersonal && roadFactorsOk ? summary!.roadFactors : undefined,
       safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined,
-      queueLoad, outagePct,
+      queueLoad, outagePct, highwayKmh,
     };
-  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct]);
+  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh]);
 
   // weather is fetched by the browser; without it the server tries itself
   const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string }>(r: T) => {
@@ -163,6 +167,30 @@ export function RoutePlannerPage() {
     }, 300);
     return () => { stale = true; clearTimeout(timer); };
   }, [request, withWeather]);
+
+  // recommendations after the plan: the same request with one input changed
+  useEffect(() => {
+    if (!request || !plan) { setReco(null); return; }
+    let stale = false;
+    setRecoLoading(true);
+    withWeather(request)
+      .then((json) => apiFetch<RouteRecommendations>("/route/recommendations", { json }))
+      .then((r) => { if (!stale) setReco(r); })
+      .catch(() => { if (!stale) setReco(null); })
+      .finally(() => { if (!stale) setRecoLoading(false); });
+    return () => { stale = true; };
+  }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const applyRecommendation = (r: RouteRecommendation) => {
+    if (r.id === "start-soc") setSocStart(String(r.value));
+    else if (r.id === "route-speed") setHighwayKmh(r.value);
+    else {
+      const d = new Date(departure);
+      d.setHours(d.getHours() + r.value);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      setDeparture(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+    }
+  };
 
   const savePlan = async () => {
     if (!request) return;
@@ -341,6 +369,13 @@ export function RoutePlannerPage() {
                   <span className="flex items-center gap-1.5"><Clock size={13} />час заряджання враховує {num("connectMinutes")} хв на підключення</span>
                 </div>
               </Surface>
+
+              <RouteRecommendationsCard data={reco} loading={recoLoading} onApply={applyRecommendation} />
+              {highwayKmh !== undefined && (
+                <Notice testId="text-route-speed">
+                  План розраховано для {highwayKmh} км/год на трасі. <button type="button" className="font-medium text-[hsl(var(--primary))] hover:underline" onClick={() => setHighwayKmh(undefined)}>Повернути {num("edgeSpeedHighway")} км/год</button>
+                </Notice>
+              )}
 
               {(!usePersonal || !roadFactorsOk) && (
                 <Notice testId="cold-start-note">

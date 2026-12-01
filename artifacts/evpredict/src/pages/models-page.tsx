@@ -20,7 +20,7 @@ const tooltip = { background: "hsl(var(--card))", border: "1px solid hsl(var(--b
 const GROUPS: Record<string, string> = {
   physics: "Фізичні сталі і клімат-система", vehicle: "Типові параметри автомобіля", trip: "Типові частини поїздки",
   personalization: "Персоналізація", forecast: "Інтервал прогнозу і запас σ", explanation: "Пояснення",
-  "what-if": "Сценарії «що буде, якщо»", status: "Статус станцій", graph: "Граф коридору",
+  "what-if": "Сценарії «що буде, якщо»", recommendation: "Рекомендації", status: "Статус станцій", graph: "Граф коридору",
   search: "Пошук плану", charging: "Заряджання", queue: "Черга на станціях", baseline: "Простий планувальник", replanning: "Перепланування",
 };
 // order = strength of justification

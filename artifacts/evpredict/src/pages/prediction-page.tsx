@@ -1,8 +1,9 @@
 import { AlertTriangle, BrainCircuit, CarFront, CheckCircle2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { DEFAULT_PARTS, REFERENCE, num, type City, type Forecast, type RoadType, type TripInput } from "@workspace/energy";
+import { DEFAULT_PARTS, REFERENCE, num, type City, type Forecast, type RoadType, type TripInput, type TripRecommendations } from "@workspace/energy";
 import { EmptyState, NumberInput, PageHeader, SelectField, Surface } from "@/components/kit";
+import { TripRecommendationsCard } from "@/components/recommendations";
 import { apiFetch } from "@/lib/api";
 import { type WeatherPoint, weatherAt } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
@@ -63,6 +64,7 @@ export function PredictionPage() {
   const [socMin, setSocMin] = useState(String(num("arriveReserveDefaultPct")));
   const [usePersonal, setUsePersonal] = useState(true);
   const [result, setResult] = useState<Forecast | null>(null);
+  const [reco, setReco] = useState<TripRecommendations | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -86,8 +88,8 @@ export function PredictionPage() {
     if (!request.trip.parts.length) { setResult(null); setError("Вкажіть довжину хоча б однієї частини поїздки."); return; }
     const timer = setTimeout(() => {
       setLoading(true);
-      apiFetch<Forecast>("/forecast", { json: request })
-        .then((f) => { setResult(f); setError(""); })
+      Promise.all([apiFetch<Forecast>("/forecast", { json: request }), apiFetch<TripRecommendations>("/forecast/recommendations", { json: request }).catch(() => null)])
+        .then(([f, r]) => { setResult(f); setReco(r); setError(""); })
         .catch((e: Error) => setError(e.message))
         .finally(() => setLoading(false));
     }, 250);
@@ -226,6 +228,8 @@ export function PredictionPage() {
                   </ul>
                 )}
               </Surface>
+
+              {reco && <TripRecommendationsCard data={reco} reservePct={result.socArriveMinPct} />}
 
               <Surface className="overflow-hidden">
                 <h2 className="border-b border-[hsl(var(--border))] px-5 py-4 text-[17px] font-semibold">Що буде, якщо</h2>

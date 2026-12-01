@@ -64,6 +64,13 @@ await t("E8a forecast temperature for city and departure time", async () => {
   await p.waitForSelector("[data-testid=text-weather-note] >> text=Львів");
   const v = await p.inputValue("[data-testid=input-temp]"); if (v === "-5") throw new Error("temp not replaced");
 });
+await t("E8b forecast recommendations: speed table and savings with time cost", async () => {
+  await p.waitForSelector("[data-testid=card-trip-recommendations]");
+  if ((await p.locator("[data-testid=table-reco-speed] tbody tr").count()) < 2) throw new Error("speed table");
+  const items = await p.locator("[data-testid=list-recommendations] li").allTextContents();
+  if (!items.length || !items.every((x) => x.includes("батареї"))) throw new Error(items.join(" / "));
+  await p.locator("[data-testid=card-trip-recommendations]").screenshot({ path: `${SHOTS}/forecast-recommendations.png` });
+});
 await t("E9 manual trip, invalid SoC rejected", async () => {
   await p.click("[data-testid=link-nav-trips]"); await p.click("[data-testid=button-add-trip]"); await p.waitForSelector("[data-testid=table-trips] tbody tr");
   await p.fill("[data-testid=input-trip-socEnd]", "95"); await p.click("[data-testid=button-add-trip]");
@@ -179,6 +186,19 @@ await t("E20a station scenario: queues and outages show waits", async () => {
   await p.screenshot({ path: `${SHOTS}/route-queue.png`, fullPage: true });
   await p.selectOption("[data-testid=select-queue-load]", "none"); await p.locator("[data-testid=input-route-outage]").fill("0");
   await p.waitForSelector("[data-testid=text-route-queue]", { state: "detached" });
+});
+await t("E20b route recommendations: a change is applied and the plan is rebuilt", async () => {
+  await p.fill("[data-testid=input-route-soc]", "40"); await p.waitForSelector("[data-testid=card-route-recommendations]");
+  await p.waitForSelector("[data-testid=list-route-recommendations] li, [data-testid=text-route-reco-empty]");
+  await p.locator("[data-testid=card-route-recommendations]").screenshot({ path: `${SHOTS}/route-recommendations.png` });
+  const apply = p.locator("[data-testid^=button-apply-]").first();
+  if (await apply.count()) {
+    const id = (await apply.getAttribute("data-testid")).replace("button-apply-", "");
+    await apply.click(); await p.waitForTimeout(1200);
+    if (id === "start-soc" && (await p.inputValue("[data-testid=input-route-soc]")) === "40") throw new Error("start charge not applied");
+    if (id === "route-speed") await p.waitForSelector("[data-testid=text-route-speed]");
+  }
+  await p.fill("[data-testid=input-route-soc]", "90"); await p.waitForTimeout(900);
 });
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");

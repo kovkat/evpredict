@@ -5,6 +5,10 @@ import {
   DRIVER_PROFILES,
   findVehicle,
   forecastTrip,
+  recommendTrip,
+  recommendRoute,
+  type RoutePlanRequest,
+  type RoutePlanResult,
   generateTrips,
   replayHistory,
   validateTrip,
@@ -155,11 +159,13 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   personalFactor: z.number().min(0.5).max(2).optional(),
   roadFactors: roadFactorsSchema.optional(),
   safetyFactor: z.number().min(1).max(1.5).optional(),
+  highwayKmh: z.number().min(60).max(90).optional(),     // speed on highway edges chosen by the driver
+  lang: z.enum(["uk", "en"]).optional(),
 });
 export type RouteRequest = z.infer<typeof routeRequestSchema>;
 
 /** Validates the request, fetches weather, builds both plans; returns status and body */
-export async function planRouteRequest(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number } }> {
+export async function planRouteRequest(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success) return { status: 400, payload: { error: "Некоректний запит маршруту", details: z.flattenError(parsed.error) } };
   const b = parsed.data;
@@ -190,7 +196,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     from: flat(from), to: flat(to), vehicle, ratedVehicle: model.params, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
     socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
-    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, stations: [...STATIONS, ...own].map((s) => (relief ? s : flat(s))),
+    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, stations: [...STATIONS, ...own].map((s) => (relief ? s : flat(s))),
     queue,
     // live status of station places now (simulated until operator feeds are connected)
     status: (s: StationRecord) => simulatedStatus(s, statusAt, { load, outage }).evses,
@@ -232,7 +238,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     relief, fromElevM: relief ? from.elevM : null, toElevM: relief ? to.elevM : null,
   };
   return {
-    status: 200, request: { ...b, tempC },
+    status: 200, request: { ...b, tempC }, planRequest: { ...planReq, road },
     payload: { from, to, dcCapable: model.maxDcKw > 0, ownStations: own.length, snapshot: STATIONS_SNAPSHOT, safetyFactor: b.safetyFactor ?? DEFAULT_SAFETY, conditions, roads, queue: queue ? { level: b.queueLoad ?? "none", load, outagePct: b.outagePct ?? 0, departureHour: queue.departureHour } : null, ...result },
   };
 }
@@ -242,6 +248,27 @@ router.post("/route/plan", async (req, res, next) => {
     const r = await planRouteRequest(req.body, await ownStationsForRequest(req, STATIONS));
     res.status(r.status).json(r.payload);
   } catch (e) { next(e); }
+});
+
+// changes to the trip or plan, each evaluated with the personal model
+router.post("/forecast/recommendations", (req, res) => {
+  const parsed = forecastSchema.safeParse(req.body);
+  if (!parsed.success) return badRequest(res, "Некоректний запит прогнозу", z.flattenError(parsed.error));
+  const body = parsed.data;
+  const tripErrors = validateTrip(body.trip);
+  if (tripErrors.length) return badRequest(res, tripErrors[0], tripErrors);
+  const vehicle = resolveVehicle(body);
+  if (!vehicle) return res.status(404).json({ error: "Невідома модель автомобіля" });
+  return res.json(recommendTrip({ ...body, vehicle }));
+});
+
+router.post("/route/recommendations", async (req, res, next) => {
+  try {
+    const r = await planRouteRequest(req.body, await ownStationsForRequest(req, STATIONS));
+    if (r.status !== 200 || !r.planRequest) return res.status(r.status).json(r.payload);
+    const current = { evpredict: r.payload.evpredict } as RoutePlanResult;
+    return res.json(recommendRoute(r.planRequest, current, r.request?.lang ?? "uk"));
+  } catch (e) { return next(e); }
 });
 
 // weather at a point and hour (Open-Meteo)

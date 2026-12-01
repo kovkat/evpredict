@@ -17,7 +17,7 @@ export type Level = "model" | "setting";
 export type Origin = "physical" | "regulation" | "literature" | "derived" | "calibrated" | "convention" | "definition" | "provisional";
 export type Plan = "sensitivity";
 export type Group =
-  | "physics" | "vehicle" | "trip" | "personalization" | "forecast" | "explanation" | "what-if"
+  | "physics" | "vehicle" | "trip" | "personalization" | "forecast" | "explanation" | "what-if" | "recommendation"
   | "status" | "graph" | "search" | "charging" | "queue" | "baseline" | "replanning";
 
 export interface ParamDef {
@@ -96,6 +96,16 @@ export const PARAMS = {
   whatIfClimateDelta: { symbol: "", name: "відхилення від T_c, з якого пропонується економний режим", value: 5, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
   whatIfColdTemp: { symbol: "", name: "температура, нижче якої пропонується денний виїзд", value: 10, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
   whatIfWarmerBy: { symbol: "", name: "потепління в сценарії денного виїзду", value: 6, unit: "°C", group: "what-if", level: "setting", origin: "definition" },
+
+  // recommendations: candidate changes evaluated with the personal model
+  recoSpeedStep: { symbol: "Δv", name: "крок зниження швидкості трасою в рекомендаціях", value: 10, unit: "км/год", group: "recommendation", level: "setting", origin: "definition" },
+  recoCabinShift: { symbol: "ΔT_c", name: "зсув температури салону в бік зовнішньої в рекомендаціях", value: 2, unit: "°C", group: "recommendation", level: "setting", origin: "definition" },
+  recoStyleQuantile: { symbol: "q_eco", name: "квантиль відношень «факт / модель» для стилю найекономніших поїздок", value: 0.25, unit: "", group: "recommendation", level: "setting", origin: "definition", note: "межа нижньої чверті власних поїздок водія" },
+  recoMinGainPct: { symbol: "ΔSoC_rec", name: "найменша економія заряду, яку варто рекомендувати", value: 1, unit: "п. п.", group: "recommendation", level: "setting", origin: "derived", note: "крок показу SoC 1 %: меншу економію водій не побачить на панелі приладів" },
+  recoRouteSpeeds: { symbol: "", name: "швидкості трасових ребер, які перевіряє рекомендація для маршруту", value: [80, 70], unit: "км/год", group: "recommendation", level: "setting", origin: "definition" },
+  recoStartSoc: { symbol: "", name: "рівні заряду перед виїздом, які перевіряє рекомендація", value: [80, 90, 100], unit: "%", group: "recommendation", level: "setting", origin: "definition" },
+  recoDepartureShiftsH: { symbol: "", name: "зсуви часу відправлення, які перевіряє рекомендація", value: [-2, 2], unit: "год", group: "recommendation", level: "setting", origin: "definition" },
+  recoMinTimeGainMin: { symbol: "ΔT_rec", name: "найменше скорочення часу поїздки, яке варто рекомендувати", value: 5, unit: "хв", group: "recommendation", level: "setting", origin: "definition" },
 
   // live station status: OCPI 2.2.1 statuses of each charging place (EVSE);
   // until operators share their feeds the status comes from the simulator (status.ts)
