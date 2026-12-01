@@ -4,7 +4,8 @@ import { Link } from "wouter";
 import { DEFAULT_PARTS, REFERENCE, num, type City, type Forecast, type RoadType, type TripInput, type TripRecommendations } from "@workspace/energy";
 import { EmptyState, NumberInput, PageHeader, SelectField, Surface } from "@/components/kit";
 import { TripRecommendationsCard } from "@/components/recommendations";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, ApiError } from "@/lib/api";
+import { forecastLocally } from "@/lib/local";
 import { type WeatherPoint, weatherAt } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
 import { usePersonalization } from "@/lib/use-energy";
@@ -65,6 +66,7 @@ export function PredictionPage() {
   const [usePersonal, setUsePersonal] = useState(true);
   const [result, setResult] = useState<Forecast | null>(null);
   const [reco, setReco] = useState<TripRecommendations | null>(null);
+  const [local, setLocal] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -89,8 +91,12 @@ export function PredictionPage() {
     const timer = setTimeout(() => {
       setLoading(true);
       Promise.all([apiFetch<Forecast>("/forecast", { json: request }), apiFetch<TripRecommendations>("/forecast/recommendations", { json: request }).catch(() => null)])
-        .then(([f, r]) => { setResult(f); setReco(r); setError(""); })
-        .catch((e: Error) => setError(e.message))
+        .then(([f, r]) => { setResult(f); setReco(r); setError(""); setLocal(false); })
+        .catch((e: Error) => {
+          // no network: the same model runs in the browser
+          const l = e instanceof ApiError && e.status === 0 ? forecastLocally(request) : null;
+          if (l) { setResult(l.forecast); setReco(l.reco); setError(""); setLocal(true); } else setError(e.message);
+        })
         .finally(() => setLoading(false));
     }, 250);
     return () => clearTimeout(timer);
@@ -182,6 +188,7 @@ export function PredictionPage() {
                 <div data-testid="text-forecast-status" className={`flex items-start gap-2.5 text-[15px] font-semibold leading-[1.45] ${statusView.cls}`}>
                   <statusView.icon size={19} className="mt-0.5 shrink-0" />{statusView.text}
                 </div>
+                {local && <p className="mt-1.5 text-[12.5px] text-dim" data-testid="text-forecast-local">Немає мережі: прогноз розраховано на цьому пристрої без погоди з сервера.</p>}
                 <BatteryBar start={result.socStartPct} arrive={result.socArrivePct} worst={result.socArriveWorstPct} reserve={result.socArriveMinPct} />
                 <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[hsl(var(--border))] pt-5 sm:grid-cols-4">
                   {[

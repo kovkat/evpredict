@@ -15,6 +15,7 @@ const TripsPage = lazy(() => import('@/pages/trips-page').then((m) => ({ default
 const RoutePlannerPage = lazy(() => import('@/pages/route-page').then((m) => ({ default: m.RoutePlannerPage })));
 const BatteryPage = lazy(() => import('@/pages/battery-page').then((m) => ({ default: m.BatteryPage })));
 const BehaviorPage = lazy(() => import('@/pages/behavior-page').then((m) => ({ default: m.BehaviorPage })));
+const DrivePage = lazy(() => import('@/pages/drive-page').then((m) => ({ default: m.DrivePage })));
 const ModelsPage = lazy(() => import('@/pages/models-page').then((m) => ({ default: m.ModelsPage })));
 
 const PUBLIC = ['/login', '/register'];
@@ -26,7 +27,7 @@ function Shell({ children }: { children: ReactNode }) {
 const TITLES: Record<string, string> = {
   '/login': 'Вхід', '/register': 'Реєстрація', '/dashboard': 'Огляд', '/vehicle': 'Автомобіль', '/battery': 'Батарея',
   '/prediction': 'Прогноз поїздки', '/trips': 'Історія поїздок', '/behavior': 'Профіль водія', '/routes': 'Маршрути',
-  '/charging': 'Зарядні станції', '/models': 'Моделі та точність', '/profile': 'Обліковий запис',
+  '/charging': 'Зарядні станції', '/drive': 'У дорозі', '/models': 'Моделі та точність', '/profile': 'Обліковий запис',
 };
 
 function Splash({ text, action }: { text: string; action?: ReactNode }) {
@@ -73,6 +74,7 @@ function Router() {
         <Route path="/behavior"><Shell><BehaviorPage /></Shell></Route>
         <Route path="/routes"><Shell><RoutePlannerPage /></Shell></Route>
         <Route path="/charging"><Shell><ChargingPage /></Shell></Route>
+        <Route path="/drive"><Shell><DrivePage /></Shell></Route>
         <Route path="/models"><Shell><ModelsPage /></Shell></Route>
         <Route path="/profile"><Shell><ProfilePage /></Shell></Route>
         <Route path="/settings"><Redirect to="/profile" replace /></Route>

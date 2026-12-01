@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkDrive, plannedSocAt, locateOnPlan, type RouteOption } from "../src/index.ts";
+
+// straight plan along a parallel: start, one charging stop at 100 km, destination at 200 km
+const lon = (km: number) => 30 + km / (111.32 * Math.cos((50 * Math.PI) / 180));
+const plan = {
+  found: true, risky: false, km: 200, driveMinutes: 150, chargeMinutes: 30, waitMinutes: 0, totalMinutes: 180,
+  arriveSocPct: 30, minSocPct: 20, energyKWh: 40, climbM: 0, descentM: 0,
+  stops: [
+    { nodeId: "A", kind: "origin", title: "A", town: "", lat: 50, lon: lon(0), socArrivePct: 90, kmFromStart: 0 },
+    { nodeId: "s1", kind: "station", title: "S", town: "", lat: 50, lon: lon(100), socArrivePct: 20, chargeToPct: 80, kmFromStart: 100 },
+    { nodeId: "B", kind: "destination", title: "B", town: "", lat: 50, lon: lon(200), socArrivePct: 30, kmFromStart: 200 },
+  ],
+} as RouteOption;
+
+test("drive: position on the plan and the planned charge there", () => {
+  const p = locateOnPlan(plan, 50.05, lon(40));
+  assert.ok(Math.abs(p.km - 40) < 0.5 && Math.abs(p.offKm - 5.6) < 0.2);
+  assert.equal(plannedSocAt(plan, 50), 55);            // halfway from 90 to 20
+  assert.equal(plannedSocAt(plan, 150), 55);           // halfway from 80 to 30
+});
+
+test("drive: on plan, behind plan, station down, off route, arrived", () => {
+  const ok = checkDrive(plan, { lat: 50, lon: lon(50) }, 54);
+  assert.equal(ok.action, "ok");
+  assert.equal(ok.next?.nodeId, "s1");
+  assert.ok(Math.abs(ok.kmToNext! - 50) < 0.5);
+  // 10 p.p. below plan: the plan is rebuilt; at this consumption the car reaches the stop with 0 %
+  const low = checkDrive(plan, { lat: 50, lon: lon(50) }, 45);
+  assert.equal(low.action, "replan-soc");
+  assert.ok(Math.abs(low.projectedNextPct! - 0) < 1);
+  assert.equal(checkDrive(plan, { lat: 50, lon: lon(50) }, 54, ["OUTOFORDER"]).action, "replan-station");
+  assert.equal(checkDrive(plan, { lat: 50, lon: lon(50) }, 54, ["UNKNOWN"]).action, "ok");
+  assert.equal(checkDrive(plan, { lat: 50.3, lon: lon(50) }, 54).action, "off-route");
+  assert.equal(checkDrive(plan, { lat: 50, lon: lon(200) }, 30).action, "arrived");
+});

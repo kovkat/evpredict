@@ -213,6 +213,58 @@ await t("E22 mobile width: no horizontal scroll", async () => {
   }
   await m.close();
 });
+// phone: installable app, bottom navigation, offline, en route
+const phone = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+  storageState: await ctx.storageState(), geolocation: { latitude: 50.4501, longitude: 30.5234 }, permissions: ["geolocation"] });
+const mp = await phone.newPage();
+await t("E25 installable: manifest, icons and service worker", async () => {
+  const man = await (await mp.request.get(B + "/manifest.webmanifest")).json();
+  if (man.display !== "standalone" || !man.icons.some((i) => i.sizes === "512x512" && i.purpose === "maskable")) throw new Error("manifest");
+  for (const i of man.icons) if ((await mp.request.get(B + i.src)).status() !== 200) throw new Error(i.src);
+  await mp.goto(B + "/dashboard");
+  const scope = await mp.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+  if (!scope.endsWith("/")) throw new Error(scope);
+  await mp.reload(); await mp.waitForFunction(() => !!navigator.serviceWorker.controller);
+});
+await t("E26 phone: bottom navigation, side menu behind \"More\", no horizontal scroll", async () => {
+  await mp.waitForSelector("[data-testid=nav-bottom]");
+  await mp.click("[data-testid=link-bottom-routes]"); await mp.waitForURL(/\/routes$/); await mp.waitForSelector("[data-testid=text-route-summary]");
+  await mp.screenshot({ path: `${SHOTS}/phone-routes.png` });
+  for (const path of ["/dashboard", "/routes", "/drive", "/charging", "/trips"]) {
+    await mp.goto(B + path); await mp.waitForTimeout(700);
+    const w = await mp.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 392) throw new Error(`${path} scrollWidth ${w}`);
+  }
+  await mp.click("[data-testid=button-open-navigation]"); await mp.click("[data-testid=link-nav-models]"); await mp.waitForURL(/\/models$/);
+});
+await t("E27 en route: plan followed by GPS, charge below plan, new plan from here", async () => {
+  await mp.goto(B + "/drive"); await mp.waitForSelector("[data-testid=link-drive-routes]");
+  await mp.goto(B + "/routes"); await mp.selectOption("[data-testid=select-from]", "kyiv"); await mp.selectOption("[data-testid=select-to]", "lviv");
+  await mp.waitForSelector("[data-testid=text-route-summary]"); await mp.waitForTimeout(600);
+  await mp.click("[data-testid=button-start-trip]"); await mp.waitForURL(/\/drive$/);
+  await mp.waitForSelector("[data-testid=card-drive-next]");
+  await mp.screenshot({ path: `${SHOTS}/phone-drive.png` });
+  // about 60 km west along the road to Zhytomyr, charge well below the plan
+  await phone.setGeolocation({ latitude: 50.40, longitude: 29.70 }); await mp.waitForTimeout(800);
+  const done = Number((await mp.textContent("[data-testid=text-drive-km]")).replace(/\D/g, ""));
+  await mp.fill("[data-testid=input-drive-soc]", "44"); await mp.waitForSelector("[data-testid=text-drive-action]");
+  await mp.screenshot({ path: `${SHOTS}/phone-drive-replan.png` });
+  // a new plan from here, or a clear message when even the risky search finds none
+  await mp.click("[data-testid=button-drive-replan]"); await mp.waitForSelector("[data-testid=text-drive-replanned], [data-testid=text-drive-error]");
+  if (!done) throw new Error("no distance to the next stop");
+});
+await t("E28 offline: saved data, forecast on the device, trip plan kept", async () => {
+  await mp.goto(B + "/prediction"); await mp.waitForSelector("[data-testid=chart-contributions]");
+  await phone.setOffline(true);
+  await mp.reload(); await mp.waitForSelector("[data-testid=text-offline]");
+  await mp.fill("[data-testid=input-km-highway]", "77"); await mp.waitForSelector("[data-testid=text-forecast-local]");
+  await mp.screenshot({ path: `${SHOTS}/phone-offline.png` });
+  await mp.click("[data-testid=link-bottom-drive]"); await mp.waitForSelector("[data-testid=card-drive-next]");
+  if (!(await mp.isDisabled("[data-testid=button-drive-replan]"))) throw new Error("replan should wait for network");
+  await phone.setOffline(false);
+  await mp.click("[data-testid=button-drive-finish]"); await mp.waitForSelector("[data-testid=link-drive-routes]");
+});
+await phone.close();
 await t("E23 logout and login keep data", async () => {
   await p.click("[data-testid=link-nav-profile]"); await p.click("[data-testid=button-logout]"); await p.waitForURL(/\/login$/);
   await p.fill("[data-testid=input-auth-email]", email); await p.fill("[data-testid=input-auth-password]", "wrong-password");

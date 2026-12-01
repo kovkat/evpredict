@@ -4,6 +4,8 @@
 import { useSyncExternalStore } from "react";
 import type { TripRecord } from "@workspace/energy";
 import { apiFetch, ApiError } from "./api";
+import { clearOfflineData } from "./pwa";
+import { setActiveTrip } from "./drive-store";
 
 export interface VehicleProfile {
   vehicleId: string;
@@ -66,11 +68,13 @@ export async function register(email: string, password: string, name: string) {
 }
 
 export async function logout() {
-  try { await apiFetch("/auth/logout", { json: {} }); } finally { set({ status: "anon", user: null, vehicle: null, trips: {} }); }
+  try { await apiFetch("/auth/logout", { json: {} }); } finally { clearOfflineData(); setActiveTrip(null); set({ status: "anon", user: null, vehicle: null, trips: {} }); }
 }
 
 export async function deleteAccount() {
   await apiFetch("/me", { method: "DELETE" });
+  clearOfflineData();
+  setActiveTrip(null);
   set({ status: "anon", user: null, vehicle: null, trips: {} });
 }
 

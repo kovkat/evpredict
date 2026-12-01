@@ -57,8 +57,10 @@ function stopHtml(st: RouteStop, n: number) {
   return rows.join("<br>");
 }
 
-export function RouteMap({ plan, reservePct }: { plan: MapPlan; reservePct: number }) {
+export function RouteMap({ plan, reservePct, here }: { plan: MapPlan; reservePct: number; here?: { lat: number; lon: number } }) {
   const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const hereRef = useRef<L.CircleMarker | null>(null);
   const theme = useTheme();
   useEffect(() => {
     if (!el.current) return;
@@ -115,10 +117,19 @@ export function RouteMap({ plan, reservePct }: { plan: MapPlan; reservePct: numb
         .bindTooltip(c.name, { permanent: true, direction: "right", className: "route-city" }).addTo(map);
     }
     map.fitBounds(bounds.pad(0.08));
-    return () => { map.remove(); };
+    mapRef.current = map;
+    return () => { map.remove(); mapRef.current = null; hereRef.current = null; };
   }, [plan, reservePct, theme]);
 
-  return <div ref={el} className="h-[380px] w-full overflow-hidden rounded-md" data-testid="map-route" role="region" aria-label="Карта маршруту; зупинки перелічено нижче в плані" />;
+  // current position, en route
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !here) return;
+    if (!hereRef.current) hereRef.current = L.circleMarker([here.lat, here.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#0f5bb5", fillOpacity: 1 }).bindTooltip("Ви тут").addTo(map);
+    else hereRef.current.setLatLng([here.lat, here.lon]);
+  }, [here?.lat, here?.lon, plan, theme]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return <div ref={el} className="h-[300px] w-full overflow-hidden rounded-md md:h-[380px]" data-testid="map-route" role="region" aria-label="Карта маршруту; зупинки перелічено нижче в плані" />;
 }
 
 /** SoC colour legend */

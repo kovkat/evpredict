@@ -11,6 +11,9 @@ import {
   History,
   LayoutDashboard,
   Menu,
+  Navigation,
+  Download,
+  WifiOff,
   Moon,
   PlugZap,
   Route as RouteIcon,
@@ -23,6 +26,7 @@ import { Link, useLocation } from "wouter";
 import { useSession, useSyncError, useVehicle } from "@/lib/storage";
 import { setTheme, useTheme } from "@/lib/theme";
 import { pendingRequests } from "@/lib/api";
+import { isIos, isStandalone, promptInstall, useInstallPrompt, useOnline } from "@/lib/pwa";
 
 const primaryNavigation = [
   { href: "/dashboard", label: "Огляд", icon: LayoutDashboard, id: "dashboard" },
@@ -32,6 +36,7 @@ const primaryNavigation = [
   { href: "/trips", label: "Історія поїздок", icon: History, id: "trips" },
   { href: "/behavior", label: "Профіль водія", icon: Activity, id: "behavior" },
   { href: "/routes", label: "Маршрути", icon: RouteIcon, id: "routes" },
+  { href: "/drive", label: "У дорозі", icon: Navigation, id: "drive" },
   { href: "/charging", label: "Зарядні станції", icon: PlugZap, id: "charging" },
 ];
 
@@ -110,6 +115,51 @@ function LoadingLane() {
   );
 }
 
+// phone: the main screens stay under the thumb, the rest is in the side menu
+const bottomNavigation = [
+  { href: "/dashboard", label: "Огляд", icon: LayoutDashboard, id: "dashboard" },
+  { href: "/prediction", label: "Прогноз", icon: BrainCircuit, id: "prediction" },
+  { href: "/routes", label: "Маршрут", icon: RouteIcon, id: "routes" },
+  { href: "/drive", label: "У дорозі", icon: Navigation, id: "drive" },
+];
+
+function BottomNav({ onMore }: { onMore: () => void }) {
+  const [location] = useLocation();
+  const cell = "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium";
+  return (
+    <nav aria-label="Швидкий перехід" data-testid="nav-bottom"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[hsl(var(--border))] bg-[hsl(var(--background)/.94)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      {bottomNavigation.map(({ href, label, icon: Icon, id }) => {
+        const active = location === href;
+        return (
+          <Link key={href} href={href} data-testid={`link-bottom-${id}`} aria-current={active ? "page" : undefined}
+            className={`${cell} ${active ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--muted-foreground))]"}`}>
+            <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />{label}
+          </Link>
+        );
+      })}
+      <button type="button" onClick={onMore} data-testid="button-open-navigation" aria-label="Відкрити меню" className={`${cell} text-[hsl(var(--muted-foreground))]`}>
+        <Menu size={21} strokeWidth={1.8} />Ще
+      </button>
+    </nav>
+  );
+}
+
+function InstallHint() {
+  const prompt = useInstallPrompt();
+  if (isStandalone()) return null;
+  if (prompt) {
+    return (
+      <button type="button" onClick={() => void promptInstall()} data-testid="button-install"
+        className="mb-1 flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium text-[hsl(var(--sidebar-foreground))] hover:bg-[hsl(var(--sidebar-hover))]">
+        <Download size={18} strokeWidth={1.8} />Встановити на телефон
+      </button>
+    );
+  }
+  if (isIos()) return <p className="mb-2 px-3 text-[12px] leading-5 text-[hsl(var(--sidebar-muted))]" data-testid="text-install-ios">Щоб встановити застосунок, у Safari натисніть «Поділитися» і «На початковий екран».</p>;
+  return null;
+}
+
 export function AppShell({
   children,
 }: {
@@ -120,6 +170,7 @@ export function AppShell({
   const vehicle = useVehicle();
   const user = useSession();
   const syncError = useSyncError();
+  const online = useOnline();
 
   const closeMobile = () => setMobileOpen(false);
 
@@ -181,6 +232,7 @@ export function AppShell({
         </nav>
 
         <div className="mt-auto space-y-1 border-t border-[hsl(var(--sidebar-border))] pt-3">
+          <InstallHint />
           <NavItem
             href="/profile"
             label="Обліковий запис"
@@ -214,15 +266,12 @@ export function AppShell({
         }`}
       >
         <header className="sticky top-0 z-20 flex h-[64px] items-center justify-between border-b border-[hsl(var(--border)/.7)] bg-[hsl(var(--background)/.72)] px-5 backdrop-blur-xl md:px-9">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Відкрити меню"
-            data-testid="button-open-navigation"
-            className="action-ghost p-2 md:hidden"
-          >
-            <Menu size={19} />
-          </button>
+          <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="EVPredict">
+            <span className="sign flex h-8 w-8 items-center justify-center !rounded-[9px]">
+              <svg width="13" height="16" viewBox="0 0 15 18" aria-hidden="true"><path d="M9 0 0 10h6l-2 8 11-11H9z" fill="#F5B800" /></svg>
+            </span>
+            <span className="display text-[16px] font-bold">EVPredict</span>
+          </Link>
 
           <Link
             href="/vehicle"
@@ -254,7 +303,12 @@ export function AppShell({
           <LoadingLane />
         </header>
 
-        <main id="content" tabIndex={-1} className="mx-auto outline-none max-w-[1360px] px-5 py-7 md:px-9 md:py-9">
+        <main id="content" tabIndex={-1} className="mx-auto max-w-[1360px] px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-5 outline-none sm:px-5 md:px-9 md:py-9">
+          {!online && (
+            <div data-testid="text-offline" className="mb-5 flex items-start gap-2 rounded-lg border border-[hsl(var(--warn)/.45)] bg-[hsl(var(--warn)/.08)] p-3 text-[13px]">
+              <WifiOff size={15} className="mt-0.5 shrink-0" />Немає мережі. Показано збережені дані: прогноз рахується на пристрої, збережені плани відкриваються, а новий план і статус станцій з'являться, коли мережа повернеться.
+            </div>
+          )}
           {syncError && (
             <div data-testid="text-sync-error" className="mb-5 flex items-start gap-2 rounded-lg border border-[hsl(var(--destructive)/.4)] bg-[hsl(var(--destructive)/.08)] p-3 text-[13px] text-[hsl(var(--destructive))]">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" />{syncError}
@@ -263,6 +317,7 @@ export function AppShell({
           {children}
         </main>
       </div>
+      <BottomNav onMore={() => setMobileOpen(true)} />
     </div>
   );
 }

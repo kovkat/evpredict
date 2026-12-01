@@ -11,7 +11,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const staticDir = process.env.STATIC_DIR ?? path.resolve(here, "../../evpredict/dist/public");
 
 if (existsSync(path.join(staticDir, "index.html"))) {
-  app.use(express.static(staticDir, { index: false, maxAge: "1h" }));
+  app.use(express.static(staticDir, {
+    index: false, maxAge: "1h",
+    // hashed bundles never change; the service worker and manifest must be checked on each load
+    setHeaders: (res, file) => {
+      if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      else if (file.endsWith("sw.js") || file.endsWith(".webmanifest")) res.setHeader("Cache-Control", "no-cache");
+    },
+  }));
   // SPA fallback to index.html
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(staticDir, "index.html")));
   logger.info({ staticDir }, "serving client");

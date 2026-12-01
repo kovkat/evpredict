@@ -259,3 +259,11 @@ input[type="range"] { accent-color: hsl(var(--primary)); cursor: pointer; }
 .leaflet-control-attribution { background: hsl(var(--card) / .8) !important; color: hsl(var(--muted-foreground)) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: inherit !important; }
 .leaflet-bar a { background: hsl(var(--card)) !important; color: hsl(var(--foreground)) !important; border-color: hsl(var(--border)) !important; }
+
+/* phone: 16px fields keep iOS from zooming in on focus; touch targets at least 44px */
+@media (max-width: 767px) {
+  .field, .select-field { font-size: 16px; min-height: 44px; }
+  .action-primary, .action-secondary, .action-ghost { min-height: 44px; }
+  input[type="checkbox"] { width: 20px; height: 20px; }
+  html { -webkit-tap-highlight-color: transparent; }
+}

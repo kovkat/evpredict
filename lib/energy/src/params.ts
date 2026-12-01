@@ -107,6 +107,10 @@ export const PARAMS = {
   recoDepartureShiftsH: { symbol: "", name: "зсуви часу відправлення, які перевіряє рекомендація", value: [-2, 2], unit: "год", group: "recommendation", level: "setting", origin: "definition" },
   recoMinTimeGainMin: { symbol: "ΔT_rec", name: "найменше скорочення часу поїздки, яке варто рекомендувати", value: 5, unit: "хв", group: "recommendation", level: "setting", origin: "definition" },
 
+  // en route on a phone
+  driveOffRouteKm: { symbol: "", name: "відстань від лінії плану, після якої автомобіль вважається таким, що з'їхав з маршруту", value: 15, unit: "км", group: "replanning", level: "setting", origin: "definition" },
+  driveMinLegKm: { symbol: "", name: "найменший пройдений відрізок ділянки для оцінки споживання в дорозі", value: 10, unit: "км", group: "replanning", level: "setting", origin: "definition", note: "на коротшому відрізку похибка показу SoC 1 п. п. переважає різницю споживання" },
+
   // live station status: OCPI 2.2.1 statuses of each charging place (EVSE);
   // until operators share their feeds the status comes from the simulator (status.ts)
   placeAvailability: { symbol: "A", name: "частка часу, коли зарядне місце DC-станції працює", value: 0.773, unit: "", group: "status", origin: "literature", ref: REMPEL, note: "перевірено 657 роз'ємів CCS на 181 відкритій DC-станції: 22,7 % не працювали; повторна перевірка 10 % роз'ємів приблизно через 8 діб частку не змінила" },
