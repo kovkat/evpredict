@@ -47,7 +47,9 @@ export function ChargeProfile({ ev, baseline, reservePct }: { ev: RouteOption; b
       </div>
       <div className="relative ml-9 mt-1.5 h-5 text-[12px] text-dim">
         <span className="num absolute left-0">0 км</span>
-        {stations.map((s) => <span key={s.nodeId} className="num absolute -translate-x-1/2" style={{ left: pct(s.kmFromStart) }}>{fmt(s.kmFromStart, 0)}</span>)}
+        {/* stop labels that would overlap a neighbour or the ends are left out; the numbered markers stay */}
+        {stations.filter((s, i, all) => s.kmFromStart / km > 0.1 && s.kmFromStart / km < 0.88 && (i === 0 || (s.kmFromStart - all[i - 1].kmFromStart) / km > 0.1))
+          .map((s) => <span key={s.nodeId} className="num absolute -translate-x-1/2" style={{ left: pct(s.kmFromStart) }}>{fmt(s.kmFromStart, 0)}</span>)}
         <span className="num absolute right-0">{fmt(ev.km, 0)} км</span>
       </div>
     </div>

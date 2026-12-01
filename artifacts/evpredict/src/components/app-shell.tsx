@@ -138,7 +138,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
           </Link>
         );
       })}
-      <button type="button" onClick={onMore} data-testid="button-open-navigation" aria-label="Відкрити меню" className={`${cell} text-[hsl(var(--muted-foreground))]`}>
+      <button type="button" onClick={onMore} data-testid="button-open-navigation" aria-label="Ще: усе меню" aria-haspopup="dialog" className={`${cell} text-[hsl(var(--muted-foreground))]`}>
         <Menu size={21} strokeWidth={1.8} />Ще
       </button>
     </nav>

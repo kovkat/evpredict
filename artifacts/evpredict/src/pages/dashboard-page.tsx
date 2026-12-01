@@ -121,7 +121,7 @@ export function DashboardPage() {
             {recent.length === 0 ? (
               <div className="px-5 py-6 text-[13.5px] text-dim">Поїздок ще немає. Додайте їх вручну, з CSV або змоделюйте.</div>
             ) : (
-              <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-[13.5px]" data-testid="table-recent-trips">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Таблиця останніх поїздок"><table className="w-full whitespace-nowrap text-[13.5px]" data-testid="table-recent-trips">
                 <thead>
                   <tr className="border-b border-[hsl(var(--border))] text-left text-[12.5px] text-dim">
                     <th className="px-5 py-2.5.5 font-medium">Дата</th>

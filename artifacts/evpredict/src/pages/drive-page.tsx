@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, LocateFixed, Minus, Navigation, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { checkDrive, num, type EvseStatus, type RouteOption } from "@workspace/energy";
+import { checkDrive, locateOnPlan, num, plannedSocAt, type EvseStatus, type RouteOption } from "@workspace/energy";
 import { EmptyState, Notice, PageHeader, Surface } from "@/components/kit";
 import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, type MapPlan } from "@/components/route-map";
@@ -63,7 +63,9 @@ export function DrivePage() {
 
   const plan: RouteOption | undefined = trip?.plan.evpredict;
   const lastLog = trip?.log.at(-1);
-  const socNow = soc ?? lastLog?.socPct ?? plan?.stops[0].socArrivePct ?? 0;
+  // until the driver enters a reading, the charge is assumed to follow the plan
+  const planned = plan?.found && fix ? plannedSocAt(plan, locateOnPlan(plan, fix.lat, fix.lon).km) : undefined;
+  const socNow = soc ?? lastLog?.socPct ?? (planned !== undefined ? Math.round(planned) : plan?.stops[0]?.socArrivePct ?? 0);
   const check = useMemo(() => (plan?.found && plan.stops.length > 1 && fix ? checkDrive(plan, fix, socNow, next?.evses) : null), [plan, fix, socNow, next]);
 
   // status of the next charging stop
@@ -140,7 +142,12 @@ export function DrivePage() {
               {check.next.kind === "station" && !check.next.own && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[hsl(var(--border))] pt-3 text-[13px]">
                   <span className="text-dim">Стан станції зараз</span>
-                  {next ? <PlaceStatus evses={next.evses} testId="text-drive-next-status" /> : <span className="text-dim">{online ? "оновлюємо" : "немає мережі"}</span>}
+                  {next ? (
+                    <span className="flex items-center gap-2">
+                      <PlaceStatus evses={next.evses} testId="text-drive-next-status" />
+                      {next.simulated && <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 text-[11.5px] font-medium text-[hsl(var(--foreground))]" data-testid="text-drive-simulated">симуляція</span>}
+                    </span>
+                  ) : <span className="text-dim">{online ? "оновлюємо" : "немає мережі"}</span>}
                 </div>
               )}
             </Surface>

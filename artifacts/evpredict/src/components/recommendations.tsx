@@ -42,7 +42,7 @@ export function TripRecommendationsCard({ data, reservePct }: { data: TripRecomm
           </ul>
         )}
         {speedTable.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Таблиця швидкостей">
             <table className="w-full text-[13px]" data-testid="table-reco-speed">
               <thead className="text-dim">
                 <tr className="border-b border-[hsl(var(--border))]">

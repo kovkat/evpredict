@@ -240,7 +240,7 @@ export function PredictionPage() {
 
               <Surface className="overflow-hidden">
                 <h2 className="border-b border-[hsl(var(--border))] px-5 py-4 text-[17px] font-semibold">Що буде, якщо</h2>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Таблиця сценаріїв">
                   <table className="w-full text-[13px]" data-testid="table-what-if">
                     <thead className="text-dim">
                       <tr className="border-b border-[hsl(var(--border))]">

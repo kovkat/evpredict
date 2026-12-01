@@ -231,8 +231,9 @@ export function RoutePlannerPage() {
     <div className="animate-enter">
       {header}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px_1fr]">
-        <div className="space-y-6">
-          <Surface className="p-5">
+        {/* on a phone the plan comes right after the form, saved plans go last */}
+        <div className="contents xl:block xl:space-y-6">
+          <Surface className="order-1 p-5 xl:order-none">
             <div className="mb-6 flex items-center justify-between gap-3 border-b border-[hsl(var(--border))] pb-4">
               <div className="flex items-center gap-2 text-[14px] font-semibold"><CarFront size={16} className="text-[hsl(var(--primary))]" />{vehicle.label}</div>
               <Link href="/vehicle" className="text-[13px] font-medium text-[hsl(var(--primary))] hover:underline">SoH {fmt(vehicle.sohPct, 0)} %, змінити</Link>
@@ -285,7 +286,7 @@ export function RoutePlannerPage() {
           </Surface>
 
 
-          <section>
+          <section className="order-3 xl:order-none">
             <h2 className="mb-3 text-[17px] font-semibold">Збережені плани</h2>
             {saved.length === 0 ? (
               <div className="rounded-[14px] border border-dashed border-[hsl(var(--border))] px-4 py-4 text-[13.5px] text-dim" data-testid="text-saved-empty">Збережених планів ще немає.</div>
@@ -308,7 +309,7 @@ export function RoutePlannerPage() {
           </section>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div className="order-2 min-w-0 space-y-6 xl:order-none">
           {error && <div className="rounded-r-md border-l-[3px] border-[hsl(var(--destructive))] bg-[hsl(var(--destructive)/.07)] px-4 py-3 text-[14px] text-[hsl(var(--destructive))]" data-testid="text-route-error">{error}</div>}
           {!plan && !error && <Surface><EmptyState icon={RouteIcon} title={loading ? "Будуємо план" : "Маршруту ще немає"} detail="План оновлюється автоматично, щойно ви змінюєте поїздку." /></Surface>}
           {plan && !plan.dcCapable && (
