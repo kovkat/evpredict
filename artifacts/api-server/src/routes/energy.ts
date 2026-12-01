@@ -22,6 +22,7 @@ import {
   isBuilt,
   kyivHour,
   type StationRecord,
+  type City,
   type VehicleParams,
 } from "@workspace/energy";
 // Open Charge Map snapshot for Ukraine (research/stations/prepare_ocm.py)
@@ -145,6 +146,7 @@ const weatherPoint = z.object({
 
 export const routeRequestSchema = vehicleRefSchema.extend({
   fromId: z.string(),
+  fromPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41) }).optional(),  // current position, replanning en route
   toId: z.string(),
   socStartPct: z.number().min(5).max(100),
   reservePct: z.number().min(0).max(30),
@@ -164,13 +166,20 @@ export const routeRequestSchema = vehicleRefSchema.extend({
 });
 export type RouteRequest = z.infer<typeof routeRequestSchema>;
 
+function hereAsCity(p: { lat: number; lon: number }): City {
+  const near = [...UA_CITIES, ...STATIONS].reduce((a, c) => (haversineKm(p.lat, p.lon, c.lat, c.lon) < haversineKm(p.lat, p.lon, a.lat, a.lon) ? c : a));
+  return { id: "here", name: "Поточне місце", nameEn: "Current position", lat: p.lat, lon: p.lon, elevM: near.elevM ?? 0 };
+}
+
 /** Validates the request, fetches weather, builds both plans; returns status and body */
 export async function planRouteRequest(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success) return { status: 400, payload: { error: "Некоректний запит маршруту", details: z.flattenError(parsed.error) } };
   const b = parsed.data;
-  if (b.fromId === b.toId) return { status: 400, payload: { error: "Оберіть два різні міста" } };
-  const from = UA_CITIES.find((c) => c.id === b.fromId), to = UA_CITIES.find((c) => c.id === b.toId);
+  if (b.fromId === b.toId && !b.fromPoint) return { status: 400, payload: { error: "Оберіть два різні міста" } };
+  const to = UA_CITIES.find((c) => c.id === b.toId);
+  // en route the trip starts where the car is; its elevation is taken from the nearest known point
+  const from = b.fromPoint ? hereAsCity(b.fromPoint) : UA_CITIES.find((c) => c.id === b.fromId);
   const model = findVehicle(b.vehicleId);
   const vehicle = resolveVehicle(b);
   if (!from || !to || !model || !vehicle) return { status: 404, payload: { error: "Невідоме місто або модель автомобіля" } };
@@ -209,7 +218,8 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   let result = planRoute({ ...planReq, road });
   let verified: Awaited<ReturnType<typeof roadRoute>> = null;
   for (let i = 0; road && result.evpredict.found && i < 4; i++) {
-    const stops = result.evpredict.stops;
+    // every edge of the path is checked, including those through stations passed without charging
+    const stops = result.evpredict.path ?? result.evpredict.stops;
     const r = await roadRoute(stops);
     if (!r || r.legs.length !== stops.length - 1) break;
     const ratios: number[] = [];

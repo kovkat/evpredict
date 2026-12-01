@@ -107,6 +107,15 @@ test("recommendations: trip changes and route changes, each with its effect", as
   assert.equal((await post("/route/recommendations", { vehicleId: "nissan-leaf-40", fromId: "kyiv", toId: "kyiv", socStartPct: 35, reservePct: 10, tempC: 0 })).status, 400);
 });
 
+test("route from the current position: en route replanning", async () => {
+  const r = await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", fromPoint: { lat: 50.40, lon: 29.70 }, toId: "lviv", socStartPct: 50, reservePct: 10, tempC: 5, useRoads: false });
+  assert.equal(r.status, 200);
+  const p = await r.json();
+  assert.equal(p.from.id, "here");
+  assert.ok(p.evpredict.found && p.evpredict.stops[0].lat === 50.40);
+  assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", fromPoint: { lat: 10, lon: 29.7 }, toId: "lviv", socStartPct: 50, reservePct: 10, tempC: 5 })).status, 400);
+});
+
 test("route validation errors", async () => {
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "kyiv", socStartPct: 90, reservePct: 10, tempC: 20 })).status, 400);
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "paris", socStartPct: 90, reservePct: 10, tempC: 20 })).status, 404);
@@ -313,8 +322,8 @@ test("road routing: OSRM corridor and distances, checked legs, map line; straigh
   assert.ok(road.roads.used && road.road && road.evpredict.found);
   assert.ok(road.roads.verified, "leg distances checked");
   assert.ok(road.evpredict.geometry.length > road.evpredict.stops.length, "road line for the map");
-  // leg distances follow the fake road, not straight × κ
-  const st = road.evpredict.stops;
+  // leg distances follow the fake road, not straight × κ, on every edge of the path
+  const st = road.evpredict.path;
   for (let i = 1; i < st.length; i++) {
     const exp = fakeLegKm([st[i - 1].lat, st[i - 1].lon], [st[i].lat, st[i].lon]);
     assert.ok(Math.abs(st[i].kmFromStart - st[i - 1].kmFromStart - exp) < 0.6, `leg ${i}: ${st[i].kmFromStart - st[i - 1].kmFromStart} vs ${exp}`);

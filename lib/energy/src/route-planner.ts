@@ -72,6 +72,7 @@ export interface RouteOption {
   climbM: number;                    // total climb, m
   descentM: number;
   geometry?: [number, number][];     // road polyline [lat, lon]
+  path?: { nodeId: string; lat: number; lon: number; kmFromStart: number }[];  // all graph vertices, pass-through stations too
 }
 
 export interface RoutePlanResult {
@@ -164,6 +165,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     const cap = req.vehicle.usableKWh * 1000;
     let soc = req.socStartPct / 100, km = 0, drive = 0, charge = 0, waited = 0, minSoc = soc, energy = 0, climb = 0, descent = 0;
     const stops: RouteStop[] = [];
+    const path: NonNullable<RouteOption["path"]> = [];
     pl.steps.forEach((s, i) => {
       if (i > 0) {
         const e = graph.adj.get(pl.steps[i - 1].node)!.find((x) => x.to === s.node)!;
@@ -191,10 +193,11 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
         const m = chargeTimeH(req.vehicle, n.chargerKW!, Math.max(soc, 0), s.chargeTo, n.ac) * 60;
         stop.chargeToPct = s.chargeTo * 100; stop.chargeMinutes = m; charge += m; soc = s.chargeTo;
       }
-      // pass-through stations are not stops
+      // pass-through stations are not stops, but stay on the path
+      path.push({ nodeId: s.node, lat: n.lat, lon: n.lon, kmFromStart: km });
       if (stop.kind !== "station" || stop.chargeToPct !== undefined) stops.push(stop);
     });
-    return { found: true, risky: isRisky, stops, km, driveMinutes: drive, chargeMinutes: charge, waitMinutes: waited, totalMinutes: drive + charge + waited,
+    return { found: true, risky: isRisky, stops, path, km, driveMinutes: drive, chargeMinutes: charge, waitMinutes: waited, totalMinutes: drive + charge + waited,
       arriveSocPct: soc * 100, minSocPct: minSoc * 100, energyKWh: energy / 1000, climbM: climb, descentM: descent };
   };
   const result: RoutePlanResult = {
