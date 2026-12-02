@@ -4,6 +4,8 @@ import { updatePersonalFactor } from "./physics.ts";
 import { type TripInput, type RoadType, tripEnergyWh } from "./trip.ts";
 import { energyWithFactors, FACTORS } from "./explain.ts";
 import { num, list } from "./params.ts";
+import { correctionRatio } from "./correction.ts";
+import { CORRECTION_MODEL } from "./correction-model.ts";
 
 export interface TripRecord {
   id: string;
@@ -40,6 +42,20 @@ export interface ReplaySummary {
   ratios: number[];             // actual / model ratios
   roadFactors: Record<RoadType, number>; // per road type factors
   rows: ReplayRow[];
+  hybrid: HybridSummary;
+}
+
+/** Hybrid model (physics x ML correction, research/ved/hybrid_export.py) replayed on the same history.
+ *  It is used for this driver only when, after J_sigma reliable trips, its errors on the driver's
+ *  own trips are lower than those of the physics model with k. */
+export interface HybridSummary {
+  active: boolean;
+  personalFactor: number;       // k learned on top of the hybrid prediction
+  ratios: number[];             // actual / hybrid model ratios
+  mapeHybridPct: number;
+  mapePhysicsPct: number;
+  reliableTrips: number;
+  minTrips: number;
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
@@ -75,7 +91,26 @@ export function replayHistory(p: VehicleParams, records: TripRecord[], alpha = n
     ratios: rel.map((x) => x.actualKWh / x.modelKWh),
     roadFactors: fitRoadFactors(p, sorted.filter((r) => rows.find((x) => x.id === r.id)?.reliable), k),
     rows,
+    hybrid: replayHybrid(p, sorted, rows, alpha),
   };
+}
+
+function replayHybrid(p: VehicleParams, sorted: TripRecord[], rows: ReplayRow[], alpha: number): HybridSummary {
+  let k = 1;
+  const errH: number[] = [], errP: number[] = [], ratios: number[] = [];
+  const byId = new Map(sorted.map((r) => [r.id, r]));
+  for (const row of rows) {
+    const h = row.modelKWh * correctionRatio(CORRECTION_MODEL, p, byId.get(row.id)!.trip);
+    if (row.reliable) {
+      errH.push((Math.abs(row.actualKWh - h * k) / row.actualKWh) * 100);
+      errP.push(row.errorPersonalPct);
+      ratios.push(row.actualKWh / h);
+      k = updatePersonalFactor(k, row.actualKWh, h, alpha);
+    }
+  }
+  const minTrips = num("safetyMinTrips");
+  const mh = mean(errH), mp = mean(errP);
+  return { active: errH.length >= minTrips && mh < mp, personalFactor: k, ratios, mapeHybridPct: mh, mapePhysicsPct: mp, reliableTrips: errH.length, minTrips };
 }
 
 const ROADS: RoadType[] = ["city", "suburban", "highway"];

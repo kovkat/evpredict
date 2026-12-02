@@ -6,6 +6,8 @@ import { energyWithFactors, FACTORS } from "./explain.ts";
 import { conformalLower, predictionInterval } from "./forecast.ts";
 import { type RoutePlanRequest, type RoutePlanResult, type RouteOption, planRoute } from "./route-planner.ts";
 import { num, list } from "./params.ts";
+import { correctionRatio } from "./correction.ts";
+import { CORRECTION_MODEL } from "./correction-model.ts";
 
 export type ActionId = "highway-speed" | "cabin-temp" | "driving-style";
 
@@ -45,6 +47,7 @@ export interface TripRecommendationRequest {
   trip: TripInput;
   personalFactor?: number;
   historyRatios?: number[];
+  hybrid?: boolean;               // physics x ML correction (correction.ts)
   socStartPct: number;
   socArriveMinPct?: number;
   lang?: "uk" | "en";
@@ -105,8 +108,9 @@ export function recommendTrip(req: TripRecommendationRequest): TripRecommendatio
   const p = req.vehicle, t = req.trip;
   const cap = p.usableKWh * 1000;
   const [, hi] = predictionInterval(k, ratios);
+  const corr = (tt: TripInput, pp: VehicleParams) => (req.hybrid ? correctionRatio(CORRECTION_MODEL, pp, tt) : 1);
   const minArrive = req.socArriveMinPct ?? num("arriveReserveDefaultPct");
-  const energy = (tt: TripInput, pp: VehicleParams, kk: number) => energyWithFactors(pp, tt, new Set(FACTORS), kk);
+  const energy = (tt: TripInput, pp: VehicleParams, kk: number) => energyWithFactors(pp, tt, new Set(FACTORS), kk * corr(tt, pp));
   const e0 = energy(t, p, k), m0 = tripMinutes(t);
   const soc = (wh: number) => req.socStartPct - (wh / cap) * 100;
   const base = { energyKWh: e0 / 1000, minutes: m0, socArrivePct: soc(e0), socArriveWorstPct: soc(e0 * hi) };

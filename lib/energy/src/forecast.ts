@@ -3,11 +3,14 @@ import type { VehicleParams } from "./physics.ts";
 import { type TripInput, tripKm, tripMinutes } from "./trip.ts";
 import { type Factor, FACTORS, explainShapley, explanationText, factorName, energyWithFactors } from "./explain.ts";
 import { num, list } from "./params.ts";
+import { correctionRatio } from "./correction.ts";
+import { CORRECTION_MODEL } from "./correction-model.ts";
 
 export interface ForecastRequest {
   vehicle: VehicleParams;
   trip: TripInput;
   personalFactor?: number;        // k, default 1
+  hybrid?: boolean;               // physics x ML correction; k and ratios then come from the hybrid replay
   historyRatios?: number[];       // history of actual / model ratios
   socStartPct: number;
   socArriveMinPct?: number;       // minimum SoC at arrival, default 10 %
@@ -37,6 +40,7 @@ export interface Forecast {
   socArriveMinPct: number;
   status: "ok" | "tight" | "insufficient";
   personalFactor: number;
+  correction: number | null;      // ML correction ratio when the hybrid model is used
   historyTrips: number;
   baseKWh: number;
   contributions: { factor: Factor; label: string; kWh: number; socPct: number }[];
@@ -73,12 +77,14 @@ export function safetyFromHistory(k: number, ratios: number[] = []): number {
 }
 
 export function forecastTrip(req: ForecastRequest): Forecast {
-  const k = req.personalFactor ?? 1;
+  const correction = req.hybrid ? correctionRatio(CORRECTION_MODEL, req.vehicle, req.trip) : null;
+  // the correction multiplies the physics model like k, so it is shown inside the driving style contribution
+  const k = (req.personalFactor ?? 1) * (correction ?? 1);
   const lang = req.lang ?? "en";
   const p = req.vehicle, t = req.trip;
   const minArrive = req.socArriveMinPct ?? num("arriveReserveDefaultPct");
   const ex = explainShapley(p, t, k);
-  const [lo, hi] = predictionInterval(k, req.historyRatios);
+  const [lo, hi] = predictionInterval(req.personalFactor ?? 1, req.historyRatios);
   const cap = p.usableKWh * 1000;
   const socUsed = (ex.predWh / cap) * 100;
   const socArrive = req.socStartPct - socUsed;
@@ -116,7 +122,7 @@ export function forecastTrip(req: ForecastRequest): Forecast {
     whPerKm: ex.predWh / km,
     socStartPct: req.socStartPct, socUsedPct: socUsed, socArrivePct: socArrive, socArriveWorstPct: socWorst,
     socArriveMinPct: minArrive, status,
-    personalFactor: k, historyTrips: req.historyRatios?.length ?? 0,
+    personalFactor: req.personalFactor ?? 1, correction, historyTrips: req.historyRatios?.length ?? 0,
     baseKWh: ex.baseWh / 1000,
     contributions: FACTORS.map((f) => ({ factor: f, label: factorName(f, lang), kWh: ex.phi[f] / 1000, socPct: (ex.phi[f] / cap) * 100 })),
     explanation: explanationText(ex, t, k, p.usableKWh, lang),

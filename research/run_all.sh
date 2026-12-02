@@ -18,6 +18,7 @@ $NODE research/calibration/run.ts > /dev/null
 python3 research/calibration/ved_check.py > /dev/null
 $NODE research/synthetic/run.ts
 python3 research/ved/experiment.py
+python3 research/ved/hybrid_export.py > /dev/null
 python3 research/params/ved_bias.py > /dev/null
 
 for seed in 2026 2027 2028; do
@@ -47,6 +48,9 @@ python3 research/recommend/summary.py > /dev/null
 $NODE research/i3/experiment.ts > /dev/null
 
 $NODE research/report/numbers.ts
+$NODE research/report/fewer_stops.ts > research/report/fewer_stops.txt
 $NODE research/report/params_table.ts
 # sensitivity analysis (~1 h on 2 cores)
 python3 research/sensitivity/run.py 2
+python3 research/ved/hybrid_auto.py > research/ved/results/hybrid_auto.txt
+python3 research/ved/hybrid_planning.py > /dev/null

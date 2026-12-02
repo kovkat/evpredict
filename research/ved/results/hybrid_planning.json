@@ -1,0 +1,53 @@
+{
+ "VED": {
+  "trips": 2088,
+  "hybridChosenPct": 43.96551724137931,
+  "shortfallPct": {
+   "M1": 7.950191570881227,
+   "choice": 9.434865900383143
+  },
+  "marginPct": {
+   "M1": 38.35873292556221,
+   "choice": 34.17350979034407
+  },
+  "discordant": {
+   "onlyM1": 15,
+   "onlyChoice": 46
+  },
+  "mcnemar_p": 8.837556327558756e-05
+ },
+ "ETS": {
+  "trips": 9009,
+  "hybridChosenPct": 99.84459984459984,
+  "shortfallPct": {
+   "M1": 16.416916416916415,
+   "choice": 10.445110445110444
+  },
+  "marginPct": {
+   "M1": 31.92905440993097,
+   "choice": 41.54957497935581
+  },
+  "discordant": {
+   "onlyM1": 548,
+   "onlyChoice": 10
+  },
+  "mcnemar_p": 1.6055195664702542e-147
+ },
+ "BMW i3": {
+  "trips": 57,
+  "hybridChosenPct": 0.0,
+  "shortfallPct": {
+   "M1": 7.017543859649122,
+   "choice": 7.017543859649122
+  },
+  "marginPct": {
+   "M1": 31.270408601631328,
+   "choice": 31.270408601631328
+  },
+  "discordant": {
+   "onlyM1": 0,
+   "onlyChoice": 0
+  },
+  "mcnemar_p": 1.0
+ }
+}

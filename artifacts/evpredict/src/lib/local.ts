@@ -3,7 +3,7 @@ import { findVehicle, forecastTrip, recommendTrip, withStateOfHealth, type Forec
 
 export interface LocalForecastRequest {
   vehicleId: string; sohPct?: number; trip: TripInput; socStartPct: number; socArriveMinPct?: number;
-  personalFactor?: number; historyRatios?: number[]; lang?: "uk" | "en";
+  personalFactor?: number; historyRatios?: number[]; hybrid?: boolean; lang?: "uk" | "en";
 }
 
 export function forecastLocally(req: LocalForecastRequest): { forecast: Forecast; reco: TripRecommendations } | null {

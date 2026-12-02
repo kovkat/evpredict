@@ -70,7 +70,9 @@ export function PredictionPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const k = usePersonal && summary ? summary.personalFactor : 1;
+  // the hybrid model is used only when it was more accurate on this driver's own trips
+  const hybrid = !!(usePersonal && summary?.hybrid?.active);
+  const k = usePersonal && summary ? (hybrid ? summary.hybrid.personalFactor : summary.personalFactor) : 1;
 
   const request = useMemo(() => {
     if (!vehicle) return null;
@@ -81,9 +83,9 @@ export function PredictionPage() {
     };
     return {
       vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, trip, socStartPct: Number(socStart), socArriveMinPct: Number(socMin),
-      personalFactor: k, historyRatios: usePersonal && summary ? summary.ratios : undefined, lang: "uk" as const,
+      personalFactor: k, historyRatios: usePersonal && summary ? (hybrid ? summary.hybrid.ratios : summary.ratios) : undefined, hybrid, lang: "uk" as const,
     };
-  }, [vehicle, km, speed, temp, gain, loss, socStart, socMin, k, usePersonal, summary]);
+  }, [vehicle, km, speed, temp, gain, loss, socStart, socMin, k, hybrid, usePersonal, summary]);
 
   useEffect(() => {
     if (!request) return;
@@ -169,6 +171,13 @@ export function PredictionPage() {
               <span className="block text-[13.5px] font-medium">Враховувати мою історію поїздок</span>
               <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-dim">
                 {summary ? `Персональний коефіцієнт k = ${fmt(summary.personalFactor, 3)} за ${summary.trips} ${plural(summary.trips, ["поїздкою", "поїздками", "поїздками"])}.` : "Поїздок ще немає."}
+                {summary?.hybrid && summary.hybrid.reliableTrips >= summary.hybrid.minTrips && (
+                  <span className="mt-1 block" data-testid="text-model-choice">
+                    {summary.hybrid.active
+                      ? `Модель: фізика з поправкою, навченою на реальних поїздках. На ваших поїздках її похибка ${fmt(summary.hybrid.mapeHybridPct, 1)} % проти ${fmt(summary.hybrid.mapePhysicsPct, 1)} % у фізичної моделі.`
+                      : `Модель: фізична. Поправка, навчена на реальних поїздках, на ваших поїздках не точніша (${fmt(summary.hybrid.mapeHybridPct, 1)} % проти ${fmt(summary.hybrid.mapePhysicsPct, 1)} %).`}
+                  </span>
+                )}
                 {" "}<Link href="/trips" className="font-medium text-[hsl(var(--primary))] hover:underline">Історія поїздок</Link>
               </span>
             </span>
