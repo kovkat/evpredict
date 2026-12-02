@@ -152,8 +152,7 @@ export const PARAMS = {
   queueRhoMax: { symbol: "ρ_q,max", name: "найбільше завантаження місця в моделі черги", value: 0.95, unit: "", group: "queue", origin: "definition", note: "за ρ ≥ 1 черга нескінченна; обмеження лише робить модель стаціонарною" },
 
   // baseline planner
-  baselineSpeed: { symbol: "", name: "швидкість для паспортного питомого споживання", value: 90, unit: "км/год", group: "baseline", level: "setting", origin: "regulation", ref: `${PDR}, п. 12.6` },
-  baselineTemp: { symbol: "", name: "температура для паспортного питомого споживання", value: 23, unit: "°C", group: "baseline", level: "setting", origin: "regulation", ref: "Регламент (ЄС) 2017/1151, дод. XXI, піддод. 6: випробування Type 1 за 23 °C" },
+  baselineSpeed: { symbol: "", name: "швидкість, для якої базовий планувальник обчислює постійне питоме споживання", value: 90, unit: "км/год", group: "baseline", level: "setting", origin: "regulation", ref: `${PDR}, п. 12.6` },
   baselineChargeTo: { symbol: "", name: "рівень заряджання на кожній зупинці", value: 0.8, unit: "", group: "baseline", level: "setting", origin: "definition", note: "правило базового планувальника: заряджати до 80 %, після чого потужність більшості автомобілів падає (див. chargeCurveGeneric)" },
 
   // replanning

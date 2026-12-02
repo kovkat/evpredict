@@ -79,7 +79,7 @@ for (let trip = 0; trip < N; trip++) {
 
   const req: RoutePlanRequest = {
     from: { id: "A", lat: a[1], lon: a[2] }, to: { id: "B", lat: b[1], lon: b[2] },
-    vehicle, ratedVehicle: model.params, connectors: model.connectors as Connector[], maxDcKw: model.maxDcKw, maxAcKw: model.maxAcKw,
+    vehicle, connectors: model.connectors as Connector[], maxDcKw: model.maxDcKw, maxAcKw: model.maxAcKw,
     socStartPct: socStart, reservePct: RESERVE, tempC: forecastTemp, personalFactor: k, roadFactors: replay.roadFactors, safetyFactor: safety,
     stations, now: NOW, status: (s) => live(s, 0),
     ...(QWORLD ? { queue: { load: QUEUE, outage: OUTAGE, departureHour } as QueueScenario } : {}),

@@ -60,7 +60,7 @@ for (const v of cars) {
   for (const a of E.UA_CITIES) for (const b of E.UA_CITIES) {
     if (a.id === b.id) continue;
     const t0 = performance.now();
-    const r = E.planRoute({ from: a, to: b, vehicle: E.withStateOfHealth(v.params, 90), ratedVehicle: v.params, connectors: v.connectors,
+    const r = E.planRoute({ from: a, to: b, vehicle: E.withStateOfHealth(v.params, 90), connectors: v.connectors,
       maxDcKw: v.maxDcKw, socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1, stations, now: SNAPSHOT,
       status: (s) => E.simulatedStatus(s, SNAPSHOT).evses });
     times.push(performance.now() - t0);

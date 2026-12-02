@@ -200,7 +200,7 @@ test("route planner: no plan without DC on a long trip, plan with DC", async () 
   const A = { id: "a", lat: 50, lon: 30 }, B = { id: "b", lat: 50, lon: 34.5 }; // ~320 km straight
   const st = [1, 2, 3].map((i) => ({ id: i, title: `S${i}`, town: "", lat: 50, lon: 30 + i * 1.1, maxKw: 50, dc: true, connectors: ["CCS"],
     points: 2, statusTypeId: 50, lastVerified: "2026-01-01T00:00:00Z", checkinsOk: 0, checkinsFailed: 0 }));
-  const go = (id: string) => { const m = findVehicle(id)!; return planRoute({ from: A, to: B, vehicle: m.params, ratedVehicle: m.params,
+  const go = (id: string) => { const m = findVehicle(id)!; return planRoute({ from: A, to: B, vehicle: m.params,
     connectors: m.connectors, maxDcKw: m.maxDcKw, socStartPct: 90, reservePct: 10, tempC: 10, personalFactor: 1, stations: st, now: new Date("2026-10-01") }); };
   assert.equal(go("fiat-500e-2013").evpredict.found, false);
   const r = go("chevrolet-bolt");
@@ -236,7 +236,7 @@ test("corridor widens when the narrow one has no feasible plan", async () => {
   const A = { id: "a", lat: 50, lon: 30 }, B = { id: "b", lat: 50, lon: 34.5 };
   // stations ~45 km north of the axis: outside 30 km, inside 60 km
   const st = [1, 2, 3].map((i) => station({ id: i, lat: 50.4, lon: 30 + i * 1.1, connectors: ["CHAdeMO"], points: 2 }));
-  const r = planRoute({ from: A, to: B, vehicle: m.params, ratedVehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
+  const r = planRoute({ from: A, to: B, vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
     socStartPct: 90, reservePct: 10, tempC: 10, personalFactor: 1, stations: st, now: new Date("2026-10-01") });
   assert.equal(r.corridorKm, 60);
   assert.ok(r.evpredict.found && !r.evpredict.risky && r.evpredict.stops.some((s) => s.kind === "station"));
@@ -247,7 +247,7 @@ test("own AC point: car without DC gets a plan, power limited by the onboard cha
   const m = findVehicle("fiat-500e-2013")!;
   const A = { id: "a", lat: 50, lon: 30 }, B = { id: "b", lat: 50, lon: 31.6 }; // ~115 km straight, ~143 km by road
   const own = { ...station({ id: 1, lat: 50.02, lon: 30.8, connectors: [] }), maxKw: 11, dc: false, own: true, statusTypeId: null, lastVerified: null };
-  const go = (st: typeof own[]) => planRoute({ from: A, to: B, vehicle: m.params, ratedVehicle: m.params, connectors: m.connectors,
+  const go = (st: typeof own[]) => planRoute({ from: A, to: B, vehicle: m.params, connectors: m.connectors,
     maxDcKw: m.maxDcKw, maxAcKw: m.maxAcKw, socStartPct: 100, reservePct: 10, tempC: 10, personalFactor: 1, stations: st, now: new Date("2026-10-01") });
   assert.equal(go([]).evpredict.found, false);
   const r = go([own]);
@@ -282,7 +282,7 @@ test("route: climb and headwind add energy, descent and tailwind reduce it", asy
   const st = [1, 2, 3].map((i) => station({ id: i, lat: 50, lon: 30 + i * 1.1, connectors: ["CCS"], points: 2 }));
   const go = (fromElev: number, toElev: number, headWindMs?: number) => planRoute({
     from: { id: "a", lat: 50, lon: 30, elevM: fromElev }, to: { id: "b", lat: 50, lon: 34.5, elevM: toElev },
-    vehicle: m.params, ratedVehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw, socStartPct: 90, reservePct: 10,
+    vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw, socStartPct: 90, reservePct: 10,
     tempC: 10, headWindMs, personalFactor: 1, stations: st, now: new Date("2026-10-01") }).evpredict;
   const flat = go(0, 0), up = go(0, 600), down = go(600, 0), head = go(0, 0, 6), tail = go(0, 0, -6);
   assert.ok(flat.found && up.found && down.found && head.found && tail.found);
@@ -313,7 +313,7 @@ test("route: directional wind per edge bearing", async () => {
   const m = findVehicle("kia-niro-ev-64")!;
   const st = [1, 2, 3].map((i) => station({ id: i, lat: 50, lon: 30 + i * 1.1, connectors: ["CCS"], points: 2 }));
   const go = (wind?: { speedMs: number; fromDeg: number }) => planRoute({ from: { id: "a", lat: 50, lon: 30 }, to: { id: "b", lat: 50, lon: 34.5 },
-    vehicle: m.params, ratedVehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw, socStartPct: 90, reservePct: 10,
+    vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw, socStartPct: 90, reservePct: 10,
     tempC: 10, wind, personalFactor: 1, stations: st, now: new Date("2026-10-01") }).evpredict;
   const calm = go(), fromEast = go({ speedMs: 6, fromDeg: 90 }), fromWest = go({ speedMs: 6, fromDeg: 270 }), side = go({ speedMs: 6, fromDeg: 0 });
   assert.ok(fromEast.energyKWh > calm.energyKWh && fromWest.energyKWh < calm.energyKWh);       // route heads east
@@ -453,4 +453,54 @@ test("queue-aware plan: multi-place station at noon, nearest one at night", () =
   assert.ok(s1({ load: u, outage: 0.25, departureHour: 10.5 })!.waitH! > 1.5 * s1({ load: u, outage: 0, departureHour: 10.5 })!.waitH!);
   // at 50 % the two-hour wait would drain the car below the reserve, so the station is not used
   assert.equal(s1({ load: u, outage: 0.5, departureHour: 10.5 }), undefined);
+});
+
+test("route planner: the fewer-stops mode never adds stops and is never faster", async () => {
+  const { planRoute } = await import("../src/route-planner.ts");
+  const { findVehicle } = await import("../src/vehicles.ts");
+  const { UA_CITIES } = await import("../src/places.ts");
+  const stations = JSON.parse(readFileSync(new URL("../../../artifacts/api-server/src/data/ua_stations.json", import.meta.url), "utf8"));
+  const m = findVehicle("kia-niro-ev-64")!;
+  const city = (id: string) => UA_CITIES.find((c) => c.id === id)!;
+  const stops = (o: { stops: { kind: string }[] }) => o.stops.filter((s) => s.kind === "station").length;
+  for (const [a, b] of [["kyiv", "lviv"], ["kyiv", "odesa"], ["kharkiv", "dnipro"]]) {
+    const go = (fewerStops: boolean) => planRoute({ from: city(a), to: city(b), vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
+      socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1, stations, now: new Date("2026-12-02T14:00:00Z"), fewerStops }).evpredict;
+    const fast = go(false), few = go(true);
+    assert.ok(fast.found && few.found, `${a}-${b}`);
+    assert.ok(stops(few) <= stops(fast), `${a}-${b}: ${stops(few)} > ${stops(fast)}`);
+    assert.ok(few.totalMinutes >= fast.totalMinutes - 1e-6, `${a}-${b}: fewer stops is faster`);
+  }
+});
+
+test("hybrid correction: the TypeScript tree evaluator reproduces XGBoost", async () => {
+  const { CORRECTION_MODEL, correctionRaw, correctionRatio, findVehicle, DEFAULT_PARTS } = await import("../src/index.ts");
+  assert.ok(CORRECTION_MODEL.checks.length >= 10);
+  for (const c of CORRECTION_MODEL.checks) assert.ok(Math.abs(correctionRaw(CORRECTION_MODEL, c.x) - c.ratio) < 1e-5, `${correctionRaw(CORRECTION_MODEL, c.x)} vs ${c.ratio}`);
+  const p = findVehicle("kia-niro-ev-64")!.params;
+  const r = correctionRatio(CORRECTION_MODEL, p, { parts: [{ ...DEFAULT_PARTS.highway, km: 300 }], tempC: -5, elevGainM: 0, elevLossM: 0 });
+  const [lo, hi] = CORRECTION_MODEL.ratioClip;
+  assert.ok(r >= lo && r <= hi);
+});
+
+test("hybrid model is chosen per driver only after J_sigma reliable trips and only when more accurate", async () => {
+  const { replayHistory, generateTrips, DRIVER_PROFILES, findVehicle, num } = await import("../src/index.ts");
+  const p = findVehicle("nissan-leaf-40")!.params, d = DRIVER_PROFILES[0];
+  const few = replayHistory(p, generateTrips(p, d, { count: 4, seed: 3 }));
+  assert.equal(few.hybrid.active, false);
+  const many = replayHistory(p, generateTrips(p, d, { count: 40, seed: 3 }));
+  assert.ok(many.hybrid.reliableTrips >= num("safetyMinTrips"));
+  assert.equal(many.hybrid.active, many.hybrid.mapeHybridPct < many.hybrid.mapePhysicsPct);
+});
+
+test("route planner: the hybrid mode scales every edge by the ML correction", async () => {
+  const { planRoute, findVehicle, UA_CITIES } = await import("../src/index.ts");
+  const stations = JSON.parse(readFileSync(new URL("../../../artifacts/api-server/src/data/ua_stations.json", import.meta.url), "utf8"));
+  const m = findVehicle("kia-niro-ev-64")!;
+  const city = (id: string) => UA_CITIES.find((c) => c.id === id)!;
+  const go = (hybrid: boolean) => planRoute({ from: city("kyiv"), to: city("lviv"), vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
+    socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1, stations, now: new Date("2026-12-02T14:00:00Z"), hybrid }).evpredict;
+  const a = go(false), b = go(true);
+  assert.ok(a.found && b.found);
+  assert.notEqual(a.energyKWh.toFixed(3), b.energyKWh.toFixed(3));
 });

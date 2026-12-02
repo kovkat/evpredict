@@ -9,31 +9,31 @@
   "below_reserve_pct": 80.75,
   "replans_per_trip": 0.0,
   "failed_stations_per_trip": 0.0,
-  "mcnemar_only_baseline_failed": 0,
-  "mcnemar_only_p_failed": 190,
-  "mcnemar_p": 1.2744735289059618e-57,
-  "success_diff_pp": -15.833333333333332,
+  "mcnemar_only_baseline_failed": 1,
+  "mcnemar_only_p_failed": 412,
+  "mcnemar_p": 3.9141920233096137e-122,
+  "success_diff_pp": -34.25,
   "success_diff_ci95": [
-   -18.083333333333336,
-   -13.831250000000011
+   -37.0,
+   -31.583333333333336
   ],
-  "common_trips": 303,
-  "time_diff_min_mean": -0.14558361540534637,
+  "common_trips": 302,
+  "time_diff_min_mean": -4.004054045589286,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 0.17971249487899976,
-  "abs_arrival_err_diff_pp": 0.002281493148737741,
-  "err_wilcoxon_p": 0.6547208460185769
+  "time_wilcoxon_p": 2.4770276393652366e-07,
+  "abs_arrival_err_diff_pp": 0.16663300990721125,
+  "err_wilcoxon_p": 0.01916954281622822
  },
  {
   "tag": "base",
   "scenario": "live",
   "planner": "baseline",
   "trips": 1200,
-  "success_pct": 41.083333333333336,
-  "stranded_pct_of_plans": 58.32628909551987,
-  "below_reserve_pct": 72.61200338123415,
-  "replans_per_trip": 0.0650887573964497,
-  "failed_stations_per_trip": 0.12003381234150465
+  "success_pct": 59.5,
+  "stranded_pct_of_plans": 37.092511013215855,
+  "below_reserve_pct": 53.83259911894274,
+  "replans_per_trip": 0.11806167400881057,
+  "failed_stations_per_trip": 0.20616740088105726
  },
  {
   "tag": "base",
@@ -45,20 +45,20 @@
   "below_reserve_pct": 47.13541666666667,
   "replans_per_trip": 0.1362847222222222,
   "failed_stations_per_trip": 0.2925347222222222,
-  "mcnemar_only_baseline_failed": 338,
-  "mcnemar_only_p_failed": 19,
-  "mcnemar_p": 1.1539201999186863e-76,
-  "success_diff_pp": 26.416666666666664,
+  "mcnemar_only_baseline_failed": 140,
+  "mcnemar_only_p_failed": 48,
+  "mcnemar_p": 1.2380363440603866e-11,
+  "success_diff_pp": 8.0,
   "success_diff_ci95": [
-   23.58125,
-   29.083333333333332
+   5.583333333333333,
+   10.083333333333332
   ],
-  "common_trips": 472,
-  "time_diff_min_mean": 8.315776479811747,
+  "common_trips": 665,
+  "time_diff_min_mean": -0.2868836369761567,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.577441729697197e-20,
-  "abs_arrival_err_diff_pp": -6.0199001182117176,
-  "err_wilcoxon_p": 3.4676637266795027e-26
+  "time_wilcoxon_p": 0.06515051842782865,
+  "abs_arrival_err_diff_pp": -1.4284349429052827,
+  "err_wilcoxon_p": 2.257285334231609e-05
  },
  {
   "tag": "base",
@@ -70,20 +70,20 @@
   "below_reserve_pct": 23.7467018469657,
   "replans_per_trip": 0.2075637642919965,
   "failed_stations_per_trip": 0.3834652594547054,
-  "mcnemar_only_baseline_failed": 515,
-  "mcnemar_only_p_failed": 14,
-  "mcnemar_p": 1.5160113745890567e-132,
-  "success_diff_pp": 41.75,
+  "mcnemar_only_baseline_failed": 295,
+  "mcnemar_only_p_failed": 24,
+  "mcnemar_p": 1.6671276028722039e-60,
+  "success_diff_pp": 23.333333333333332,
   "success_diff_ci95": [
-   38.75,
-   44.58541666666665
+   20.583333333333336,
+   26.0
   ],
-  "common_trips": 479,
-  "time_diff_min_mean": 10.68080587127364,
+  "common_trips": 689,
+  "time_diff_min_mean": 3.8737989356889706,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 2.865293669320672e-29,
-  "abs_arrival_err_diff_pp": -6.74628714828209,
-  "err_wilcoxon_p": 8.974899973719548e-26
+  "time_wilcoxon_p": 2.6483954104753503e-05,
+  "abs_arrival_err_diff_pp": -2.1529726315667523,
+  "err_wilcoxon_p": 0.0002110192064522679
  },
  {
   "tag": "base",
@@ -95,20 +95,20 @@
   "below_reserve_pct": 14.24802110817942,
   "replans_per_trip": 0.11521547933157432,
   "failed_stations_per_trip": 0.03605980650835532,
-  "mcnemar_only_baseline_failed": 607,
-  "mcnemar_only_p_failed": 1,
-  "mcnemar_p": 1.1465946858184816e-180,
-  "success_diff_pp": 50.5,
+  "mcnemar_only_baseline_failed": 375,
+  "mcnemar_only_p_failed": 2,
+  "mcnemar_p": 4.629465796507885e-109,
+  "success_diff_pp": 32.083333333333336,
   "success_diff_ci95": [
-   47.41666666666667,
-   53.41666666666667
+   29.416666666666668,
+   34.75
   ],
-  "common_trips": 492,
-  "time_diff_min_mean": 11.583949775566401,
-  "time_diff_min_median": 2.575048422555095,
-  "time_wilcoxon_p": 5.264080493660621e-33,
-  "abs_arrival_err_diff_pp": -7.108798776871409,
-  "err_wilcoxon_p": 2.369064985126706e-29
+  "common_trips": 711,
+  "time_diff_min_mean": 4.552470837398366,
+  "time_diff_min_median": 0.0,
+  "time_wilcoxon_p": 1.1133141315344351e-06,
+  "abs_arrival_err_diff_pp": -2.5481923717886588,
+  "err_wilcoxon_p": 3.071925857736657e-06
  },
  {
   "tag": "base",
@@ -120,31 +120,31 @@
   "below_reserve_pct": 80.75,
   "replans_per_trip": 0.0,
   "failed_stations_per_trip": 0.0,
-  "mcnemar_only_baseline_failed": 0,
-  "mcnemar_only_p_failed": 190,
-  "mcnemar_p": 1.2744735289059618e-57,
-  "success_diff_pp": -15.833333333333332,
+  "mcnemar_only_baseline_failed": 1,
+  "mcnemar_only_p_failed": 412,
+  "mcnemar_p": 3.9141920233096137e-122,
+  "success_diff_pp": -34.25,
   "success_diff_ci95": [
-   -17.916666666666668,
-   -13.750000000000002
+   -37.0,
+   -31.5
   ],
-  "common_trips": 303,
-  "time_diff_min_mean": -0.14558361540534637,
+  "common_trips": 302,
+  "time_diff_min_mean": -4.004054045589286,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 0.17971249487899976,
-  "abs_arrival_err_diff_pp": 0.002281493148737741,
-  "err_wilcoxon_p": 0.6547208460185769
+  "time_wilcoxon_p": 2.4770276393652366e-07,
+  "abs_arrival_err_diff_pp": 0.16663300990721125,
+  "err_wilcoxon_p": 0.01916954281622822
  },
  {
   "tag": "base",
   "scenario": "nofeed",
   "planner": "baseline",
   "trips": 1200,
-  "success_pct": 41.083333333333336,
-  "stranded_pct_of_plans": 58.32628909551987,
-  "below_reserve_pct": 72.61200338123415,
-  "replans_per_trip": 0.0650887573964497,
-  "failed_stations_per_trip": 0.12003381234150465
+  "success_pct": 59.5,
+  "stranded_pct_of_plans": 37.092511013215855,
+  "below_reserve_pct": 53.83259911894274,
+  "replans_per_trip": 0.11806167400881057,
+  "failed_stations_per_trip": 0.20616740088105726
  },
  {
   "tag": "base",
@@ -156,20 +156,20 @@
   "below_reserve_pct": 47.13541666666667,
   "replans_per_trip": 0.1362847222222222,
   "failed_stations_per_trip": 0.2925347222222222,
-  "mcnemar_only_baseline_failed": 338,
-  "mcnemar_only_p_failed": 19,
-  "mcnemar_p": 1.1539201999186863e-76,
-  "success_diff_pp": 26.416666666666664,
+  "mcnemar_only_baseline_failed": 140,
+  "mcnemar_only_p_failed": 48,
+  "mcnemar_p": 1.2380363440603866e-11,
+  "success_diff_pp": 8.0,
   "success_diff_ci95": [
-   23.666666666666668,
-   29.166666666666668
+   5.833333333333333,
+   10.25
   ],
-  "common_trips": 472,
-  "time_diff_min_mean": 8.315776479811747,
+  "common_trips": 665,
+  "time_diff_min_mean": -0.2868836369761567,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.577441729697197e-20,
-  "abs_arrival_err_diff_pp": -6.0199001182117176,
-  "err_wilcoxon_p": 3.4676637266795027e-26
+  "time_wilcoxon_p": 0.06515051842782865,
+  "abs_arrival_err_diff_pp": -1.4284349429052827,
+  "err_wilcoxon_p": 2.257285334231609e-05
  },
  {
   "tag": "base",
@@ -181,20 +181,20 @@
   "below_reserve_pct": 23.7467018469657,
   "replans_per_trip": 0.2075637642919965,
   "failed_stations_per_trip": 0.3834652594547054,
-  "mcnemar_only_baseline_failed": 515,
-  "mcnemar_only_p_failed": 14,
-  "mcnemar_p": 1.5160113745890567e-132,
-  "success_diff_pp": 41.75,
+  "mcnemar_only_baseline_failed": 295,
+  "mcnemar_only_p_failed": 24,
+  "mcnemar_p": 1.6671276028722039e-60,
+  "success_diff_pp": 23.333333333333332,
   "success_diff_ci95": [
-   38.83333333333333,
-   44.666666666666664
+   20.583333333333336,
+   25.916666666666664
   ],
-  "common_trips": 479,
-  "time_diff_min_mean": 10.68080587127364,
+  "common_trips": 689,
+  "time_diff_min_mean": 3.8737989356889706,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 2.865293669320672e-29,
-  "abs_arrival_err_diff_pp": -6.74628714828209,
-  "err_wilcoxon_p": 8.974899973719548e-26
+  "time_wilcoxon_p": 2.6483954104753503e-05,
+  "abs_arrival_err_diff_pp": -2.1529726315667523,
+  "err_wilcoxon_p": 0.0002110192064522679
  },
  {
   "tag": "base",
@@ -206,20 +206,20 @@
   "below_reserve_pct": 21.020228671943713,
   "replans_per_trip": 0.3447669305189094,
   "failed_stations_per_trip": 0.3966578715919085,
-  "mcnemar_only_baseline_failed": 530,
-  "mcnemar_only_p_failed": 9,
-  "mcnemar_p": 1.118529219660373e-143,
-  "success_diff_pp": 43.416666666666664,
+  "mcnemar_only_baseline_failed": 308,
+  "mcnemar_only_p_failed": 19,
+  "mcnemar_p": 2.2463389222043e-68,
+  "success_diff_pp": 25.0,
   "success_diff_ci95": [
-   40.416666666666664,
-   46.25
+   22.333333333333332,
+   27.666666666666668
   ],
-  "common_trips": 484,
-  "time_diff_min_mean": 14.129717782078398,
-  "time_diff_min_median": 4.958599211002923,
-  "time_wilcoxon_p": 4.815857737337278e-39,
-  "abs_arrival_err_diff_pp": -6.826091497233734,
-  "err_wilcoxon_p": 6.003611564250837e-27
+  "common_trips": 694,
+  "time_diff_min_mean": 8.120940067459072,
+  "time_diff_min_median": 0.0,
+  "time_wilcoxon_p": 1.7191815937256558e-17,
+  "abs_arrival_err_diff_pp": -2.2437971840590127,
+  "err_wilcoxon_p": 0.00010537778472534935
  },
  {
   "tag": "bias15",
@@ -232,30 +232,30 @@
   "replans_per_trip": 0.0,
   "failed_stations_per_trip": 0.0,
   "mcnemar_only_baseline_failed": 0,
-  "mcnemar_only_p_failed": 88,
-  "mcnemar_p": 6.462348535570529e-27,
-  "success_diff_pp": -7.333333333333333,
+  "mcnemar_only_p_failed": 275,
+  "mcnemar_p": 3.2944368572595385e-83,
+  "success_diff_pp": -22.916666666666664,
   "success_diff_ci95": [
-   -8.833333333333334,
-   -6.0
+   -25.25,
+   -20.5
   ],
   "common_trips": 222,
-  "time_diff_min_mean": -0.054950474554323024,
+  "time_diff_min_mean": -1.7933222791791015,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 0.31731050786291415,
-  "abs_arrival_err_diff_pp": 0.027692313422336013,
-  "err_wilcoxon_p": 0.31731050786291415
+  "time_wilcoxon_p": 0.005062032126267864,
+  "abs_arrival_err_diff_pp": 0.15088717803344182,
+  "err_wilcoxon_p": 0.016604878103722735
  },
  {
   "tag": "bias15",
   "scenario": "live",
   "planner": "baseline",
   "trips": 1200,
-  "success_pct": 25.833333333333336,
-  "stranded_pct_of_plans": 73.79543533389688,
-  "below_reserve_pct": 83.68554522400676,
-  "replans_per_trip": 0.05156382079459002,
-  "failed_stations_per_trip": 0.09298393913778528
+  "success_pct": 41.41666666666667,
+  "stranded_pct_of_plans": 56.21145374449339,
+  "below_reserve_pct": 73.12775330396477,
+  "replans_per_trip": 0.08722466960352424,
+  "failed_stations_per_trip": 0.1515418502202643
  },
  {
   "tag": "bias15",
@@ -267,20 +267,20 @@
   "below_reserve_pct": 68.05555555555556,
   "replans_per_trip": 0.0954861111111111,
   "failed_stations_per_trip": 0.2465277777777778,
-  "mcnemar_only_baseline_failed": 306,
-  "mcnemar_only_p_failed": 11,
-  "mcnemar_p": 5.304098400432945e-76,
-  "success_diff_pp": 24.583333333333332,
+  "mcnemar_only_baseline_failed": 144,
+  "mcnemar_only_p_failed": 38,
+  "mcnemar_p": 1.0039184936496668e-15,
+  "success_diff_pp": 9.0,
   "success_diff_ci95": [
-   22.166666666666668,
-   27.166666666666668
+   6.833333333333333,
+   11.166666666666666
   ],
-  "common_trips": 299,
-  "time_diff_min_mean": 4.670619816376981,
+  "common_trips": 459,
+  "time_diff_min_mean": -1.066425618141339,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.0392376247221714e-06,
-  "abs_arrival_err_diff_pp": -12.333852361288574,
-  "err_wilcoxon_p": 1.2756661955256533e-45
+  "time_wilcoxon_p": 0.0027047623160206618,
+  "abs_arrival_err_diff_pp": -4.976189023579533,
+  "err_wilcoxon_p": 3.705447446461839e-40
  },
  {
   "tag": "bias15",
@@ -292,20 +292,20 @@
   "below_reserve_pct": 56.64028144239226,
   "replans_per_trip": 0.13808267370272648,
   "failed_stations_per_trip": 0.335971855760774,
-  "mcnemar_only_baseline_failed": 551,
-  "mcnemar_only_p_failed": 9,
-  "mcnemar_p": 7.53748082015425e-150,
-  "success_diff_pp": 45.166666666666664,
+  "mcnemar_only_baseline_failed": 376,
+  "mcnemar_only_p_failed": 25,
+  "mcnemar_p": 1.4925749007463595e-81,
+  "success_diff_pp": 29.583333333333332,
   "success_diff_ci95": [
-   42.333333333333336,
-   47.83541666666666
+   26.916666666666668,
+   32.25
   ],
-  "common_trips": 301,
-  "time_diff_min_mean": 6.030195701780058,
+  "common_trips": 472,
+  "time_diff_min_mean": 0.43767549731642585,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 2.3201690438714374e-09,
-  "abs_arrival_err_diff_pp": -16.016630420301563,
-  "err_wilcoxon_p": 5.118299926837824e-48
+  "time_wilcoxon_p": 0.36756350805581084,
+  "abs_arrival_err_diff_pp": -7.904738501169724,
+  "err_wilcoxon_p": 4.462826017952095e-48
  },
  {
   "tag": "bias15",
@@ -317,20 +317,20 @@
   "below_reserve_pct": 45.382585751978894,
   "replans_per_trip": 0.5180299032541776,
   "failed_stations_per_trip": 0.028144239226033423,
-  "mcnemar_only_baseline_failed": 672,
-  "mcnemar_only_p_failed": 3,
-  "mcnemar_p": 6.539548498798857e-196,
-  "success_diff_pp": 55.75,
+  "mcnemar_only_baseline_failed": 490,
+  "mcnemar_only_p_failed": 12,
+  "mcnemar_p": 7.332686737643762e-128,
+  "success_diff_pp": 40.166666666666664,
   "success_diff_ci95": [
-   52.83333333333333,
-   58.58333333333333
+   37.5,
+   43.083333333333336
   ],
-  "common_trips": 307,
-  "time_diff_min_mean": 6.38450446641464,
+  "common_trips": 485,
+  "time_diff_min_mean": 0.5769642429169868,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.93571993881993e-10,
-  "abs_arrival_err_diff_pp": -16.198470724456946,
-  "err_wilcoxon_p": 1.365523044072882e-49
+  "time_wilcoxon_p": 0.7022798314231524,
+  "abs_arrival_err_diff_pp": -7.892900385508342,
+  "err_wilcoxon_p": 7.420259893507399e-51
  },
  {
   "tag": "bias15",
@@ -343,30 +343,30 @@
   "replans_per_trip": 0.0,
   "failed_stations_per_trip": 0.0,
   "mcnemar_only_baseline_failed": 0,
-  "mcnemar_only_p_failed": 88,
-  "mcnemar_p": 6.462348535570529e-27,
-  "success_diff_pp": -7.333333333333333,
+  "mcnemar_only_p_failed": 275,
+  "mcnemar_p": 3.2944368572595385e-83,
+  "success_diff_pp": -22.916666666666664,
   "success_diff_ci95": [
-   -8.833333333333334,
-   -5.916666666666667
+   -25.166666666666664,
+   -20.583333333333336
   ],
   "common_trips": 222,
-  "time_diff_min_mean": -0.054950474554323024,
+  "time_diff_min_mean": -1.7933222791791015,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 0.31731050786291415,
-  "abs_arrival_err_diff_pp": 0.027692313422336013,
-  "err_wilcoxon_p": 0.31731050786291415
+  "time_wilcoxon_p": 0.005062032126267864,
+  "abs_arrival_err_diff_pp": 0.15088717803344182,
+  "err_wilcoxon_p": 0.016604878103722735
  },
  {
   "tag": "bias15",
   "scenario": "nofeed",
   "planner": "baseline",
   "trips": 1200,
-  "success_pct": 25.833333333333336,
-  "stranded_pct_of_plans": 73.79543533389688,
-  "below_reserve_pct": 83.68554522400676,
-  "replans_per_trip": 0.05156382079459002,
-  "failed_stations_per_trip": 0.09298393913778528
+  "success_pct": 41.41666666666667,
+  "stranded_pct_of_plans": 56.21145374449339,
+  "below_reserve_pct": 73.12775330396477,
+  "replans_per_trip": 0.08722466960352424,
+  "failed_stations_per_trip": 0.1515418502202643
  },
  {
   "tag": "bias15",
@@ -378,20 +378,20 @@
   "below_reserve_pct": 68.05555555555556,
   "replans_per_trip": 0.0954861111111111,
   "failed_stations_per_trip": 0.2465277777777778,
-  "mcnemar_only_baseline_failed": 306,
-  "mcnemar_only_p_failed": 11,
-  "mcnemar_p": 5.304098400432945e-76,
-  "success_diff_pp": 24.583333333333332,
+  "mcnemar_only_baseline_failed": 144,
+  "mcnemar_only_p_failed": 38,
+  "mcnemar_p": 1.0039184936496668e-15,
+  "success_diff_pp": 9.0,
   "success_diff_ci95": [
-   21.916666666666668,
-   27.083333333333332
+   6.75,
+   11.002083333333323
   ],
-  "common_trips": 299,
-  "time_diff_min_mean": 4.670619816376981,
+  "common_trips": 459,
+  "time_diff_min_mean": -1.066425618141339,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.0392376247221714e-06,
-  "abs_arrival_err_diff_pp": -12.333852361288574,
-  "err_wilcoxon_p": 1.2756661955256533e-45
+  "time_wilcoxon_p": 0.0027047623160206618,
+  "abs_arrival_err_diff_pp": -4.976189023579533,
+  "err_wilcoxon_p": 3.705447446461839e-40
  },
  {
   "tag": "bias15",
@@ -403,20 +403,20 @@
   "below_reserve_pct": 56.64028144239226,
   "replans_per_trip": 0.13808267370272648,
   "failed_stations_per_trip": 0.335971855760774,
-  "mcnemar_only_baseline_failed": 551,
-  "mcnemar_only_p_failed": 9,
-  "mcnemar_p": 7.53748082015425e-150,
-  "success_diff_pp": 45.166666666666664,
+  "mcnemar_only_baseline_failed": 376,
+  "mcnemar_only_p_failed": 25,
+  "mcnemar_p": 1.4925749007463595e-81,
+  "success_diff_pp": 29.583333333333332,
   "success_diff_ci95": [
-   42.33125,
-   47.91666666666667
+   26.831249999999997,
+   32.33333333333333
   ],
-  "common_trips": 301,
-  "time_diff_min_mean": 6.030195701780058,
+  "common_trips": 472,
+  "time_diff_min_mean": 0.43767549731642585,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 2.3201690438714374e-09,
-  "abs_arrival_err_diff_pp": -16.016630420301563,
-  "err_wilcoxon_p": 5.118299926837824e-48
+  "time_wilcoxon_p": 0.36756350805581084,
+  "abs_arrival_err_diff_pp": -7.904738501169724,
+  "err_wilcoxon_p": 4.462826017952095e-48
  },
  {
   "tag": "bias15",
@@ -428,19 +428,19 @@
   "below_reserve_pct": 51.89094107299912,
   "replans_per_trip": 0.6807387862796834,
   "failed_stations_per_trip": 0.37115215479331576,
-  "mcnemar_only_baseline_failed": 575,
-  "mcnemar_only_p_failed": 8,
-  "mcnemar_p": 2.0206246744930358e-158,
-  "success_diff_pp": 47.25,
+  "mcnemar_only_baseline_failed": 402,
+  "mcnemar_only_p_failed": 26,
+  "mcnemar_p": 9.214236461901126e-88,
+  "success_diff_pp": 31.666666666666664,
   "success_diff_ci95": [
-   44.416666666666664,
-   50.24999999999999
+   28.749999999999996,
+   34.41874999999999
   ],
-  "common_trips": 302,
-  "time_diff_min_mean": 8.125970987080985,
+  "common_trips": 471,
+  "time_diff_min_mean": 3.6682510131213797,
   "time_diff_min_median": 0.0,
-  "time_wilcoxon_p": 1.196986948398145e-13,
-  "abs_arrival_err_diff_pp": -16.07751461959502,
-  "err_wilcoxon_p": 2.6195013983889546e-48
+  "time_wilcoxon_p": 0.009401251814073273,
+  "abs_arrival_err_diff_pp": -7.742665931914663,
+  "err_wilcoxon_p": 3.051571217070177e-47
  }
 ]

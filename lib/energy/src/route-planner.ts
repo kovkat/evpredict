@@ -10,12 +10,13 @@ import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue
 import { DEFAULT_SAFETY } from "./forecast.ts";
 import { type EvseStatus, stationWorkProb } from "./status.ts";
 import { num, list } from "./params.ts";
+import { correctionRatio } from "./correction.ts";
+import { CORRECTION_MODEL } from "./correction-model.ts";
 
 export interface RoutePlanRequest {
   from: { id: string; lat: number; lon: number; elevM?: number };
   to: { id: string; lat: number; lon: number; elevM?: number };
   vehicle: VehicleParams;           // with SoH applied
-  ratedVehicle: VehicleParams;      // rated parameters (baseline)
   connectors: Connector[];
   maxDcKw: number;
   maxAcKw?: number;                 // onboard charger, for AC points
@@ -34,6 +35,8 @@ export interface RoutePlanRequest {
   status?: (s: StationRecord) => EvseStatus[];   // live status of station places
   statusLeadH?: number;             // hours from the status snapshot to departure
   highwayKmh?: number;              // speed on highway edges, default edgeSpeedHighway
+  fewerStops?: boolean;             // fewest stops first, then the shortest time
+  hybrid?: boolean;                 // physics x ML correction per edge (correction.ts); k then comes from the hybrid replay
 }
 
 export interface RouteStop {
@@ -119,9 +122,9 @@ export function planRouteDetailed(req: RoutePlanRequest): RoutePlanDetails {
 
 function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback = true): RoutePlanDetails {
   // skip edges longer than the best-case range
-  const ideal = { lengthM: 1000, speedMs: num("edgeSpeedCity") / 3.6, gradePct: 0, tempC: num("baselineTemp") };
-  const bestWhKm = Math.min(segmentEnergyWh(req.vehicle, ideal).energyWh, segmentEnergyWh(req.ratedVehicle, ideal).energyWh) * num("edgePruneFactor");
-  const maxEdgeKm = Math.min(num("maxEdgeKm"), (req.ratedVehicle.usableKWh * 1000) / bestWhKm);
+  const ideal = { lengthM: 1000, speedMs: num("edgeSpeedCity") / 3.6, gradePct: 0, tempC: num("comfortTemp") };
+  const bestWhKm = segmentEnergyWh(req.vehicle, ideal).energyWh * num("edgePruneFactor");
+  const maxEdgeKm = Math.min(num("maxEdgeKm"), (req.vehicle.usableKWh * 1000) / bestWhKm);
   const { graph, nodes } = buildCorridorGraph(req.from, req.to, req.stations, {
     corridorKm, circuity: CIRCUITY, maxEdgeKm, highwayKmh: Math.min(req.highwayKmh ?? num("edgeSpeedHighway"), num("edgeSpeedHighway")), connectors: req.connectors, vehicleMaxDcKw: req.maxDcKw, vehicleMaxAcKw: req.maxAcKw, now: req.now, road: req.road, status: req.status });
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -135,7 +138,15 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   const edgeWh = (p: VehicleParams, kk: (km: number) => number, temp: number) => (e: { from: string; to: string; lengthKm: number; speedKmh: number }) =>
     (segmentEnergyWh(p, { lengthM: e.lengthKm * 1000, speedMs: e.speedKmh / 3.6, gradePct: 0, tempC: temp, headWindMs: hw(e),
       stopsPerKm: e.lengthKm > hwKm ? num("edgeStopsHighway") : num("edgeStopsCity") }).energyWh + reliefEnergyWh(p, Math.max(dh(e), 0), Math.max(-dh(e), 0))) * kk(e.lengthKm);
-  const ours = edgeWh(req.vehicle, (km) => (km > hwKm ? kr.highway : kr.city), req.tempC);
+  const physicsEdge = edgeWh(req.vehicle, (km) => (km > hwKm ? kr.highway : kr.city), req.tempC);
+  // hybrid: the correction sees each edge as a one-part trip with the edge speed, starts and road type
+  const edgeCorrection = (e: { lengthKm: number; speedKmh: number }) => correctionRatio(CORRECTION_MODEL, req.vehicle, {
+    parts: [{ type: e.lengthKm > hwKm ? "highway" : "city", km: e.lengthKm, speedKmh: e.speedKmh,
+      stopsPerKm: e.lengthKm > hwKm ? num("edgeStopsHighway") : num("edgeStopsCity") }],
+    tempC: req.tempC, headWindMs: req.headWindMs, elevGainM: 0, elevLossM: 0 });
+  const ours = req.hybrid
+    ? (e: { from: string; to: string; lengthKm: number; speedKmh: number }) => edgeWh(req.vehicle, () => k, req.tempC)(e) * edgeCorrection(e)
+    : physicsEdge;
   // probability that a station works on arrival, from its live status
   const outage = req.queue?.outage ?? 0;
   const workProb = (id: string, hoursAhead: number) => {
@@ -146,7 +157,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: req.reservePct / 100,
     chargeTargets: list("chargeTargets"), personalFactor: k, useHeuristic: true, vMaxKmh: num("heuristicSpeed"), edgeEnergy: ours,
     safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: num("failurePenaltyH"),
-    stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue };
+    stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue, fewerStops: req.fewerStops };
   let risky = false;
   let r = plan(graph, req.from.id, req.to.id, req.vehicle, opts);
   if (!r.label && allowFallback) {
@@ -154,10 +165,11 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...opts.chargeTargets, 1] });
   }
   const oursPlan = labelToPlan(r.label, r.expanded);
-  // baseline: rated consumption at fixed speed and temperature
-  const rated = segmentEnergyWh(req.ratedVehicle, { lengthM: 1000, speedMs: num("baselineSpeed") / 3.6, gradePct: 0, tempC: num("baselineTemp") }).energyWh;
-  const basePlan = planBaseline(graph, req.from.id, req.to.id, req.ratedVehicle,
-    { whPerKm: rated, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, chargeTo: num("baselineChargeTo") });
+  // baseline: constant consumption of this car (SoH applied) at the trip temperature and a fixed speed,
+  // without personalization, margins or station status
+  const constWhKm = baselineWhPerKm(req.vehicle, req.tempC);
+  const basePlan = planBaseline(graph, req.from.id, req.to.id, req.vehicle,
+    { whPerKm: constWhKm, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, chargeTo: num("baselineChargeTo") });
 
   // both plans are evaluated with the same consumption model
   const describe = (pl: TripPlan | null, isRisky: boolean): RouteOption => {
@@ -210,5 +222,9 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   };
   return { result, graph, nodes, plan: oursPlan, options: opts };
 }
+
+/** Constant consumption of the baseline planner, Wh/km: physics model at baselineSpeed and the trip temperature, flat road */
+export const baselineWhPerKm = (p: VehicleParams, tempC: number) =>
+  segmentEnergyWh(p, { lengthM: 1000, speedMs: num("baselineSpeed") / 3.6, gradePct: 0, tempC }).energyWh;
 
 export const straightKm = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => haversineKm(a.lat, a.lon, b.lat, b.lon);

@@ -67,6 +67,7 @@ const forecastSchema = vehicleRefSchema.extend({
   socArriveMinPct: z.number().min(0).max(50).optional(),
   personalFactor: z.number().min(0.5).max(2).optional(),
   historyRatios: z.array(z.number().min(0.2).max(5)).max(1000).optional(),
+  hybrid: z.boolean().optional(),                        // physics x ML correction chosen on the driver's own history
   lang: z.enum(["uk", "en"]).optional(),
 });
 export const recordSchema = z.object({
@@ -167,7 +168,9 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   personalFactor: z.number().min(0.5).max(2).optional(),
   roadFactors: roadFactorsSchema.optional(),
   safetyFactor: z.number().min(1).max(1.5).optional(),
+  hybrid: z.boolean().optional(),                       // physics x ML correction chosen on the driver's own history
   highwayKmh: z.number().min(60).max(90).optional(),     // speed on highway edges chosen by the driver
+  fewerStops: z.boolean().optional(),                   // fewest charging stops first, then the shortest time
   dataMode: z.enum(["simulation", "live"]).optional(),    // where station status comes from
   lang: z.enum(["uk", "en"]).optional(),
 });
@@ -217,10 +220,10 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const source = statusProvider(b.dataMode, { load, outage });
   const reports = await source.status(STATIONS, statusAt);
   const planReq = {
-    from: flat(from), to: flat(to), vehicle, ratedVehicle: model.params, connectors: model.connectors, maxDcKw: model.maxDcKw,
+    from: flat(from), to: flat(to), vehicle, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
     socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
-    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, stations: allStations.map((s) => (relief ? s : flat(s))),
+    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, fewerStops: b.fewerStops, hybrid: b.hybrid, stations: allStations.map((s) => (relief ? s : flat(s))),
     queue,
     // status of station places now, from the simulator or an operator feed; no data means UNKNOWN
     status: (s: StationRecord) => evsesForModel(reports.get(s.id), stationPlaces(s)),

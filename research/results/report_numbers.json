@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T15:52:29.350Z",
+  "generated": "2026-12-02T15:31:22.306Z",
   "shapley": {
     "input": {
       "vehicle": "nissan-leaf-40",
@@ -84,9 +84,9 @@
       "risky": 318,
       "noPlan": 70,
       "meanStops": 3.05,
-      "medianMs": 14.05,
-      "p95Ms": 377.11,
-      "maxMs": 822.36
+      "medianMs": 10.2,
+      "p95Ms": 342.78,
+      "maxMs": 714.82
     },
     {
       "vehicle": "kia-niro-ev-64",
@@ -95,9 +95,9 @@
       "risky": 115,
       "noPlan": 20,
       "meanStops": 3.16,
-      "medianMs": 9.58,
-      "p95Ms": 278.14,
-      "maxMs": 1053.48
+      "medianMs": 8.71,
+      "p95Ms": 268.74,
+      "maxMs": 1076.75
     },
     {
       "vehicle": "tesla-model-3-sr",
@@ -106,14 +106,14 @@
       "risky": 179,
       "noPlan": 20,
       "meanStops": 3.19,
-      "medianMs": 10.91,
-      "p95Ms": 226.68,
-      "maxMs": 1072.66
+      "medianMs": 10.11,
+      "p95Ms": 244.11,
+      "maxMs": 929.11
     }
   ],
   "perf": {
-    "forecastMedianMs": 0.024,
-    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "forecastMedianMs": 0.021,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
     "cores": 2,
     "node": "v22.23.5"
   }

@@ -16,7 +16,7 @@ const opt = (x: E.RouteOption) => [x.found, x.risky, Math.round(x.totalMinutes *
   x.stops.map((s) => s.nodeId + ":" + (s.chargeToPct ?? ""))];
 for (const v of cars) for (const a of E.UA_CITIES) for (const b of E.UA_CITIES) {
   if (a.id === b.id) continue;
-  const r = E.planRoute({ from: a, to: b, vehicle: E.withStateOfHealth(v.params, 90), ratedVehicle: v.params,
+  const r = E.planRoute({ from: a, to: b, vehicle: E.withStateOfHealth(v.params, 90),
     connectors: v.connectors, maxDcKw: v.maxDcKw, socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1.05,
     stations, now, status: (s) => E.simulatedStatus(s, now).evses });
   routes.push([v.id, a.id, b.id, r.corridorKm, opt(r.evpredict), opt(r.baseline)]);

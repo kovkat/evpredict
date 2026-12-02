@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import {
   type StationRecord, type DriverProfile, type TripPlan, type VehicleParams, type Connector, type Graph, type CorridorNode,
   DRIVER_PROFILES, VEHICLE_CATALOG, buildCorridorGraph, buildGraph, createRng, executePlan, generateTrips, haversineKm,
-  type Adaptation, labelToPlan, safetyFromHistory, plan, planBaseline, replayHistory, segmentEnergyWh, withStateOfHealth, num, list,
+  type Adaptation, labelToPlan, safetyFromHistory, plan, planBaseline, baselineWhPerKm, replayHistory, segmentEnergyWh, withStateOfHealth, num, list,
   UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, withDefaultParams,
   type QueueScenario, stationPlaces, placeLoad, sampleWaitH, type EvseStatus, placeUp, stationWorkProb,
 } from "../../lib/energy/src/index.ts";
@@ -113,8 +113,9 @@ for (let trip = 0; trip < N; trip++) {
   const safety = safetyFromHistory(k, replay.ratios);
   const forecastTemp = tempC + rng.gauss() * 1.5;          // weather forecast error
 
-  // baseline: rated consumption at fixed speed and temperature, rated capacity
-  const rated = segmentEnergyWh(model.params, { lengthM: 1000, speedMs: num("baselineSpeed") / 3.6, gradePct: 0, tempC: num("baselineTemp") }).energyWh;
+  // baseline: constant consumption of this car (SoH known) at 90 km/h and the forecast temperature,
+  // without personalization, margins or station status
+  const rated = baselineWhPerKm(knownVehicle, forecastTemp);
 
   const kRoad = replay.roadFactors;
   // conditions: planner knows wind per edge and node elevations
@@ -170,7 +171,7 @@ for (let trip = 0; trip < N; trip++) {
     for (const [i, km] of WIDTHS.entries()) {
       const c = corridor(km);
       if (id === "baseline") {
-        const pl = planBaseline(c.graph, "A", "B", model.params, baselineOpts);
+        const pl = planBaseline(c.graph, "A", "B", knownVehicle, baselineOpts);
         last = { pl, c, ms: 0 };
         if (pl) break;
       } else if (id !== "naive") {
@@ -186,7 +187,7 @@ for (let trip = 0; trip < N; trip++) {
   const first = corridor(WIDTHS[0]);
   const naiveGraph = buildGraph([first.nodes[0], first.nodes[1]], [{ from: "A", to: "B", lengthKm: directKm, speedKmh: V_HW }], true);
   const fixedPlan = (id: PlannerId): Chosen => id === "naive"
-    ? { pl: { steps: [{ node: "A" }, { node: "B" }], plannedTimeH: directKm / V_HW, plannedArriveSoc: SOC_START - (directKm * rated) / (model.params.usableKWh * 1000), expanded: 0 }, c: first, ms: 0 }
+    ? { pl: { steps: [{ node: "A" }, { node: "B" }], plannedTimeH: directKm / V_HW, plannedArriveSoc: SOC_START - (directKm * rated) / (knownVehicle.usableKWh * 1000), expanded: 0 }, c: first, ms: 0 }
     : choose(id);
   const shared = Object.fromEntries(PLANNERS.filter((id) => !usesStatus(id)).map((id) => [id, fixedPlan(id)])) as Record<PlannerId, Chosen>;
 
@@ -222,7 +223,7 @@ for (let trip = 0; trip < N; trip++) {
     const adaptFor = (id: PlannerId): Adaptation | undefined => {
       const c = chosen[id].c;
       return id === "naive" ? undefined : id === "baseline"
-        ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", model.params, { ...baselineOpts, socStart: soc, exclude }) }
+        ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", knownVehicle, { ...baselineOpts, socStart: soc, exclude }) }
         : { replan: (from, soc, exclude, tH) => withFallback(c, { ...optionsFor(id, c, usesStatus(id) ? feed : undefined, tH), socStart: soc, exclude }, from),
             deviation: usesStatus(id) ? num("replanDeviation") : undefined,
             ...(usesStatus(id) && scenario === "live" ? { liveDown: (nid: string, tH: number) => {

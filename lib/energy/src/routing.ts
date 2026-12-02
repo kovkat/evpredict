@@ -30,13 +30,15 @@ export interface PlanOptions {
   exclude?: ReadonlySet<string>;
   /** Extra SoC reserve on arrival at a station */
   stationArrivalReserve?: number;
+  /** Fewest charging stops first, then the shortest time */
+  fewerStops?: boolean;
   /** SoC tolerance in label dominance */
   socTolerance?: number;
   /** Station queue and outage scenario */
   queue?: QueueScenario;
 }
 
-export interface Label { node: string; timeH: number; soc: number; energyWh: number; prev?: Label; action?: string; chargeTo?: number; waitH?: number; etaH?: number; f?: number; }
+export interface Label { node: string; timeH: number; soc: number; energyWh: number; prev?: Label; action?: string; chargeTo?: number; waitH?: number; etaH?: number; f?: number; stops?: number; }
 
 /** Auxiliary + HVAC power of a parked car, W */
 export const idlePowerW = (p: VehicleParams, tempC: number) => p.auxBaseW + p.hvacWPerDeg * Math.abs(tempC - num("comfortTemp"));
@@ -129,16 +131,17 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
   const tol = Math.max(o.socTolerance ?? 0, 1e-12);
   const minInc = num("minChargeIncrement");
   const arrivalReserve = o.stationArrivalReserve ?? 0;
+  const fewer = !!o.fewerStops;
   const dominated = (l: Label) =>
-    (settled.get(l.node) ?? []).some(m => m.timeH <= l.timeH + 1e-12 && m.soc >= l.soc - tol);
-  // f = t + h(v), computed once per label
-  const open = new MinHeap<Label>((l) => l.f!);
+    (settled.get(l.node) ?? []).some(m => m.timeH <= l.timeH + 1e-12 && m.soc >= l.soc - tol && (!fewer || (m.stops ?? 0) <= (l.stops ?? 0)));
+  // f = t + h(v), computed once per label; in the fewer-stops mode labels are ordered by stops, then by f
+  const open = new MinHeap<Label>((l) => (fewer ? (l.stops ?? 0) * 1e6 : 0) + l.f!);
   const pushLabel = (l: Label) => {
     if (dominated(l)) return;
     l.f = l.timeH + h(l.node);
     open.push(l);
   };
-  pushLabel({ node: src, timeH: 0, soc: o.socStart, energyWh: 0 });
+  pushLabel({ node: src, timeH: 0, soc: o.socStart, energyWh: 0, stops: 0 });
 
   while (open.size) {
     const cur = open.pop()!;
@@ -158,7 +161,7 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
       // a car already below it (replanning en route) only must not run flat
       if (socW >= (cur.soc >= o.socMin ? o.socMin : 0)) for (const tgt of o.chargeTargets) if (tgt > socW + minInc) {
         const dt = chargeTimeH(p, node.chargerKW, socW, tgt, node.ac);
-        pushLabel({ node: cur.node, timeH: cur.timeH + waitH + dt + risk, etaH: (cur.etaH ?? 0) + waitH + dt, soc: tgt, energyWh: cur.energyWh, prev: cur, chargeTo: tgt,
+        pushLabel({ node: cur.node, timeH: cur.timeH + waitH + dt + risk, etaH: (cur.etaH ?? 0) + waitH + dt, soc: tgt, energyWh: cur.energyWh, prev: cur, chargeTo: tgt, stops: (cur.stops ?? 0) + 1,
           ...(waitH > 0 ? { waitH } : {}),
           action: `${waitH > 0 ? `очікування ${Math.round(waitH * 60)} хв, ` : ""}заряджання ${Math.round(socW * 100)}→${Math.round(tgt * 100)} % (${Math.round(dt * 60)} хв)` });
       }
@@ -170,7 +173,7 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
       if (soc < o.socMin) continue;
       const next = g.nodes.get(e.to)!;
       if (arrivalReserve && e.to !== dst && next.chargerKW && soc < o.socMin + arrivalReserve) continue;
-      pushLabel({ node: e.to, timeH: cur.timeH + e.lengthKm / e.speedKmh, etaH: (cur.etaH ?? 0) + e.lengthKm / e.speedKmh, soc, energyWh: cur.energyWh + eWh, prev: cur,
+      pushLabel({ node: e.to, timeH: cur.timeH + e.lengthKm / e.speedKmh, etaH: (cur.etaH ?? 0) + e.lengthKm / e.speedKmh, soc, energyWh: cur.energyWh + eWh, prev: cur, stops: cur.stops,
         action: `${e.from}→${e.to}` });
     }
   }

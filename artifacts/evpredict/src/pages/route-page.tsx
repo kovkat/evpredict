@@ -118,6 +118,7 @@ export function RoutePlannerPage() {
   const [queueLoad, setQueueLoad] = useState<"none" | "low" | "high" | "very-high">("none");
   const [outagePct, setOutagePct] = useState(0);
   const [highwayKmh, setHighwayKmh] = useState<number | undefined>(undefined);
+  const [fewerStops, setFewerStops] = useState(false);
   const dataMode = useDataMode();
   const [reco, setReco] = useState<RouteRecommendations | null>(null);
   const [recoLoading, setRecoLoading] = useState(false);
@@ -140,12 +141,15 @@ export function RoutePlannerPage() {
     return {
       vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, fromId, toId, socStartPct: Number(socStart), reservePct: Number(reserve),
       tempC: temp !== "" ? Number(temp) : undefined, useWeather, departure: Number.isNaN(dep.getTime()) ? undefined : dep.toISOString(),
-      personalFactor: usePersonal && summary ? summary.personalFactor : 1,
-      roadFactors: usePersonal && roadFactorsOk ? summary!.roadFactors : undefined,
-      safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined,
-      queueLoad, outagePct, highwayKmh, dataMode,
+      // the hybrid model only when it was more accurate on this driver's trips; its own k and margin
+      ...(usePersonal && summary?.hybrid?.active
+        ? { hybrid: true, personalFactor: summary.hybrid.personalFactor, safetyFactor: safetyFromHistory(summary.hybrid.personalFactor, summary.hybrid.ratios) }
+        : { personalFactor: usePersonal && summary ? summary.personalFactor : 1,
+            roadFactors: usePersonal && roadFactorsOk ? summary!.roadFactors : undefined,
+            safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined }),
+      queueLoad, outagePct, highwayKmh, fewerStops, dataMode,
     };
-  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, dataMode]);
+  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, fewerStops, dataMode]);
 
   // weather is fetched by the browser; without it the server tries itself
   const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string }>(r: T) => {
@@ -253,6 +257,18 @@ export function RoutePlannerPage() {
               <NumberInput id="route-soc" label="Заряд на старті" unit="%" value={socStart} onChange={setSocStart} />
               <NumberInput id="route-reserve" label="Резерв" unit="%" value={reserve} onChange={setReserve} />
             </div>
+            <fieldset className="mt-3">
+              <legend className="label">Що важливіше</legend>
+              <div className="grid grid-cols-2 gap-1 rounded-md bg-[hsl(var(--muted))] p-1" role="radiogroup">
+                {([[false, "Швидше доїхати"], [true, "Менше зупинок"]] as const).map(([v, label]) => (
+                  <button key={label} type="button" role="radio" aria-checked={fewerStops === v} data-testid={v ? "button-fewer-stops" : "button-fastest"}
+                    onClick={() => setFewerStops(v)}
+                    className={`rounded-[5px] px-2 py-2 text-[13px] font-medium transition-colors ${fewerStops === v ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-sm" : "text-dim hover:text-[hsl(var(--foreground))]"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <label className="mt-4 flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={useWeather} onChange={(e) => setUseWeather(e.target.checked)} data-testid="checkbox-route-weather" className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" />
               <span>
@@ -343,9 +359,11 @@ export function RoutePlannerPage() {
                       <b>{`${stopsCount(ev)} ${stopsWord(stopsCount(ev))}, прибуття з ${fmt(ev.arriveSocPct, 0)} %. `}</b>
                       <span className="text-white/90">
                         {bl.found
-                          ? bl.minSocPct < reserveNum
-                            ? `Простий план ${ev.totalMinutes >= bl.totalMinutes ? "коротший" : "довший"} на ${fmt(Math.abs(ev.totalMinutes - bl.totalMinutes), 0)} хв, але заряд у ньому, за прогнозом, падає до ${bl.minSocPct < 0 ? "0" : fmt(bl.minSocPct, 0)} %.`
-                            : `Різниця з простим планом: ${ev.totalMinutes >= bl.totalMinutes ? "+" : "−"}${fmt(Math.abs(ev.totalMinutes - bl.totalMinutes), 0)} хв.`
+                          ? bl.minSocPct < 0
+                            ? `Простий план ${ev.totalMinutes >= bl.totalMinutes ? "коротший" : "довший"} на ${fmt(Math.abs(ev.totalMinutes - bl.totalMinutes), 0)} хв, але за вашим споживанням заряду на нього не вистачить.`
+                            : bl.minSocPct < reserveNum
+                              ? `Простий план ${ev.totalMinutes >= bl.totalMinutes ? "коротший" : "довший"} на ${fmt(Math.abs(ev.totalMinutes - bl.totalMinutes), 0)} хв, але за вашим споживанням заряд у ньому падає до ${fmt(bl.minSocPct, 0)} %, нижче резерву.`
+                              : `Різниця з простим планом: ${ev.totalMinutes >= bl.totalMinutes ? "+" : "−"}${fmt(Math.abs(ev.totalMinutes - bl.totalMinutes), 0)} хв.`
                           : "Простий планувальник плану не знайшов."}
                       </span>
                     </p>
@@ -367,7 +385,7 @@ export function RoutePlannerPage() {
                     <h2 className="text-[17px] font-semibold">Заряд у дорозі</h2>
                     <div className="flex flex-wrap gap-4 text-[12.5px] text-dim">
                       <span className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-5 bg-[hsl(var(--primary))]" />EVPredict</span>
-                      {bl.found && <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>}
+                      {bl.found && <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий план за вашим споживанням</span>}
                     </div>
                   </div>
                   <ChargeProfile ev={ev} baseline={bl} reservePct={reserveNum} />
@@ -397,13 +415,13 @@ export function RoutePlannerPage() {
 
               {(!usePersonal || !roadFactorsOk) && (
                 <Notice testId="cold-start-note">
-                  Запас σ = {fmt(num("safetyDefault"), 2)} – типовий, доки у вас менше {num("safetyMinTrips")} надійних поїздок.
+                  Поки у вас менше {num("safetyMinTrips")} надійних поїздок, план закладає, що споживання може бути на {fmt((num("safetyDefault") - 1) * 100, 0)} % вищим за модельне (запас σ = {fmt(num("safetyDefault"), 2)}), і на кожну станцію приїздить щонайменше з {fmt(reserveNum + num("stationArrivalReserve") * 100, 0)} %. Тому зупинок може бути більше; з вашою історією запас зменшиться.
                 </Notice>
               )}
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <OptionCard title="EVPredict" subtitle={`Персональне споживання, статус станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" live={plan.statusSource?.mode === "live"} />
-                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, паспортне споживання, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" live={plan.statusSource?.mode === "live"} />
+                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, постійне споживання на ${num("baselineSpeed")} км/год за температури поїздки, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" live={plan.statusSource?.mode === "live"} />
               </div>
 
               <Surface className="p-5 text-[13.5px] leading-[1.55]" data-testid="text-route-conditions">

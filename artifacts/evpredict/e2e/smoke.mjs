@@ -200,6 +200,15 @@ await t("E20b route recommendations: a change is applied and the plan is rebuilt
   }
   await p.fill("[data-testid=input-route-soc]", "90"); await p.waitForTimeout(900);
 });
+await t("E20c fewer-stops mode: not more stops than the fastest plan", async () => {
+  const stopsNow = async () => Number((await p.textContent("[data-testid=text-route-summary]")).match(/(\d+) зарядн/)?.[1] ?? 0);
+  await p.waitForSelector("[data-testid=text-route-summary]"); const fast = await stopsNow();
+  await p.click("[data-testid=button-fewer-stops]"); await p.waitForTimeout(1500); await p.waitForSelector("[data-testid=text-route-summary]");
+  const few = await stopsNow();
+  if (few > fast) throw new Error(`fewer stops: ${few} > ${fast}`);
+  if ((await p.getAttribute("[data-testid=button-fewer-stops]", "aria-checked")) !== "true") throw new Error("mode not selected");
+  await p.click("[data-testid=button-fastest]"); await p.waitForTimeout(900);
+});
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");
   await p.selectOption("[data-testid=select-to]", "odesa"); await p.waitForSelector("[data-testid=text-route-summary]");

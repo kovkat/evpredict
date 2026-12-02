@@ -14,28 +14,28 @@
  "finalK": 1.1777467417436798,
  "all": {
   "trips": 67,
-  "mapeB0": 23.595230834127904,
+  "mapeB0": 18.0263267450763,
   "mapeModel": 13.585329027600617,
   "mapePersonal": 13.868188570402006,
   "medianRatioModel": 1.0867728842559157
  },
  "summer": {
   "trips": 31,
-  "mapeB0": 14.193506027331708,
+  "mapeB0": 13.630232503093918,
   "mapeModel": 15.09476389770822,
   "mapePersonal": 18.686188338764634,
   "medianRatioModel": 1.0268161350525833
  },
  "winter": {
   "trips": 36,
-  "mapeB0": 31.691160528869073,
+  "mapeB0": 21.811852342338916,
   "mapeModel": 12.285537889452407,
   "mapePersonal": 9.71935543653419,
   "medianRatioModel": 1.131681362082631
  },
  "over20km": {
   "trips": 14,
-  "mapeB0": 18.49288617656939,
+  "mapeB0": 14.6418365425196,
   "mapeModel": 12.831748721105445,
   "mapePersonal": 16.820813979395155,
   "medianRatioModel": 1.0268161350525833

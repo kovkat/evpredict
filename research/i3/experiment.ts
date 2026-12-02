@@ -25,11 +25,11 @@ const trips: E.TripRecord[] = valid.map((r) => ({
 }));
 
 const replay = E.replayHistory(i3, trips);
-const ratedWhKm = E.segmentEnergyWh(i3, { lengthM: 1000, speedMs: E.num("baselineSpeed") / 3.6, gradePct: 0, tempC: E.num("baselineTemp") }).energyWh;
 const byId = new Map(valid.map((r) => [r.trip, r]));
 const out = replay.rows.map((x, i) => {
   const r = byId.get(x.id)!;
-  const b0 = (ratedWhKm * r.dist_km) / 1000;
+  // constant consumption at the trip temperature, as in the baseline planner
+  const b0 = (E.baselineWhPerKm(i3, r.temp_c) * r.dist_km) / 1000;
   // interval from previous trips only
   const prevRatios = replay.rows.slice(0, i).map((p) => p.actualKWh / p.modelKWh);
   const [lo, hi] = E.predictionInterval(x.kBefore, prevRatios);
@@ -49,6 +49,21 @@ const summary = (sel: typeof out) => ({
   mapePersonal: mean(sel.map((x) => ape(x.personal, x.actual))),
   medianRatioModel: median(sel.map((x) => x.actual / x.model)),
 });
+// hybrid model (physics x ML correction learned on VED, research/ved/hybrid_export.py) with k on top
+const hybrid = (() => {
+  let k = 1; const [cLo, cHi] = E.list("ratioClip"), alpha = E.num("ewmaAlpha");
+  return trips.map((t, i) => {
+    const h = out[i].model * E.correctionRatio(E.CORRECTION_MODEL, i3, t.trip);
+    const pred = h * k;
+    k = (1 - alpha) * k + alpha * Math.min(cHi, Math.max(cLo, t.actualKWh! / h));
+    return { id: t.id, season: out[i].season, km: out[i].km, actual: out[i].actual, model: out[i].model, personal: out[i].personal, hybrid: h, hybridPersonal: pred };
+  });
+})();
+const hsum = (sel: typeof hybrid) => ({ trips: sel.length, mapeModel: mean(sel.map((x) => ape(x.model, x.actual))), mapePersonal: mean(sel.map((x) => ape(x.personal, x.actual))),
+  mapeHybrid: mean(sel.map((x) => ape(x.hybrid, x.actual))), mapeHybridPersonal: mean(sel.map((x) => ape(x.hybridPersonal, x.actual))) });
+writeFileSync(`${here}results/i3_hybrid.json`, JSON.stringify({ all: hsum(hybrid), summer: hsum(hybrid.filter((x) => x.season === "summer")),
+  winter: hsum(hybrid.filter((x) => x.season === "winter")), over20km: hsum(hybrid.filter((x) => x.km >= 20)) }, null, 1));
+writeFileSync(`${here}results/i3_hybrid_trips.csv`, [Object.keys(hybrid[0]).join(","), ...hybrid.map((x) => Object.values(x).join(","))].join("\n"));
 const after5 = out.filter((x) => x.historyN >= E.num("intervalMinTrips"));
 const res = {
   vehicle: i3, excluded: rows.length - valid.length, finalK: replay.personalFactor,

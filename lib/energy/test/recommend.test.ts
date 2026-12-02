@@ -46,7 +46,7 @@ test("route recommendations: a low start charge gets a change that makes the pla
   const m = findVehicle("nissan-leaf-40")!;
   const A = { id: "a", lat: 50, lon: 30 }, B = { id: "b", lat: 50, lon: 33 };
   const st = [1, 2, 3, 4].map((i) => station({ id: i, lat: 50.05, lon: 30 + i * 0.6 }));
-  const req = { from: A, to: B, vehicle: m.params, ratedVehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
+  const req = { from: A, to: B, vehicle: m.params, connectors: m.connectors, maxDcKw: m.maxDcKw,
     socStartPct: 25, reservePct: 10, tempC: -5, personalFactor: 1, stations: st, now: new Date("2026-10-01") };
   const cur = planRoute(req);
   assert.ok(!cur.evpredict.found || cur.evpredict.risky);
