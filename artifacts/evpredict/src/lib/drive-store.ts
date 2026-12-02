@@ -8,6 +8,8 @@ export interface ActiveTrip {
   startedAt: string;
   replans: number;
   log: { at: string; km: number; socPct: number }[];
+  demo?: boolean;
+  origin?: string;                   // the first departure place, kept after replanning                    // replayed trip: simulated position and charge
 }
 
 const KEY = "evpredict.drive";

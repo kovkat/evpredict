@@ -57,10 +57,17 @@ function stopHtml(st: RouteStop, n: number) {
   return rows.join("<br>");
 }
 
-export function RouteMap({ plan, reservePct, here }: { plan: MapPlan; reservePct: number; here?: { lat: number; lon: number } }) {
+const NONE: never[] = [];
+
+export function RouteMap({ plan, reservePct, here, ghosts = NONE, failed = NONE, hereLabel = "Ви тут" }: {
+  plan: MapPlan; reservePct: number; here?: { lat: number; lon: number };
+  ghosts?: RouteOption[];                       // earlier plans of this trip, before replanning
+  failed?: { lat: number; lon: number }[];      // stations found out of order on the way
+  hereLabel?: string;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const hereRef = useRef<L.CircleMarker | null>(null);
+  const hereRef = useRef<L.Marker | null>(null);
   const theme = useTheme();
   useEffect(() => {
     if (!el.current) return;
@@ -93,6 +100,14 @@ export function RouteMap({ plan, reservePct, here }: { plan: MapPlan; reservePct
       plan.baseline.stops.filter((s) => s.kind === "station").forEach((s) =>
         L.circleMarker([s.lat, s.lon], { radius: 5, color: grey, weight: 2, fill: false }).bindTooltip(`Простий планувальник: ${s.title || "станція"}`).addTo(map));
     }
+    for (const g of ghosts) {
+      L.polyline(lineOf(g), { color: "#e5484d", weight: 2.5, dashArray: "2 6", opacity: 0.8 }).bindTooltip("План до перебудови").addTo(map);
+    }
+    for (const f of failed) {
+      L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", iconSize: [22, 22],
+        html: `<div style="width:22px;height:22px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font:700 14px/1 system-ui;border:2px solid #fff">×</div>` }) })
+        .bindTooltip("Станція не працює").addTo(map);
+    }
     if (plan.evpredict.found) {
       const ev = plan.evpredict, line = lineOf(ev);
       const legs = splitByStops(line, ev.stops);
@@ -119,15 +134,17 @@ export function RouteMap({ plan, reservePct, here }: { plan: MapPlan; reservePct
     map.fitBounds(bounds.pad(0.08));
     mapRef.current = map;
     return () => { map.remove(); mapRef.current = null; hereRef.current = null; };
-  }, [plan, reservePct, theme]);
+  }, [plan, reservePct, theme, ghosts, failed]);
 
   // current position, en route
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !here) return;
-    if (!hereRef.current) hereRef.current = L.circleMarker([here.lat, here.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#0f5bb5", fillOpacity: 1 }).bindTooltip("Ви тут").addTo(map);
+    if (!hereRef.current) hereRef.current = L.marker([here.lat, here.lon], { zIndexOffset: 1000, keyboard: false, interactive: false, icon: L.divIcon({ className: "", iconSize: [22, 22],
+      html: '<div style="width:22px;height:22px;border-radius:50%;background:#0f5bb5;border:3px solid #fff;box-shadow:0 0 0 2px #0f5bb5,0 2px 6px rgb(0 0 0/.4)"></div>' }) })
+      .bindTooltip(hereLabel, { permanent: true, direction: "bottom", offset: [0, 10] }).addTo(map);
     else hereRef.current.setLatLng([here.lat, here.lon]);
-  }, [here?.lat, here?.lon, plan, theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [here?.lat, here?.lon, plan, theme, ghosts, failed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={el} className="h-[300px] w-full overflow-hidden rounded-md md:h-[380px]" data-testid="map-route" role="region" aria-label="Карта маршруту; зупинки перелічено нижче в плані" />;
 }

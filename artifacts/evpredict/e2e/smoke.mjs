@@ -209,6 +209,16 @@ await t("E20c fewer-stops mode: not more stops than the fastest plan", async () 
   if ((await p.getAttribute("[data-testid=button-fewer-stops]", "aria-checked")) !== "true") throw new Error("mode not selected");
   await p.click("[data-testid=button-fastest]"); await p.waitForTimeout(900);
 });
+await t("E30 trip replay: the car moves, a station fails, the plan is rebuilt", async () => {
+  await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-to]", "lviv");
+  await p.waitForSelector("[data-testid=button-demo-trip]", { timeout: 60000 }); await p.click("[data-testid=button-demo-trip]");
+  await p.waitForSelector("[data-testid=card-drive-demo]"); await p.click("[data-testid=button-demo-play]");
+  await p.waitForFunction(() => /км/.test(document.querySelector("[data-testid=text-drive-km]")?.textContent ?? "") && document.querySelectorAll("[data-testid=list-demo-events] li").length >= 1);
+  await p.waitForTimeout(1500); await p.click("[data-testid=button-demo-fail]");
+  await p.waitForFunction(() => /новий план/.test(document.querySelector("[data-testid=list-demo-events]")?.textContent ?? ""), null, { timeout: 60000 });
+  await p.click("[data-testid=button-drive-finish]");
+  await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]");
+});
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");
   await p.selectOption("[data-testid=select-to]", "odesa"); await p.waitForSelector("[data-testid=text-route-summary]");

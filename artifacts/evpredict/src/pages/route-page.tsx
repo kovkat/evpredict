@@ -1,6 +1,6 @@
 // Intercity route with charging stops: EVPredict next to the Dijkstra baseline.
 // Stations come from the Open Charge Map snapshot.
-import { AlertTriangle, BatteryCharging, CarFront, CheckCircle2, Clock, Mountain, Navigation, PlugZap, Route as RouteIcon, Save, Thermometer } from "lucide-react";
+import { AlertTriangle, BatteryCharging, CarFront, CheckCircle2, Clock, Mountain, Navigation, PlugZap, Route as RouteIcon, Save, Thermometer, PlayCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import type { City, RouteOption, RoutePlanResult, RouteRecommendation, RouteRecommendations } from "@workspace/energy";
@@ -200,9 +200,9 @@ export function RoutePlannerPage() {
   };
 
   const [, navigate] = useLocation();
-  const startTrip = async () => {
+  const startTrip = async (demo = false) => {
     if (!request || !plan) return;
-    setActiveTrip({ body: await withWeather(request), plan, startedAt: new Date().toISOString(), replans: 0, log: [] });
+    setActiveTrip({ body: await withWeather(request), plan, startedAt: new Date().toISOString(), replans: 0, log: [], demo, origin: plan.from.name });
     navigate("/drive");
   };
 
@@ -367,9 +367,12 @@ export function RoutePlannerPage() {
                           : "Простий планувальник плану не знайшов."}
                       </span>
                     </p>
-                    <div className="flex shrink-0 gap-2">
-                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98]" data-testid="button-start-trip" onClick={() => void startTrip()}>
+                    <div className="flex flex-wrap gap-2 md:shrink-0">
+                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98]" data-testid="button-start-trip" onClick={() => void startTrip(false)}>
                       <Navigation size={16} />Почати поїздку
+                    </button>
+                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98]" data-testid="button-demo-trip" onClick={() => void startTrip(true)}>
+                      <PlayCircle size={16} />Програти поїздку
                     </button>
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0f5bb5] transition-transform active:scale-[.98] disabled:opacity-70" data-testid="button-save-route" disabled={saveState !== ""} onClick={() => void savePlan()}>
                       {saveState === "saved" ? <CheckCircle2 size={16} /> : <Save size={16} />}{saveState === "saved" ? "Збережено" : saveState === "saving" ? "Зберігаємо" : "Зберегти план"}

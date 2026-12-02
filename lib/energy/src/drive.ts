@@ -30,6 +30,19 @@ function track(plan: RouteOption): Track {
   return { pts: pts.map((p) => ({ ...p, km: p.km * scale })) };
 }
 
+/** Point of the plan line at a distance from the start, km (used to replay a trip) */
+export function pointAt(plan: RouteOption, km: number): { lat: number; lon: number } {
+  const { pts } = track(plan);
+  if (km <= 0) return { lat: pts[0].lat, lon: pts[0].lon };
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].km >= km) {
+      const a = pts[i - 1], b = pts[i], t = b.km > a.km ? (km - a.km) / (b.km - a.km) : 1;
+      return { lat: a.lat + t * (b.lat - a.lat), lon: a.lon + t * (b.lon - a.lon) };
+    }
+  }
+  return { lat: pts.at(-1)!.lat, lon: pts.at(-1)!.lon };
+}
+
 /** Nearest point of the plan line: distance along the plan and from it, km */
 export function locateOnPlan(plan: RouteOption, lat: number, lon: number): { km: number; offKm: number } {
   const { pts } = track(plan);

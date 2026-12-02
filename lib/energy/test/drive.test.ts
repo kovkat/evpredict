@@ -35,3 +35,13 @@ test("drive: on plan, behind plan, station down, off route, arrived", () => {
   assert.equal(checkDrive(plan, { lat: 50.3, lon: lon(50) }, 54).action, "off-route");
   assert.equal(checkDrive(plan, { lat: 50, lon: lon(200) }, 30).action, "arrived");
 });
+
+test("pointAt walks the plan line and locateOnPlan finds the same distance", async () => {
+  const { pointAt, locateOnPlan } = await import("../src/drive.ts");
+  const plan = { found: true, risky: false, km: 100, driveMinutes: 0, chargeMinutes: 0, waitMinutes: 0, totalMinutes: 0, arriveSocPct: 0, minSocPct: 0, energyKWh: 0, climbM: 0, descentM: 0,
+    stops: [{ nodeId: "A", kind: "origin", lat: 50, lon: 30, kmFromStart: 0, socArrivePct: 90 }, { nodeId: "B", kind: "destination", lat: 50, lon: 31.4, kmFromStart: 100, socArrivePct: 60 }] } as never;
+  for (const km of [0, 25, 50, 99]) {
+    const p = pointAt(plan, km);
+    assert.ok(Math.abs(locateOnPlan(plan, p.lat, p.lon).km - km) < 0.5, `${km}`);
+  }
+});

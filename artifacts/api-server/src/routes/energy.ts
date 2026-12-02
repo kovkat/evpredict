@@ -169,6 +169,7 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   roadFactors: roadFactorsSchema.optional(),
   safetyFactor: z.number().min(1).max(1.5).optional(),
   hybrid: z.boolean().optional(),                       // physics x ML correction chosen on the driver's own history
+  avoidStations: z.array(z.number().int()).max(50).optional(), // stations the driver found out of order on the way
   highwayKmh: z.number().min(60).max(90).optional(),     // speed on highway edges chosen by the driver
   fewerStops: z.boolean().optional(),                   // fewest charging stops first, then the shortest time
   dataMode: z.enum(["simulation", "live"]).optional(),    // where station status comes from
@@ -216,7 +217,8 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const outage = (b.outagePct ?? 0) / 100;
   const queue = load > 0 || outage > 0 ? { load, outage, departureHour: kyivHour(departure) } : undefined;
   const statusAt = new Date();
-  const allStations = [...STATIONS, ...own];
+  const avoid = new Set(b.avoidStations ?? []);
+  const allStations = [...STATIONS.filter((s) => !avoid.has(s.id)), ...own];
   const source = statusProvider(b.dataMode, { load, outage });
   const reports = await source.status(STATIONS, statusAt);
   const planReq = {
