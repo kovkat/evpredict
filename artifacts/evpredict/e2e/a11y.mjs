@@ -24,7 +24,7 @@ await p.click("[data-testid=button-start-trip]"); await p.waitForSelector("[data
 const state = await ctx.storageState();
 await ctx.close();
 
-const PAGES = ["/dashboard", "/vehicle", "/battery", "/prediction", "/trips", "/behavior", "/routes", "/drive", "/charging", "/models", "/profile", "/settings"];
+const PAGES = ["/dashboard", "/vehicle", "/consumption", "/behavior", "/prediction", "/trips", "/routes", "/drive", "/charging", "/models", "/profile", "/settings"];
 const PUBLIC = ["/login", "/register"];
 const report = [];
 for (const theme of ["light", "dark"]) for (const [device, opts] of [["desktop", { viewport: { width: 1280, height: 900 } }], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {

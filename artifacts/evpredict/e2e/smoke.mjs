@@ -110,19 +110,19 @@ await t("E13 CSV export and import keep the same k", async () => {
   if (after !== before) throw new Error(`${before} ≠ ${after}`);
 });
 await t("E14 battery: model range and actual consumption", async () => {
-  await p.click("[data-testid=link-nav-battery]"); await p.waitForSelector("[data-testid=table-range] tbody tr");
+  await p.click("[data-testid=link-nav-consumption]"); await p.waitForSelector("[data-testid=table-range] tbody tr");
   await p.waitForSelector("[data-testid=chart-consumption] svg"); await p.waitForTimeout(500);
   const v = await p.textContent("[data-testid=text-metric-cycles]"); if (!(num(v) > 0)) throw new Error(v);
   await p.screenshot({ path: `${SHOTS}/battery.png`, fullPage: true });
 });
 await t("E15 driver profile: k, road factors, sigma", async () => {
-  await p.click("[data-testid=link-nav-behavior]"); await p.waitForSelector("[data-testid=list-road-factors]");
+  await p.click("[data-testid=link-nav-consumption]"); await p.click("[data-testid=tab-driver]"); await p.waitForSelector("[data-testid=list-road-factors]");
   const k = num(await p.textContent("[data-testid=text-metric-k]")); if (!(k > 1.05)) throw new Error("k " + k);
   const s = num(await p.textContent("[data-testid=text-metric-sigma]")); if (!(s >= 1)) throw new Error("sigma " + s);
   await p.waitForTimeout(400); await p.screenshot({ path: `${SHOTS}/behavior.png`, fullPage: true });
 });
 await t("E16 models: learning curve, experiment, parameter registry", async () => {
-  await p.click("[data-testid=link-nav-models]"); await p.waitForSelector("[data-testid=chart-learning] svg");
+  await p.click("[data-testid=link-nav-profile]"); await p.click("[data-testid=link-models]"); await p.waitForSelector("[data-testid=chart-learning] svg");
   if ((await p.locator("[data-testid=table-benchmark] tbody tr").count()) < 3) throw new Error("benchmark");
   if (!(await p.textContent("[data-testid=table-weather-benchmark]")).includes("З прогнозом і рельєфом")) throw new Error("weather benchmark");
   const all = await p.locator("[data-testid=table-params] tbody tr").count();
@@ -173,7 +173,7 @@ await t("E20 Kyiv to Lviv: EVPredict vs baseline, plan saved", async () => {
   await p.screenshot({ path: `${SHOTS}/route-weather.png`, fullPage: true });
   await p.uncheck("[data-testid=checkbox-route-weather]"); await p.waitForSelector("[data-testid=input-route-temp]");
   await p.fill("[data-testid=input-route-temp]", "-5"); await p.waitForTimeout(1500);
-  if (!(await p.textContent("[data-testid=text-route-conditions]")).includes("задана вручну")) throw new Error("manual temp");
+  await p.waitForFunction(() => document.querySelector("[data-testid=text-route-conditions]")?.textContent?.includes("задана вручну"), null, { timeout: 15000 });
   await p.waitForSelector("[data-testid=text-route-summary]");
   if (!(await p.isVisible("[data-testid=text-baseline-warning]"))) throw new Error("no baseline warning");
   await p.click("[data-testid=button-save-route]"); await p.waitForSelector("[data-testid=list-saved-routes] li");
@@ -206,7 +206,7 @@ await t("E21 same cities show a message", async () => {
 });
 await t("E22 mobile width: no horizontal scroll", async () => {
   const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, storageState: await ctx.storageState() }); const mp = await m.newPage();
-  for (const path of ["/prediction", "/battery"]) {
+  for (const path of ["/prediction", "/consumption"]) {
     await mp.goto(B + path); await mp.waitForSelector(path === "/prediction" ? "[data-testid=chart-contributions]" : "[data-testid=table-range]"); await mp.waitForTimeout(500);
     const w = await mp.evaluate(() => document.documentElement.scrollWidth); await mp.screenshot({ path: `${SHOTS}/mobile${path.replace("/", "-")}.png`, fullPage: true });
     if (w > 392) throw new Error(`${path} scrollWidth ${w}`);
@@ -235,7 +235,7 @@ await t("E26 phone: bottom navigation, side menu behind \"More\", no horizontal 
     const w = await mp.evaluate(() => document.documentElement.scrollWidth);
     if (w > 392) throw new Error(`${path} scrollWidth ${w}`);
   }
-  await mp.click("[data-testid=button-open-navigation]"); await mp.click("[data-testid=link-nav-models]"); await mp.waitForURL(/\/models$/);
+  await mp.click("[data-testid=button-open-navigation]"); await mp.click("[data-testid=link-nav-consumption]"); await mp.waitForURL(/\/consumption$/);
 });
 await t("E27 en route: plan followed by GPS, charge below plan, new plan from here", async () => {
   await mp.goto(B + "/drive"); await mp.waitForSelector("[data-testid=link-drive-routes]");

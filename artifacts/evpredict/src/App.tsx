@@ -13,8 +13,7 @@ import { boot, useAppState } from '@/lib/storage';
 // chart-heavy pages are lazy-loaded
 const TripsPage = lazy(() => import('@/pages/trips-page').then((m) => ({ default: m.TripsPage })));
 const RoutePlannerPage = lazy(() => import('@/pages/route-page').then((m) => ({ default: m.RoutePlannerPage })));
-const BatteryPage = lazy(() => import('@/pages/battery-page').then((m) => ({ default: m.BatteryPage })));
-const BehaviorPage = lazy(() => import('@/pages/behavior-page').then((m) => ({ default: m.BehaviorPage })));
+const ConsumptionPage = lazy(() => import('@/pages/consumption-page').then((m) => ({ default: m.ConsumptionPage })));
 const DrivePage = lazy(() => import('@/pages/drive-page').then((m) => ({ default: m.DrivePage })));
 const ModelsPage = lazy(() => import('@/pages/models-page').then((m) => ({ default: m.ModelsPage })));
 
@@ -25,8 +24,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 const TITLES: Record<string, string> = {
-  '/login': 'Вхід', '/register': 'Реєстрація', '/dashboard': 'Огляд', '/vehicle': 'Автомобіль', '/battery': 'Батарея',
-  '/prediction': 'Прогноз поїздки', '/trips': 'Історія поїздок', '/behavior': 'Профіль водія', '/routes': 'Маршрути',
+  '/login': 'Вхід', '/register': 'Реєстрація', '/dashboard': 'Огляд', '/vehicle': 'Автомобіль', '/battery': 'Моє споживання', '/consumption': 'Моє споживання',
+  '/prediction': 'Прогноз поїздки', '/trips': 'Історія поїздок', '/behavior': 'Моє споживання', '/routes': 'Маршрути',
   '/charging': 'Зарядні станції', '/drive': 'У дорозі', '/models': 'Моделі та точність', '/profile': 'Обліковий запис',
 };
 
@@ -68,10 +67,11 @@ function Router() {
         <Route path="/"><Redirect to="/dashboard" replace /></Route>
         <Route path="/dashboard"><Shell><DashboardPage /></Shell></Route>
         <Route path="/vehicle"><Shell><VehiclePage /></Shell></Route>
-        <Route path="/battery"><Shell><BatteryPage /></Shell></Route>
+        <Route path="/consumption"><Shell><ConsumptionPage /></Shell></Route>
+        <Route path="/battery"><Shell><ConsumptionPage initial="battery" /></Shell></Route>
         <Route path="/prediction"><Shell><PredictionPage /></Shell></Route>
         <Route path="/trips"><Shell><TripsPage /></Shell></Route>
-        <Route path="/behavior"><Shell><BehaviorPage /></Shell></Route>
+        <Route path="/behavior"><Shell><ConsumptionPage initial="driver" /></Shell></Route>
         <Route path="/routes"><Shell><RoutePlannerPage /></Shell></Route>
         <Route path="/charging"><Shell><ChargingPage /></Shell></Route>
         <Route path="/drive"><Shell><DrivePage /></Shell></Route>

@@ -17,7 +17,8 @@ const COLORS: Record<string, string> = { city: "hsl(var(--ok))", suburban: "hsl(
 const TEMPS = [-20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35];
 const TABLE_TEMPS = [-10, 0, 10, 20, 30];
 
-export function BatteryPage() {
+/** embedded: shown as a tab of the consumption page, without its own header */
+export function BatteryPage({ embedded = false }: { embedded?: boolean } = {}) {
   const vehicle = useVehicle();
   const trips = useTrips(vehicle?.vehicleId);
   const { summary } = usePersonalization(vehicle, trips);
@@ -44,7 +45,7 @@ export function BatteryPage() {
   if (!vehicle || !p) {
     return (
       <div className="animate-enter">
-        <PageHeader title="Батарея" description="Стан батареї і запас ходу в різну погоду." />
+        {!embedded && <PageHeader title="Батарея" description="Стан батареї і запас ходу в різну погоду." />}
         <Surface><EmptyState icon={CarFront} title="Автомобіль не обрано" detail="Оберіть модель і вкажіть стан батареї." action={<Link href="/vehicle" className="action-secondary">Обрати автомобіль</Link>} /></Surface>
       </div>
     );
@@ -59,11 +60,11 @@ export function BatteryPage() {
 
   return (
     <div className="animate-enter">
-      <PageHeader
+{!embedded && (<PageHeader
         title="Батарея"
         description="Стан батареї і запас ходу в різну погоду."
         action={<HeaderNote>{summary ? `Персоналізовано за ${summary.reliableTrips} ${plural(summary.reliableTrips, ["надійною поїздкою", "надійними поїздками", "надійними поїздками"])}` : "Фізична модель, історії ще немає"}</HeaderNote>}
-      />
+      />)}
 
       <StatStrip items={[
         { id: "soh", label: "Стан батареї (SoH)", value: `${fmt(vehicle.sohPct, 0)} %`, note: "задано вручну за діагностикою", href: "/vehicle", accent: true },

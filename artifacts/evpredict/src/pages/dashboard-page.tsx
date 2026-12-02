@@ -70,7 +70,7 @@ export function DashboardPage() {
       ) : p && (
         <div className="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-[1.45fr_1fr]">
           <div className="space-y-6">
-        <Link href="/battery" className="block" data-testid="link-metric-range">
+        <Link href="/consumption" className="block" data-testid="link-metric-range">
           <Surface className="p-5 transition-colors hover:border-[hsl(var(--primary)/.5)] md:p-6">
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
               <div>

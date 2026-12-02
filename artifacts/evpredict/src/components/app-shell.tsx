@@ -1,11 +1,9 @@
 import {
   Activity,
   AlertTriangle,
-  BatteryCharging,
   BatteryMedium,
   BrainCircuit,
   CarFront,
-  ChartNoAxesCombined,
   ChevronLeft,
   ChevronRight,
   History,
@@ -31,17 +29,12 @@ import { isIos, isStandalone, promptInstall, useInstallPrompt, useOnline } from 
 const primaryNavigation = [
   { href: "/dashboard", label: "Огляд", icon: LayoutDashboard, id: "dashboard" },
   { href: "/vehicle", label: "Автомобіль", icon: CarFront, id: "vehicle" },
-  { href: "/battery", label: "Батарея", icon: BatteryCharging, id: "battery" },
   { href: "/prediction", label: "Прогноз поїздки", icon: BrainCircuit, id: "prediction" },
-  { href: "/trips", label: "Історія поїздок", icon: History, id: "trips" },
-  { href: "/behavior", label: "Профіль водія", icon: Activity, id: "behavior" },
   { href: "/routes", label: "Маршрути", icon: RouteIcon, id: "routes" },
   { href: "/drive", label: "У дорозі", icon: Navigation, id: "drive" },
+  { href: "/trips", label: "Історія поїздок", icon: History, id: "trips" },
+  { href: "/consumption", label: "Моє споживання", icon: Activity, id: "consumption" },
   { href: "/charging", label: "Зарядні станції", icon: PlugZap, id: "charging" },
-];
-
-const toolsNavigation = [
-  { href: "/models", label: "Моделі та точність", icon: ChartNoAxesCombined, id: "models" },
 ];
 
 function NavItem({
@@ -223,13 +216,6 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className="mx-3 my-4 border-t border-[hsl(var(--sidebar-border))]" />
-
-        <nav aria-label="Дослідження" className="space-y-0.5">
-          {toolsNavigation.map((item) => (
-            <NavItem key={item.href} {...item} collapsed={collapsed} onNavigate={closeMobile} />
-          ))}
-        </nav>
 
         <div className="mt-auto space-y-1 border-t border-[hsl(var(--sidebar-border))] pt-3">
           <InstallHint />

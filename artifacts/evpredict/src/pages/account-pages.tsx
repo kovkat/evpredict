@@ -114,6 +114,11 @@ export function ProfilePage() {
         </Surface>
 
         <Surface className="p-5 md:p-6">
+          <SectionTitle note="Формули, параметри з джерелами і результати перевірки точності на реальних і змодельованих поїздках.">Як рахує система</SectionTitle>
+          <Link href="/models" className="action-secondary inline-flex" data-testid="link-models">Моделі та точність</Link>
+        </Surface>
+
+        <Surface className="p-5 md:p-6">
           <SectionTitle note="Файл JSON з автомобілями, усіма поїздками, персональними моделями і збереженими планами маршрутів.">Вивантажити дані</SectionTitle>
           <a href={`${import.meta.env.VITE_API_BASE_URL ?? ""}/api/me/export`} download="evpredict-export.json" className="action-secondary inline-flex" data-testid="link-export"><Download size={14} />Завантажити JSON</a>
         </Surface>

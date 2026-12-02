@@ -15,7 +15,8 @@ const axis = { fontSize: 12, fill: "hsl(var(--muted-foreground))" };
 const tooltip = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 11 };
 const vsModel = (k: number) => (k >= 1 ? `на ${fmt((k - 1) * 100, 0)} % більше за модель` : `на ${fmt((1 - k) * 100, 0)} % менше за модель`);
 
-export function BehaviorPage() {
+/** embedded: shown as a tab of the consumption page, without its own header */
+export function BehaviorPage({ embedded = false }: { embedded?: boolean } = {}) {
   const vehicle = useVehicle();
   const trips = useTrips(vehicle?.vehicleId);
   const { summary, error } = usePersonalization(vehicle, trips);
@@ -44,7 +45,7 @@ export function BehaviorPage() {
     return out;
   }, [summary]);
 
-  const header = (
+  const header = embedded ? null : (
     <PageHeader title="Профіль водія" description="Як ви їздите порівняно з моделлю."
       action={<HeaderNote>{summary ? `За ${summary.trips} ${plural(summary.trips, ["поїздкою", "поїздками", "поїздками"])}` : "Профіль порожній"}</HeaderNote>} />
   );
