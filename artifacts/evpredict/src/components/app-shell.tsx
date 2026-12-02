@@ -23,6 +23,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "wouter";
 import { useSession, useSyncError, useVehicle } from "@/lib/storage";
 import { setTheme, useTheme } from "@/lib/theme";
+import { MODE_LABEL, useDataMode } from "@/lib/data-mode";
 import { pendingRequests } from "@/lib/api";
 import { isIos, isStandalone, promptInstall, useInstallPrompt, useOnline } from "@/lib/pwa";
 
@@ -71,6 +72,18 @@ function NavItem({
       {active && <span className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[hsl(var(--primary))]" />}
       <Icon size={18} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" />
       {!collapsed && <span>{label}</span>}
+    </Link>
+  );
+}
+
+/** Which data the screens show; learning mode is marked so it is never taken for live data */
+function ModeChip() {
+  const mode = useDataMode();
+  return (
+    <Link href="/profile#data-sources" data-testid="chip-data-mode" title="Джерела даних"
+      className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[12px] sm:px-3 font-medium ${mode === "live" ? "border-[hsl(var(--ok)/.5)] text-[hsl(var(--ok))]" : "border-[hsl(var(--accent))] bg-[hsl(var(--accent)/.18)] text-[hsl(var(--foreground))]"}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${mode === "live" ? "bg-[hsl(var(--ok))]" : "bg-[hsl(var(--warn))]"}`} aria-hidden="true" />
+      <span className="sm:hidden">{mode === "live" ? "Реальні" : "Навчальний"}</span><span className="hidden sm:inline">{MODE_LABEL[mode]}</span>
     </Link>
   );
 }
@@ -276,6 +289,7 @@ export function AppShell({
           </Link>
 
           <div className="flex items-center gap-1">
+            <ModeChip />
             <ThemeToggle />
             <Link
               href="/profile"

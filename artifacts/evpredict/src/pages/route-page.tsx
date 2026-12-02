@@ -14,6 +14,7 @@ import { apiFetch } from "@/lib/api";
 import { tripWeather } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
 import { setActiveTrip } from "@/lib/drive-store";
+import { useDataMode } from "@/lib/data-mode";
 import { usePersonalization } from "@/lib/use-energy";
 import { day, dayTime, fmt, hm, nextHourLocal, plural, signed, windFrom } from "@/lib/format";
 
@@ -26,13 +27,13 @@ interface Conditions {
 }
 interface Roads { used: boolean; verified: boolean; roadKm: number | null; straightKm: number }
 interface QueueInfo { level: string; load: number; outagePct: number; departureHour: number }
-type PlanResponse = RoutePlanResult & { from: City; to: City; dcCapable: boolean; ownStations: number; snapshot: string; safetyFactor: number; conditions: Conditions; roads: Roads; queue: QueueInfo | null };
+type PlanResponse = RoutePlanResult & { from: City; to: City; dcCapable: boolean; ownStations: number; snapshot: string; safetyFactor: number; conditions: Conditions; roads: Roads; queue: QueueInfo | null; statusSource?: { mode: "simulation" | "live"; name: string; liveConfigured: boolean; stationsWithData: number; stations: number } };
 interface SavedPlan { id: number; fromCity: string; toCity: string; km: number; totalMinutes: number; chargeMinutes: number; minSocPct: number; arriveSocPct: number; tempC: number; risky: boolean; createdAt: string; vehicleId: string }
 
 const stopsCount = (o: RouteOption) => o.stops.length - 2;
 const stopsWord = (n: number) => plural(n, ["зарядна зупинка", "зарядні зупинки", "зарядних зупинок"]);
 
-function OptionCard({ title, subtitle, option, highlight, reservePct, testId }: { title: string; subtitle: string; option: RouteOption; highlight?: boolean; reservePct: number; testId: string }) {
+function OptionCard({ title, subtitle, option, highlight, reservePct, testId, live }: { title: string; subtitle: string; option: RouteOption; highlight?: boolean; reservePct: number; testId: string; live?: boolean }) {
   if (!option.found) {
     return (
       <Surface className="p-5" data-testid={`card-${testId}`}>
@@ -83,7 +84,7 @@ function OptionCard({ title, subtitle, option, highlight, reservePct, testId }: 
                 </span>
                 {st.kind === "station" && !st.own && st.evses && (
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-dim" data-testid="text-stop-status">
-                    <PlaceStatus evses={st.evses} />
+                    <PlaceStatus evses={st.evses} noData={live} />
                     {st.workProbPct !== undefined && <span>працюватиме на час прибуття: {fmt(st.workProbPct, 0)} %</span>}
                   </span>
                 )}
@@ -117,6 +118,7 @@ export function RoutePlannerPage() {
   const [queueLoad, setQueueLoad] = useState<"none" | "low" | "high" | "very-high">("none");
   const [outagePct, setOutagePct] = useState(0);
   const [highwayKmh, setHighwayKmh] = useState<number | undefined>(undefined);
+  const dataMode = useDataMode();
   const [reco, setReco] = useState<RouteRecommendations | null>(null);
   const [recoLoading, setRecoLoading] = useState(false);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
@@ -141,9 +143,9 @@ export function RoutePlannerPage() {
       personalFactor: usePersonal && summary ? summary.personalFactor : 1,
       roadFactors: usePersonal && roadFactorsOk ? summary!.roadFactors : undefined,
       safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined,
-      queueLoad, outagePct, highwayKmh,
+      queueLoad, outagePct, highwayKmh, dataMode,
     };
-  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh]);
+  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, dataMode]);
 
   // weather is fetched by the browser; without it the server tries itself
   const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string }>(r: T) => {
@@ -378,7 +380,9 @@ export function RoutePlannerPage() {
                   <SocLegend reservePct={reserveNum} />
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>
                   <span className="flex items-center gap-1.5"><BatteryCharging size={13} />{plan.stationsInCorridor} сумісних {plan.ownStations ? "станцій і власних точок" : "DC-станцій"} у смузі {plan.corridorKm} км від {plan.road ? "дороги" : "прямої"}</span>
-                  <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#2f9e64]" />працює<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d]" />не працює<span className="ml-1 rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]">статус – симуляція</span></span>
+                  <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#2f9e64]" />працює<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d]" />не працює{plan.statusSource?.mode === "live"
+                    ? <span className="ml-1" data-testid="tag-route-live">{plan.statusSource.liveConfigured ? `статус від оператора для ${plan.statusSource.stationsWithData} з ${plan.statusSource.stations} станцій, решта без даних` : "реальне джерело статусу не підключене, статус невідомий"}</span>
+                    : <span className="ml-1 rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]" data-testid="tag-route-simulation">статус – симуляція</span>}</span>
                   {plan.corridorStations.some((c) => c.own) && <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rotate-45 bg-[hsl(var(--accent))]" />мої точки заряду</span>}
                   <span className="flex items-center gap-1.5"><Clock size={13} />час заряджання враховує {num("connectMinutes")} хв на підключення</span>
                 </div>
@@ -398,8 +402,8 @@ export function RoutePlannerPage() {
               )}
 
               <div className="grid gap-6 lg:grid-cols-2">
-                <OptionCard title="EVPredict" subtitle={`Персональне споживання, статус станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" />
-                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, паспортне споживання, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" />
+                <OptionCard title="EVPredict" subtitle={`Персональне споживання, статус станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" live={plan.statusSource?.mode === "live"} />
+                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, паспортне споживання, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" live={plan.statusSource?.mode === "live"} />
               </div>
 
               <Surface className="p-5 text-[13.5px] leading-[1.55]" data-testid="text-route-conditions">

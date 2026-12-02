@@ -1,25 +1,27 @@
 // Nearby stations from the Open Charge Map snapshot with the live status of their places
-// (simulated until operator feeds are connected), and user-defined charging points
+// (simulated in learning mode, from the operator in live mode), and user-defined charging points
 import { Activity, ExternalLink, MapPinned, PlugZap } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { City, EvseStatus } from "@workspace/energy";
+import type { City, EvseStatus, PlaceState, DataMode } from "@workspace/energy";
 import { PlaceStatus } from "@/components/place-status";
 import { EmptyState, HeaderNote, Notice, PageHeader, SelectField, Surface } from "@/components/kit";
 import { apiFetch } from "@/lib/api";
 import { OwnStations } from "@/components/own-stations";
 import { useVehicle } from "@/lib/storage";
+import { useDataMode } from "@/lib/data-mode";
 import { useCatalogEntry } from "@/lib/use-energy";
 import { day, fmt, plural } from "@/lib/format";
 
 interface NearbyStation {
   id: number; title: string; town: string; lat: number; lon: number; maxKw: number; dc: boolean; connectors: string[];
-  built: boolean; distanceKm: number; evses: EvseStatus[]; statusUpdated: string; simulated: boolean;
+  built: boolean; distanceKm: number; evses: EvseStatus[]; places: PlaceState[]; statusUpdated: string | null; simulated: boolean; source: "simulation" | "operator" | "none";
 }
-interface NearbyResponse { snapshot: string; total: number; stations: NearbyStation[] }
+interface NearbyResponse { snapshot: string; total: number; mode: DataMode; liveConfigured: boolean; stations: NearbyStation[] }
 
 
 export function ChargingPage() {
   const vehicle = useVehicle();
+  const mode = useDataMode();
   const model = useCatalogEntry(vehicle?.vehicleId);
   const [cities, setCities] = useState<City[]>([]);
   const [cityId, setCityId] = useState("kyiv");
@@ -40,13 +42,13 @@ export function ChargingPage() {
 
   useEffect(() => {
     if (!point) return;
-    const q = new URLSearchParams({ lat: String(point.lat), lon: String(point.lon), radiusKm: radius || "15", minKw: minKw || "0", ...(connector ? { connector } : {}), ...(dcOnly ? { dcOnly: "1" } : {}) });
+    const q = new URLSearchParams({ lat: String(point.lat), lon: String(point.lon), radiusKm: radius || "15", minKw: minKw || "0", ...(connector ? { connector } : {}), ...(dcOnly ? { dcOnly: "1" } : {}), mode });
     setLoading(true);
     const t = setTimeout(() => {
       apiFetch<NearbyResponse>(`/stations/nearby?${q}`).then((r) => { setData(r); setError(""); }).catch((e: Error) => setError(e.message)).finally(() => setLoading(false));
     }, 200);
     return () => clearTimeout(t);
-  }, [point?.lat, point?.lon, radius, minKw, connector, dcOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [point?.lat, point?.lon, radius, minKw, connector, dcOnly, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const useMyLocation = () => {
     setError("");
@@ -99,7 +101,9 @@ export function ChargingPage() {
         <Surface className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-5 py-4">
             <h2 className="text-[17px] font-semibold">Станції поблизу</h2>
-            <span className="num text-[12.5px] text-dim" data-testid="text-stations-count">{loading ? "шукаємо" : `${stations.length} ${plural(stations.length, ["станція", "станції", "станцій"])}`}{stations[0]?.simulated && !loading ? <>, статус на {new Date(stations[0].statusUpdated).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })}, <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]">симуляція</span></> : null}</span>
+            <span className="num text-[12.5px] text-dim" data-testid="text-stations-count">{loading ? "шукаємо" : `${stations.length} ${plural(stations.length, ["станція", "станції", "станцій"])}`}{!loading && data ? (data.mode === "simulation"
+              ? <>, статус на {new Date(stations[0]?.statusUpdated ?? Date.now()).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })}, <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]" data-testid="tag-mode-simulation">симуляція</span></>
+              : <>, <span data-testid="tag-mode-live">{data.liveConfigured ? `дані оператора для ${stations.filter((x) => x.source === "operator").length}` : "реальне джерело не підключене"}</span></>) : null}</span>
           </div>
           {!loading && !stations.length && (
             <div className="min-h-[360px]"><EmptyState icon={loading ? Activity : PlugZap} title="Станцій не знайдено" detail="Збільште радіус або послабте фільтри." /></div>
@@ -124,7 +128,7 @@ export function ChargingPage() {
                   </div>
                   <div className="w-[118px] text-right">
                     <div className="num text-[17px] font-bold">{fmt(s.distanceKm, 1)} км</div>
-                    <div className="mt-1.5"><PlaceStatus evses={s.evses} testId="text-station-status" /></div>
+                    <div className="mt-1.5"><PlaceStatus evses={s.evses} places={s.places} noData={s.source === "none"} testId="text-station-status" /></div>
                   </div>
                 </div>
               ))}

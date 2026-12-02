@@ -213,6 +213,22 @@ await t("E22 mobile width: no horizontal scroll", async () => {
   }
   await m.close();
 });
+await t("E29 data modes: learning mode is labelled, live mode without a feed never shows simulated status", async () => {
+  await p.click("[data-testid=link-nav-charging]"); await p.waitForSelector("[data-testid=tag-mode-simulation]");
+  await p.click("[data-testid=chip-data-mode]"); await p.waitForSelector("#data-sources");
+  await p.check("[data-testid=radio-mode-live]");
+  if (!(await p.textContent("[data-testid=chip-data-mode]")).includes("Реальні")) throw new Error("chip");
+  await p.click("[data-testid=link-nav-charging]"); await p.waitForSelector("[data-testid=tag-mode-live]");
+  await p.waitForSelector("[data-testid=list-stations]");
+  const statuses = await p.locator("[data-testid=text-station-status]").allTextContents();
+  if (!statuses.length || !statuses.every((x) => x.includes("немає актуальних даних"))) throw new Error(statuses.slice(0, 3).join(" / "));
+  if (await p.locator("text=симуляція").count()) throw new Error("simulated status shown in live mode");
+  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=tag-route-live]");
+  await p.screenshot({ path: `${SHOTS}/route-live.png`, fullPage: true });
+  await p.click("[data-testid=chip-data-mode]"); await p.check("[data-testid=radio-mode-simulation]");
+  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=tag-route-simulation]");
+});
+
 // phone: installable app, bottom navigation, offline, en route
 const phone = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   storageState: await ctx.storageState(), geolocation: { latitude: 50.4501, longitude: 30.5234 }, permissions: ["geolocation"] });

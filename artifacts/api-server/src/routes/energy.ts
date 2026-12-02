@@ -18,7 +18,12 @@ import {
   DEFAULT_SAFETY,
   list,
   haversineKm,
-  simulatedStatus,
+  SimulatedStatusProvider,
+  evsesForModel,
+  placeState,
+  stationPlaces,
+  type DataMode,
+  type StationStatusProvider,
   isBuilt,
   kyivHour,
   type StationRecord,
@@ -29,6 +34,7 @@ import {
 import uaStations from "../data/ua_stations.json" with { type: "json" };
 import { combineTrip, tripWeather, weatherAt } from "../lib/open-meteo.js";
 import { ownStationsForRequest } from "../lib/own-stations.js";
+import { OcpiStatusProvider, liveConfigured } from "../lib/ocpi";
 import { roadRoute, roadsEnabled, type LatLon } from "../lib/osrm.js";
 
 export const STATIONS = uaStations as StationRecord[];
@@ -162,9 +168,15 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   roadFactors: roadFactorsSchema.optional(),
   safetyFactor: z.number().min(1).max(1.5).optional(),
   highwayKmh: z.number().min(60).max(90).optional(),     // speed on highway edges chosen by the driver
+  dataMode: z.enum(["simulation", "live"]).optional(),    // where station status comes from
   lang: z.enum(["uk", "en"]).optional(),
 });
 export type RouteRequest = z.infer<typeof routeRequestSchema>;
+
+/** Status source for the request; live mode never falls back to the simulator */
+function statusProvider(mode: DataMode | undefined, scenario: { load: number; outage: number }): StationStatusProvider {
+  return mode === "live" ? new OcpiStatusProvider() : new SimulatedStatusProvider(scenario);
+}
 
 function hereAsCity(p: { lat: number; lon: number }): City {
   const near = [...UA_CITIES, ...STATIONS].reduce((a, c) => (haversineKm(p.lat, p.lon, c.lat, c.lon) < haversineKm(p.lat, p.lon, a.lat, a.lon) ? c : a));
@@ -201,14 +213,17 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const outage = (b.outagePct ?? 0) / 100;
   const queue = load > 0 || outage > 0 ? { load, outage, departureHour: kyivHour(departure) } : undefined;
   const statusAt = new Date();
+  const allStations = [...STATIONS, ...own];
+  const source = statusProvider(b.dataMode, { load, outage });
+  const reports = await source.status(STATIONS, statusAt);
   const planReq = {
     from: flat(from), to: flat(to), vehicle, ratedVehicle: model.params, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
     socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
-    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, stations: [...STATIONS, ...own].map((s) => (relief ? s : flat(s))),
+    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, stations: allStations.map((s) => (relief ? s : flat(s))),
     queue,
-    // live status of station places now (simulated until operator feeds are connected)
-    status: (s: StationRecord) => simulatedStatus(s, statusAt, { load, outage }).evses,
+    // status of station places now, from the simulator or an operator feed; no data means UNKNOWN
+    status: (s: StationRecord) => evsesForModel(reports.get(s.id), stationPlaces(s)),
     statusLeadH: Math.max(departure.getTime() - statusAt.getTime(), 0) / 3.6e6,
   };
   // road corridor; plan legs are checked against road distances, checked legs become exact,
@@ -249,7 +264,9 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   };
   return {
     status: 200, request: { ...b, tempC }, planRequest: { ...planReq, road },
-    payload: { from, to, dcCapable: model.maxDcKw > 0, ownStations: own.length, snapshot: STATIONS_SNAPSHOT, safetyFactor: b.safetyFactor ?? DEFAULT_SAFETY, conditions, roads, queue: queue ? { level: b.queueLoad ?? "none", load, outagePct: b.outagePct ?? 0, departureHour: queue.departureHour } : null, ...result },
+    payload: { from, to, dcCapable: model.maxDcKw > 0, ownStations: own.length, snapshot: STATIONS_SNAPSHOT, safetyFactor: b.safetyFactor ?? DEFAULT_SAFETY, conditions, roads, queue: queue ? { level: b.queueLoad ?? "none", load, outagePct: b.outagePct ?? 0, departureHour: queue.departureHour } : null,
+      statusSource: { mode: source.mode, name: source.name, liveConfigured: liveConfigured(), stationsWithData: reports.size, stations: STATIONS.length },
+      ...result },
   };
 }
 
@@ -292,8 +309,16 @@ router.get("/weather", async (req, res, next) => {
   } catch (e) { return next(e); }
 });
 
-// stations with live status of their places (simulated until operator feeds are connected)
-router.get("/stations/nearby", (req, res) => {
+// where the data comes from: the client shows it, live mode is available only with an operator feed
+router.get("/data-sources", (_req, res) => {
+  res.json({
+    stationStatus: { simulation: true, live: { configured: liveConfigured(), protocol: "OCPI 2.2.1, Locations" } },
+    vehicle: { manual: true, csv: true, bluetoothObd: false, manufacturerApi: false },
+  });
+});
+
+// stations with the status of their places: simulated in simulation mode, from the operator in live mode
+router.get("/stations/nearby", async (req, res, next) => {
   const parsed = z.object({
     lat: z.coerce.number().min(44).max(53),
     lon: z.coerce.number().min(22).max(41),
@@ -301,21 +326,29 @@ router.get("/stations/nearby", (req, res) => {
     minKw: z.coerce.number().min(0).max(400).default(0),
     connector: z.string().max(20).optional(),
     dcOnly: z.enum(["0", "1"]).optional(),
+    mode: z.enum(["simulation", "live"]).default("simulation"),
   }).safeParse(req.query);
   if (!parsed.success) return badRequest(res, "Вкажіть координати в межах України", z.flattenError(parsed.error));
   const q = parsed.data;
-  const now = new Date(), load = list("queueLoadLevels")[0];
-  const found = STATIONS.map((s) => ({ s, km: haversineKm(q.lat, q.lon, s.lat, s.lon) }))
-    .filter(({ s, km }) => km <= q.radiusKm && s.maxKw >= q.minKw && (q.dcOnly !== "1" || s.dc)
-      && (!q.connector || s.connectors.some((c) => c.toLowerCase() === q.connector!.toLowerCase())))
-    .sort((a, b) => a.km - b.km)
-    .slice(0, 60)
-    .map(({ s, km }) => {
-      const st = simulatedStatus(s, now, { load, outage: 0 });
+  try {
+    const now = new Date();
+    const near = STATIONS.map((s) => ({ s, km: haversineKm(q.lat, q.lon, s.lat, s.lon) }))
+      .filter(({ s, km }) => km <= q.radiusKm && s.maxKw >= q.minKw && (q.dcOnly !== "1" || s.dc)
+        && (!q.connector || s.connectors.some((c) => c.toLowerCase() === q.connector!.toLowerCase())))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 60);
+    const source = statusProvider(q.mode, { load: list("queueLoadLevels")[0], outage: 0 });
+    const reports = await source.status(near.map((x) => x.s), now);
+    const stations = near.map(({ s, km }) => {
+      const r = reports.get(s.id);
       return { id: s.id, title: s.title, town: s.town, lat: s.lat, lon: s.lon, maxKw: s.maxKw, dc: s.dc, connectors: s.connectors,
-        built: isBuilt(s), distanceKm: km, evses: st.evses, statusUpdated: st.updated, simulated: st.simulated };
+        built: isBuilt(s), distanceKm: km,
+        // the model's four states, and the operator's status of each place as is
+        evses: evsesForModel(r, stationPlaces(s)), places: (r?.places ?? []).map((p) => placeState(p)),
+        statusUpdated: r?.updated ?? null, source: r?.source ?? "none", simulated: r?.source === "simulation" };
     });
-  return res.json({ snapshot: STATIONS_SNAPSHOT, total: STATIONS.length, stations: found });
+    return res.json({ snapshot: STATIONS_SNAPSHOT, total: STATIONS.length, mode: source.mode, liveConfigured: liveConfigured(), stations });
+  } catch (e) { return next(e); }
 });
 
 export default router;

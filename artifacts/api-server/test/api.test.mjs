@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 import { startFakeOpenMeteo, fakeTemp } from "./fake-open-meteo.mjs";
 import { startFakeOsrm, fakeLegKm } from "./fake-osrm.mjs";
+import { startFakeOcpi, ocpiLocation } from "./fake-ocpi.mjs";
 
 let server, base, meteo, osrm, api;
 before(async () => {
@@ -114,6 +115,46 @@ test("route from the current position: en route replanning", async () => {
   assert.equal(p.from.id, "here");
   assert.ok(p.evpredict.found && p.evpredict.stops[0].lat === 50.40);
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", fromPoint: { lat: 10, lon: 29.7 }, toId: "lviv", socStartPct: 50, reservePct: 10, tempC: 5 })).status, 400);
+});
+
+test("station status sources: simulation, live without a feed, live over OCPI", async () => {
+  const at = "/stations/nearby?lat=50.4501&lon=30.5234&radiusKm=2&dcOnly=1";
+  // simulation: every station has a simulated status
+  const sim = await (await fetch(base + at)).json();
+  assert.equal(sim.mode, "simulation");
+  assert.ok(sim.stations.length >= 3 && sim.stations.every((s) => s.simulated && s.source === "simulation"));
+  // live mode without a configured feed: no data, never the simulator
+  delete process.env.OCPI_LOCATIONS_URL; delete process.env.OCPI_TOKEN;
+  const none = await (await fetch(base + at + "&mode=live")).json();
+  assert.equal(none.liveConfigured, false);
+  assert.ok(none.stations.every((s) => !s.simulated && s.source === "none" && s.evses.every((e) => e === "UNKNOWN") && s.statusUpdated === null));
+  const ds = await (await fetch(base + "/data-sources")).json();
+  assert.equal(ds.stationStatus.live.configured, false);
+  // live mode over OCPI: statuses as operators send them, vendor names normalized
+  const ocpi = await startFakeOcpi([
+    ocpiLocation("L1", 50.4517939405051, 30.521141025814586, ["BUSY"]),
+    ocpiLocation("L2", 50.4450619950971, 30.5202391237049, ["AVAILABLE", "OUTOFORDER", "RESERVED"]),
+    ocpiLocation("L3", 50.45123125002462, 30.53176639297169, ["Offline"]),
+    ocpiLocation("far", 48.0, 24.0, ["AVAILABLE"]),
+  ]);
+  try {
+    process.env.OCPI_LOCATIONS_URL = ocpi.url; process.env.OCPI_TOKEN = "test-token";
+    const live = await (await fetch(base + at + "&mode=live")).json();
+    const by = Object.fromEntries(live.stations.map((s) => [s.id, s]));
+    assert.equal(live.liveConfigured, true);
+    assert.deepEqual(by[296621].evses, ["CHARGING"]);
+    assert.deepEqual(by[296621].places.map((p) => p.availability), ["busy"]);
+    assert.deepEqual(by[118589].evses, ["AVAILABLE", "OUTOFORDER", "CHARGING"]);
+    assert.deepEqual(by[118589].places.map((p) => p.condition), ["working", "faulty", "working"]);
+    assert.deepEqual(by[279577].places.map((p) => p.ocpi), ["UNKNOWN"]);
+    assert.ok(by[118589].source === "operator" && by[118589].statusUpdated === "2026-12-02T10:00:00Z" && !by[118589].simulated);
+    // the plan in live mode reports where its status came from
+    const plan = await (await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "zhytomyr", socStartPct: 40, reservePct: 10, tempC: 5, useRoads: false, dataMode: "live" })).json();
+    assert.equal(plan.statusSource.mode, "live");
+    assert.equal(plan.statusSource.stationsWithData, 3);
+  } finally {
+    delete process.env.OCPI_LOCATIONS_URL; delete process.env.OCPI_TOKEN; ocpi.close();
+  }
 });
 
 test("route validation errors", async () => {

@@ -1,10 +1,12 @@
 // Login, registration and account page (export and deletion)
 import { Download, LogOut, Trash2, UserRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { Field, Notice, PageHeader, SectionTitle, Surface } from "@/components/kit";
 import { deleteAccount, login, logout, register, saveTrips, useAppState, useSession, useVehicle } from "@/lib/storage";
 import { plural } from "@/lib/format";
+import { apiFetch } from "@/lib/api";
+import { MODE_LABEL, setDataMode, useDataMode } from "@/lib/data-mode";
 
 function AuthPage({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
@@ -82,6 +84,34 @@ function AuthPage({ mode }: { mode: "login" | "register" }) {
 export const LoginPage = () => <AuthPage mode="login" />;
 export const RegisterPage = () => <AuthPage mode="register" />;
 
+
+function DataSources() {
+  const mode = useDataMode();
+  const [live, setLive] = useState<boolean | null>(null);
+  useEffect(() => { apiFetch<{ stationStatus: { live: { configured: boolean } } }>("/data-sources").then((r) => setLive(r.stationStatus.live.configured)).catch(() => setLive(null)); }, []);
+  const option = (m: "simulation" | "live", note: string) => (
+    <label className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${mode === m ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/.05)]" : "border-[hsl(var(--border))]"}`}>
+      <input type="radio" name="data-mode" className="mt-0.5" checked={mode === m} onChange={() => setDataMode(m)} data-testid={`radio-mode-${m}`} />
+      <span><span className="block text-[14px] font-medium">{MODE_LABEL[m]}</span><span className="mt-0.5 block text-[12.5px] leading-5 text-dim">{note}</span></span>
+    </label>
+  );
+  return (
+    <Surface className="p-5 md:p-6" id="data-sources">
+      <SectionTitle note="Моделі прогнозу і пошуку плану однакові в обох режимах. Змінюється лише те, звідки береться статус зарядних станцій.">Джерела даних</SectionTitle>
+      <div className="grid gap-3 md:grid-cols-2">
+        {option("simulation", "Статус станцій формує симулятор відмов і зайнятості, позначений «симуляція». У цьому режимі проводилися експерименти: умови контрольовані, результати відтворювані.")}
+        {option("live", live ? "Статус місць від операторів за протоколом OCPI 2.2.1, з часом оновлення. Станції без даних оператора позначено «немає даних»." : "Реальне джерело статусу ще не підключене: усі станції матимуть статус «немає актуальних даних». Симулятор у цьому режимі не використовується.")}
+      </div>
+      <dl className="mt-4 grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-[auto_1fr]" data-testid="list-data-sources">
+        <dt className="text-dim">Станції, розташування і потужність</dt><dd>знімок реєстру Open Charge Map</dd>
+        <dt className="text-dim">Статус зарядних місць</dt><dd>{mode === "live" ? (live ? "оператори, OCPI 2.2.1" : "не підключено") : "симулятор"}</dd>
+        <dt className="text-dim">Погода і дороги</dt><dd>Open-Meteo, OSRM</dd>
+        <dt className="text-dim">Дані автомобіля</dt><dd>заряд вводиться вручну або імпортується з CSV; підключення через Bluetooth OBD-II передбачене форматом поїздки, але ще не реалізоване</dd>
+      </dl>
+    </Surface>
+  );
+}
+
 export function ProfilePage() {
   const user = useSession();
   const vehicle = useVehicle();
@@ -112,6 +142,8 @@ export function ProfilePage() {
             У базі: {total} {plural(total, ["поїздка", "поїздки", "поїздок"])} для {Object.keys(allTrips).length} {plural(Object.keys(allTrips).length, ["автомобіля", "автомобілів", "автомобілів"])}.
           </div>
         </Surface>
+
+        <DataSources />
 
         <Surface className="p-5 md:p-6">
           <SectionTitle note="Формули, параметри з джерелами і результати перевірки точності на реальних і змодельованих поїздках.">Як рахує система</SectionTitle>

@@ -3,9 +3,9 @@
 import { AlertTriangle, CheckCircle2, LocateFixed, Minus, Navigation, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { checkDrive, locateOnPlan, num, plannedSocAt, type EvseStatus, type RouteOption } from "@workspace/energy";
+import { checkDrive, locateOnPlan, num, plannedSocAt, type EvseStatus, type PlaceState, type RouteOption } from "@workspace/energy";
 import { EmptyState, Notice, PageHeader, Surface } from "@/components/kit";
-import { PlaceStatus } from "@/components/place-status";
+import { PlaceStatus, SourceTag } from "@/components/place-status";
 import { RouteMap, type MapPlan } from "@/components/route-map";
 import { apiFetch } from "@/lib/api";
 import { setActiveTrip, useActiveTrip } from "@/lib/drive-store";
@@ -13,7 +13,7 @@ import { fmt, hm } from "@/lib/format";
 import { useOnline } from "@/lib/pwa";
 
 type Fix = { lat: number; lon: number; accuracy: number; at: number };
-interface NearbyStation { id: number; evses: EvseStatus[]; simulated: boolean }
+interface NearbyStation { id: number; evses: EvseStatus[]; places: PlaceState[]; simulated: boolean; source: "simulation" | "operator" | "none"; statusUpdated: string | null }
 
 /** Follows the GPS while the page is open */
 function usePosition() {
@@ -74,7 +74,7 @@ export function DrivePage() {
     if (!nextStop || nextStop.kind !== "station" || nextStop.own || !online) { setNext(null); return; }
     const id = Number(nextStop.nodeId.replace(/^s/, ""));
     let stale = false;
-    apiFetch<{ stations: NearbyStation[] }>(`/stations/nearby?lat=${nextStop.lat}&lon=${nextStop.lon}&radiusKm=1`)
+    apiFetch<{ stations: NearbyStation[] }>(`/stations/nearby?lat=${nextStop.lat}&lon=${nextStop.lon}&radiusKm=1&mode=${trip?.body.dataMode === "live" ? "live" : "simulation"}`)
       .then((r) => { if (!stale) setNext(r.stations.find((s) => s.id === id) ?? null); })
       .catch(() => { if (!stale) setNext(null); });
     return () => { stale = true; };
@@ -144,8 +144,8 @@ export function DrivePage() {
                   <span className="text-dim">Стан станції зараз</span>
                   {next ? (
                     <span className="flex items-center gap-2">
-                      <PlaceStatus evses={next.evses} testId="text-drive-next-status" />
-                      {next.simulated && <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 text-[11.5px] font-medium text-[hsl(var(--foreground))]" data-testid="text-drive-simulated">симуляція</span>}
+                      <PlaceStatus evses={next.evses} places={next.places} noData={next.source === "none"} testId="text-drive-next-status" />
+                      <SourceTag source={next.source} updated={next.statusUpdated} />
                     </span>
                   ) : <span className="text-dim">{online ? "оновлюємо" : "немає мережі"}</span>}
                 </div>
