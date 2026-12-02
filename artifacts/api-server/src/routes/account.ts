@@ -251,7 +251,8 @@ router.post("/me/routes", async (req, res, next) => {
         const o = r.payload[planner] as RouteOption;
         if (!o.found) continue;
         const [plan] = await tx.insert(routePlans).values({
-          vehicleId: v.id, planner, fromCity: body.fromId, toCity: body.toId, socStartPct: body.socStartPct, reservePct: body.reservePct,
+          vehicleId: v.id, planner, fromCity: body.fromPoint ? `${body.fromPoint.lat.toFixed(4)},${body.fromPoint.lon.toFixed(4)}` : body.fromId,
+          toCity: body.toPoint ? `${body.toPoint.lat.toFixed(4)},${body.toPoint.lon.toFixed(4)}` : body.toId, socStartPct: body.socStartPct, reservePct: body.reservePct,
           tempC: body.tempC, sigma: planner === "evpredict" ? sigma : 1, corridorKm, km: o.km, totalMinutes: o.totalMinutes,
           chargeMinutes: o.chargeMinutes, minSocPct: o.minSocPct, arriveSocPct: o.arriveSocPct, risky: o.risky,
         }).returning({ id: routePlans.id });

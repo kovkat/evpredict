@@ -209,6 +209,16 @@ await t("E20c fewer-stops mode: not more stops than the fastest plan", async () 
   if ((await p.getAttribute("[data-testid=button-fewer-stops]", "aria-checked")) !== "true") throw new Error("mode not selected");
   await p.click("[data-testid=button-fastest]"); await p.waitForTimeout(900);
 });
+await t("E20d destination picked on the map", async () => {
+  await p.selectOption("[data-testid=select-to]", "point");
+  await p.waitForSelector("[data-testid=map-pick-to]"); await p.waitForTimeout(500);
+  const pick = p.locator("[data-testid=map-pick-to]"); await pick.scrollIntoViewIfNeeded();
+  const box = await pick.boundingBox(); await pick.click({ position: { x: box.width * 0.5, y: box.height * 0.6 } });
+  await p.waitForFunction(() => /\d+\.\d{4}, \d+\.\d{4}/.test(document.body.textContent ?? ""));
+  await p.waitForSelector("[data-testid=text-route-summary]", { timeout: 60000 });
+  await p.screenshot({ path: `${SHOTS}/map-point.png` });
+  await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForTimeout(900);
+});
 await t("E30 trip replay: the car moves, a station fails, the plan is rebuilt", async () => {
   await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-to]", "lviv");
   await p.waitForSelector("[data-testid=button-demo-trip]", { timeout: 60000 }); await p.click("[data-testid=button-demo-trip]");

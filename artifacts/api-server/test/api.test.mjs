@@ -117,6 +117,22 @@ test("route from the current position: en route replanning", async () => {
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", fromPoint: { lat: 10, lon: 29.7 }, toId: "lviv", socStartPct: 50, reservePct: 10, tempC: 5 })).status, 400);
 });
 
+test("route to and from points on the map", async () => {
+  // Bila Tserkva area to a village near Uman: neither is in the city list
+  const r = await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "here", fromPoint: { lat: 49.80, lon: 30.11, name: "Дім" }, toId: "point-to", toPoint: { lat: 48.75, lon: 30.22 }, socStartPct: 80, reservePct: 10, tempC: 10, useRoads: false });
+  assert.equal(r.status, 200);
+  const p = await r.json();
+  assert.equal(p.from.name, "Дім");
+  assert.equal(p.to.id, "point-to");
+  assert.equal(p.to.lat, 48.75);
+  assert.ok(p.evpredict.found);
+  const last = p.evpredict.stops.at(-1);
+  assert.ok(last.lat === 48.75 && last.lon === 30.22);
+  // a city to a point, and two points almost in the same place
+  assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "point-to", toPoint: { lat: 50.45, lon: 30.60 }, socStartPct: 80, reservePct: 10, tempC: 10, useRoads: false })).status, 200);
+  assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "point-to", toPoint: { lat: 50.45, lon: 30.52 }, socStartPct: 80, reservePct: 10, tempC: 10 })).status, 400);
+});
+
 test("station status sources: simulation, live without a feed, live over OCPI", async () => {
   const at = "/stations/nearby?lat=50.4501&lon=30.5234&radiusKm=2&dcOnly=1";
   // simulation: every station has a simulated status

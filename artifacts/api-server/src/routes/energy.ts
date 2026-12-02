@@ -153,8 +153,9 @@ const weatherPoint = z.object({
 
 export const routeRequestSchema = vehicleRefSchema.extend({
   fromId: z.string(),
-  fromPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41) }).optional(),  // current position, replanning en route
+  fromPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() }).optional(),  // current position or a point on the map
   toId: z.string(),
+  toPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() }).optional(),    // destination picked on the map
   socStartPct: z.number().min(5).max(100),
   reservePct: z.number().min(0).max(30),
   tempC: z.number().min(-40).max(50).optional(),       // required without forecast weather
@@ -182,9 +183,10 @@ function statusProvider(mode: DataMode | undefined, scenario: { load: number; ou
   return mode === "live" ? new OcpiStatusProvider() : new SimulatedStatusProvider(scenario);
 }
 
-function hereAsCity(p: { lat: number; lon: number }): City {
+/** A point instead of a city: elevation from the nearest known city or station */
+function pointAsCity(p: { lat: number; lon: number; name?: string }, id: string, name: string, nameEn: string): City {
   const near = [...UA_CITIES, ...STATIONS].reduce((a, c) => (haversineKm(p.lat, p.lon, c.lat, c.lon) < haversineKm(p.lat, p.lon, a.lat, a.lon) ? c : a));
-  return { id: "here", name: "Поточне місце", nameEn: "Current position", lat: p.lat, lon: p.lon, elevM: near.elevM ?? 0 };
+  return { id, name: p.name || name, nameEn, lat: p.lat, lon: p.lon, elevM: near.elevM ?? 0 };
 }
 
 /** Validates the request, fetches weather, builds both plans; returns status and body */
@@ -192,10 +194,11 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success) return { status: 400, payload: { error: "Некоректний запит маршруту", details: z.flattenError(parsed.error) } };
   const b = parsed.data;
-  if (b.fromId === b.toId && !b.fromPoint) return { status: 400, payload: { error: "Оберіть два різні міста" } };
-  const to = UA_CITIES.find((c) => c.id === b.toId);
-  // en route the trip starts where the car is; its elevation is taken from the nearest known point
-  const from = b.fromPoint ? hereAsCity(b.fromPoint) : UA_CITIES.find((c) => c.id === b.fromId);
+  if (b.fromId === b.toId && !b.fromPoint && !b.toPoint) return { status: 400, payload: { error: "Оберіть два різні міста" } };
+  // a point on the map or the current position en route; its elevation is taken from the nearest known point
+  const to = b.toPoint ? pointAsCity(b.toPoint, "point-to", "Точка на карті", "Map point") : UA_CITIES.find((c) => c.id === b.toId);
+  const from = b.fromPoint ? pointAsCity(b.fromPoint, "here", "Поточне місце", "Current position") : UA_CITIES.find((c) => c.id === b.fromId);
+  if (from && to && haversineKm(from.lat, from.lon, to.lat, to.lon) < 5) return { status: 400, payload: { error: "Пункти відправлення і призначення надто близько" } };
   const model = findVehicle(b.vehicleId);
   const vehicle = resolveVehicle(b);
   if (!from || !to || !model || !vehicle) return { status: 404, payload: { error: "Невідоме місто або модель автомобіля" } };

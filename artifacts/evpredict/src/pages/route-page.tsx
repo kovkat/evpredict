@@ -10,6 +10,7 @@ import { ChargeProfile } from "@/components/charge-profile";
 import { RouteRecommendationsCard } from "@/components/recommendations";
 import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, SocLegend } from "@/components/route-map";
+import { PointPicker, type MapPoint } from "@/components/point-picker";
 import { apiFetch } from "@/lib/api";
 import { tripWeather } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
@@ -109,6 +110,9 @@ export function RoutePlannerPage() {
   const [meta, setMeta] = useState<CitiesResponse | null>(null);
   const [fromId, setFromId] = useState(() => new URLSearchParams(window.location.search).get("from") || "kyiv");
   const [toId, setToId] = useState(() => new URLSearchParams(window.location.search).get("to") || "lviv");
+  // "point" in a select means a point picked on the map
+  const [fromPt, setFromPt] = useState<MapPoint | null>(null);
+  const [toPt, setToPt] = useState<MapPoint | null>(null);
   const [temp, setTemp] = useState("");
   const [useWeather, setUseWeather] = useState(true);
   const [departure, setDeparture] = useState(nextHourLocal);
@@ -139,7 +143,10 @@ export function RoutePlannerPage() {
     if (!vehicle || (!useWeather && temp === "")) return null;
     const dep = new Date(departure);
     return {
-      vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, fromId, toId, socStartPct: Number(socStart), reservePct: Number(reserve),
+      vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, fromId: fromId === "point" ? "here" : fromId, toId: toId === "point" ? "point-to" : toId,
+      ...(fromId === "point" && fromPt ? { fromPoint: { ...fromPt, name: "Точка на карті" } } : {}),
+      ...(toId === "point" && toPt ? { toPoint: toPt } : {}),
+      socStartPct: Number(socStart), reservePct: Number(reserve),
       tempC: temp !== "" ? Number(temp) : undefined, useWeather, departure: Number.isNaN(dep.getTime()) ? undefined : dep.toISOString(),
       // the hybrid model only when it was more accurate on this driver's trips; its own k and margin
       ...(usePersonal && summary?.hybrid?.active
@@ -149,11 +156,11 @@ export function RoutePlannerPage() {
             safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined }),
       queueLoad, outagePct, highwayKmh, fewerStops, dataMode,
     };
-  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, fewerStops, dataMode]);
+  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, fewerStops, dataMode, fromPt, toPt]);
 
   // weather is fetched by the browser; without it the server tries itself
-  const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string }>(r: T) => {
-    const a = meta?.cities.find((c) => c.id === r.fromId), b = meta?.cities.find((c) => c.id === r.toId);
+  const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string; fromPoint?: MapPoint; toPoint?: MapPoint }>(r: T) => {
+    const a = r.fromPoint ?? meta?.cities.find((c) => c.id === r.fromId), b = r.toPoint ?? meta?.cities.find((c) => c.id === r.toId);
     if (!r.useWeather || !a || !b) return r;
     const weather = await tripWeather(a, b, r.departure ? new Date(r.departure) : new Date());
     return weather ? { ...r, weather } : r;
@@ -162,7 +169,8 @@ export function RoutePlannerPage() {
   useEffect(() => {
     if (!request) return;
     setSaveState("");
-    if (request.fromId === request.toId) { setPlan(null); setError("Оберіть два різні міста."); return; }
+    if ((fromId === "point" && !fromPt) || (toId === "point" && !toPt)) { setPlan(null); setError("Позначте точку на карті."); return; }
+    if (fromId !== "point" && fromId === toId) { setPlan(null); setError("Оберіть два різні міста."); return; }
     let stale = false;
     const timer = setTimeout(() => {
       setLoading(true);
@@ -173,7 +181,7 @@ export function RoutePlannerPage() {
         .finally(() => { if (!stale) setLoading(false); });
     }, 300);
     return () => { stale = true; clearTimeout(timer); };
-  }, [request, withWeather]);
+  }, [request, withWeather, fromId, toId, fromPt, toPt]);
 
   // recommendations after the plan: the same request with one input changed
   useEffect(() => {
@@ -229,7 +237,8 @@ export function RoutePlannerPage() {
     );
   }
 
-  const cities = (meta?.cities ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const cities = [...(meta?.cities ?? []).map((c) => ({ value: c.id, label: c.name })), { value: "point", label: "Точка на карті…" }];
+  const cityDots = useMemo(() => meta?.cities ?? [], [meta]);
   const ev = plan?.evpredict, bl = plan?.baseline;
   const reserveNum = Number(reserve);
 
@@ -249,6 +258,8 @@ export function RoutePlannerPage() {
               <SelectField id="from" label="Звідки" value={fromId} onChange={setFromId}>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
               <SelectField id="to" label="Куди" value={toId} onChange={setToId}>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
             </div>
+            {fromId === "point" && <PointPicker id="map-pick-from" label="Звідки" value={fromPt} onChange={setFromPt} cities={cityDots} />}
+            {toId === "point" && <PointPicker id="map-pick-to" label="Куди" value={toPt} onChange={setToPt} cities={cityDots} />}
             <label className="mt-3 block">
               <span className="label">Час виїзду</span>
               <input type="datetime-local" data-testid="input-route-departure" value={departure} onChange={(e) => setDeparture(e.target.value)} className="field" />
