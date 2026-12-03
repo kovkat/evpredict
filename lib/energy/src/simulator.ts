@@ -61,3 +61,14 @@ export function generateTrips(p: VehicleParams, d: DriverProfile, o: GenerateOpt
   }
   return out;
 }
+
+/**
+ * One leg of a replayed intercity trip driven with a hidden profile: the energy the car really uses
+ * and the model energy for the same leg (highway at the planner's edge speed, flat road).
+ */
+export function simulateLeg(p: VehicleParams, d: DriverProfile, km: number, tempC: number, eps: number, noisePct = 3) {
+  const leg: TripInput = { parts: [{ ...DEFAULT_PARTS.highway, speedKmh: 90, km }], tempC, elevGainM: 0, elevLossM: 0 };
+  const real: VehicleParams = { ...p, hvacWPerDeg: p.hvacWPerDeg * d.hvacFactor };
+  const driven: TripInput = { ...leg, parts: leg.parts.map((x) => ({ ...x, speedKmh: x.speedKmh * d.speedFactor, stopsPerKm: x.stopsPerKm * d.stopsFactor })) };
+  return { trip: leg, trueKWh: (tripEnergyWh(real, driven) / 1000) * (1 + (noisePct / 100) * eps), modelKWh: tripEnergyWh(p, leg) / 1000 };
+}

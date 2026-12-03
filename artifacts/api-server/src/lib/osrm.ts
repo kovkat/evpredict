@@ -13,7 +13,7 @@ export interface LatLon { lat: number; lon: number }
 export interface RoadRoute {
   km: number;                     // route length
   hours: number;                  // travel time, no traffic
-  points: [number, number][];     // simplified geometry [lat, lon]
+  points: [number, number][];     // road geometry [lat, lon], a point every ~150 m
   legs: { km: number; hours: number }[];  // legs between request points
 }
 
@@ -26,7 +26,6 @@ export const roadsEnabled = () => process.env.OSRM_URL !== "off";
 
 const cache = new Map<string, { at: number; value: Promise<RoadRoute | null> }>();
 
-/** Road route through the given points (max 25) */
 /** Full road geometry thinned to a point every ~150 m: the line follows the road on the map without megabytes of points */
 function thin(pts: [number, number][]): [number, number][] {
   const out: [number, number][] = [];
@@ -39,6 +38,7 @@ function thin(pts: [number, number][]): [number, number][] {
   return out;
 }
 
+/** Road route through the given points (max 25) */
 export function roadRoute(points: LatLon[]): Promise<RoadRoute | null> {
   if (!roadsEnabled() || points.length < 2 || points.length > 25) return Promise.resolve(null);
   const coords = points.map((p) => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(";");

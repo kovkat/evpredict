@@ -59,7 +59,8 @@ function OptionCard({ title, subtitle, option, highlight, reservePct, testId, li
       <dl className="mt-4 grid grid-cols-[1.25fr_1fr_1fr] gap-3 text-[13px]">
         <div><dt className="text-dim">У дорозі</dt><dd className="num mt-0.5 whitespace-nowrap text-[18px] font-bold" data-testid={`text-${testId}-time`}>{hm(option.totalMinutes)}</dd><dd className="text-dim">заряджання {fmt(option.chargeMinutes, 0)} хв{option.waitMinutes > 0.5 ? `, черги ${fmt(option.waitMinutes, 0)} хв` : ""}</dd></div>
         <div><dt className="text-dim">Зупинки</dt><dd className="num mt-0.5 text-[19px] font-bold">{stopsCount(option)}</dd><dd className="text-dim">{fmt(option.km, 0)} км{option.climbM > 0 ? `, підйоми ${fmt(option.climbM, 0)} м` : ""}</dd></div>
-        <div><dt className="text-dim">Найменший заряд</dt><dd className={`num mt-0.5 text-[19px] font-bold ${stranded || below ? "text-[hsl(var(--destructive))]" : ""}`} data-testid={`text-${testId}-min-soc`}>{stranded ? "0 %" : `${fmt(option.minSocPct, 0)} %`}</dd><dd className="text-dim">за прогнозом EVPredict</dd></div>
+        <div><dt className="text-dim">Найменший заряд</dt><dd className={`num mt-0.5 text-[19px] font-bold ${stranded || below ? "text-[hsl(var(--destructive))]" : ""}`} data-testid={`text-${testId}-min-soc`}>{stranded ? "0 %" : `${fmt(option.minSocPct, 0)} %`}</dd><dd className="text-dim">{option.ownMinSocPct !== undefined ? "за вашим споживанням" : "за прогнозом EVPredict"}</dd>
+          {option.ownMinSocPct !== undefined && <dd className="mt-1 text-dim" data-testid={`text-${testId}-own-min-soc`}>сам планувальник очікував {fmt(option.ownMinSocPct, 0)} %</dd>}</div>
       </dl>
       {(stranded || below) && (
         <div className="mt-3 flex items-start gap-2 rounded-r-md border-l-[3px] border-[hsl(var(--destructive))] bg-[hsl(var(--destructive)/.07)] px-3 py-2.5 text-[13px] text-[hsl(var(--destructive))]" data-testid={`text-${testId}-warning`}>
@@ -108,8 +109,8 @@ export function RoutePlannerPage() {
   const trips = useTrips(vehicle?.vehicleId);
   const { summary } = usePersonalization(vehicle, trips);
   const [meta, setMeta] = useState<CitiesResponse | null>(null);
-  const [fromId, setFromId] = useState(() => new URLSearchParams(window.location.search).get("from") || "kyiv");
-  const [toId, setToId] = useState(() => new URLSearchParams(window.location.search).get("to") || "lviv");
+  const [fromId, setFromId] = useState(() => new URLSearchParams(window.location.search).get("from") || "");
+  const [toId, setToId] = useState(() => new URLSearchParams(window.location.search).get("to") || "");
   // "point" in a select means a point picked on the map
   const [fromPt, setFromPt] = useState<MapPoint | null>(null);
   const [toPt, setToPt] = useState<MapPoint | null>(null);
@@ -143,7 +144,7 @@ export function RoutePlannerPage() {
 
   const roadFactorsOk = !!summary && summary.reliableTrips >= num("safetyMinTrips");
   const viaPoints = useMemo(() => via.flatMap((x) => {
-    if (x.id === "point") return x.pt ? [{ ...x.pt, name: "Точка на карті" }] : [];
+    if (x.id === "point") return x.pt ? [{ ...x.pt, name: x.pt.name ?? "Точка на карті" }] : [];
     const c = meta?.cities.find((m) => m.id === x.id);
     return c ? [{ lat: c.lat, lon: c.lon, name: c.name }] : [];
   }), [via, meta]);
@@ -152,7 +153,7 @@ export function RoutePlannerPage() {
     const dep = new Date(departure);
     return {
       vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, fromId: fromId === "point" ? "here" : fromId, toId: toId === "point" ? "point-to" : toId,
-      ...(fromId === "point" && fromPt ? { fromPoint: { ...fromPt, name: "Точка на карті" } } : {}),
+      ...(fromId === "point" && fromPt ? { fromPoint: { ...fromPt, name: fromPt.name ?? "Точка на карті" } } : {}),
       ...(toId === "point" && toPt ? { toPoint: toPt } : {}),
       ...(viaPoints.length ? { via: viaPoints } : {}),
       socStartPct: Number(socStart), reservePct: Number(reserve),
@@ -178,6 +179,7 @@ export function RoutePlannerPage() {
   useEffect(() => {
     if (!request) return;
     setSaveState("");
+    if (!fromId || !toId) { setPlan(null); setError(""); return; }   // nothing chosen yet
     if ((fromId === "point" && !fromPt) || (toId === "point" && !toPt) || via.some((x) => x.id === "point" && !x.pt)) { setPlan(null); setError("Позначте точку на карті."); return; }
     if (fromId !== "point" && fromId === toId) { setPlan(null); setError("Оберіть два різні міста."); return; }
     let stale = false;
@@ -246,7 +248,7 @@ export function RoutePlannerPage() {
     );
   }
 
-  const cities = [...(meta?.cities ?? []).map((c) => ({ value: c.id, label: c.name })), { value: "point", label: "Точка на карті…" }];
+  const cities = [...(meta?.cities ?? []).map((c) => ({ value: c.id, label: c.name })), { value: "point", label: "Адреса або точка на карті…" }];
   const cityDots = useMemo(() => meta?.cities ?? [], [meta]);
   const ev = plan?.evpredict, bl = plan?.baseline;
   const reserveNum = Number(reserve);
@@ -264,8 +266,8 @@ export function RoutePlannerPage() {
             </div>
             <h2 className="mb-3 text-[14.5px] font-semibold">Поїздка</h2>
             <div className="grid grid-cols-2 gap-3">
-              <SelectField id="from" label="Звідки" value={fromId} onChange={setFromId}>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
-              <SelectField id="to" label="Куди" value={toId} onChange={setToId}>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
+              <SelectField id="from" label="Звідки" value={fromId} onChange={setFromId}><option value="" disabled>Оберіть…</option>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
+              <SelectField id="to" label="Куди" value={toId} onChange={setToId}><option value="" disabled>Оберіть…</option>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
             </div>
             {fromId === "point" && <PointPicker id="map-pick-from" label="Звідки" value={fromPt} onChange={setFromPt} cities={cityDots} />}
             {toId === "point" && <PointPicker id="map-pick-to" label="Куди" value={toPt} onChange={setToPt} cities={cityDots} />}
@@ -365,7 +367,8 @@ export function RoutePlannerPage() {
 
         <div className="order-2 min-w-0 space-y-6 xl:order-none">
           {error && <div className="rounded-r-md border-l-[3px] border-[hsl(var(--destructive))] bg-[hsl(var(--destructive)/.07)] px-4 py-3 text-[14px] text-[hsl(var(--destructive))]" data-testid="text-route-error">{error}</div>}
-          {!plan && !error && <Surface><EmptyState icon={RouteIcon} title={loading ? "Будуємо план" : "Маршруту ще немає"} detail="План оновлюється автоматично, щойно ви змінюєте поїздку." /></Surface>}
+          {!plan && !error && <Surface><EmptyState icon={RouteIcon} title={loading ? "Будуємо план" : !fromId || !toId ? "Куди їдемо?" : "Маршруту ще немає"}
+            detail={!fromId || !toId ? "Оберіть, звідки і куди ви їдете: місто зі списку, адресу або точку на карті. План з'явиться одразу." : "План оновлюється автоматично, щойно ви змінюєте поїздку."} /></Surface>}
           {plan && !plan.dcCapable && (
             <Notice tone="warn" testId="text-route-no-dc">
               {plan.ownStations

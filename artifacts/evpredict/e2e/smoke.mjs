@@ -141,7 +141,11 @@ await t("E18 nearby stations with live status", async () => {
   await p.screenshot({ path: `${SHOTS}/charging.png`, fullPage: true });
 });
 await t("E19 route: car without DC gets an explanation", async () => {
-  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=text-route-no-dc]");
+  await p.click("[data-testid=link-nav-routes]");
+  // nothing is chosen until the driver chooses
+  if (await p.inputValue("[data-testid=select-to]") !== "") throw new Error("destination prefilled");
+  await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv");
+  await p.waitForSelector("[data-testid=text-route-no-dc]");
 });
 await t("E19a own charging point: car without DC reaches Zhytomyr", async () => {
   await p.click("[data-testid=link-nav-charging]"); await p.waitForSelector("[data-testid=own-stations]");
@@ -150,7 +154,7 @@ await t("E19a own charging point: car without DC reaches Zhytomyr", async () => 
     await p.click("[data-testid=button-own-add]"); await p.waitForSelector(`[data-testid=list-own-stations] >> text=${title}`);
   }
   // ~164 km by road with a 21 kWh battery: needs charging
-  await p.click("[data-testid=link-nav-routes]"); await p.selectOption("[data-testid=select-to]", "zhytomyr");
+  await p.click("[data-testid=link-nav-routes]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "zhytomyr");
   await p.fill("[data-testid=input-route-soc]", "100");
   await p.waitForSelector("[data-testid=card-evpredict] [data-testid=text-own-stop]");
   if (!/Дача|Батьки/.test(await p.textContent("[data-testid=card-evpredict]"))) throw new Error("own stop title");
@@ -164,7 +168,7 @@ await t("E20 Kyiv to Lviv: EVPredict vs baseline, plan saved", async () => {
   await p.click("[data-testid=link-nav-vehicle]"); await p.click("[data-testid=button-edit-vehicle]");
   await p.selectOption("[data-testid=select-vehicle-model]", "nissan-leaf-40"); await p.fill("[data-testid=input-vehicle-soh]", "88");
   await p.click("[data-testid=button-save-vehicle]"); await p.waitForSelector("text=Nissan Leaf 40 kWh");
-  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=card-evpredict] ol li");
+  await p.click("[data-testid=link-nav-routes]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForSelector("[data-testid=card-evpredict] ol li");
   const c = await p.textContent("[data-testid=text-route-conditions]");
   if (!c.includes("У розрахунку") || !c.includes("Рельєф: Київ")) throw new Error("conditions: " + c);
   if (!(await p.textContent("[data-testid=cold-start-note]")).includes("σ = 1,32")) throw new Error("cold-start note");
@@ -202,8 +206,9 @@ await t("E20b route recommendations: a change is applied and the plan is rebuilt
 });
 await t("E20c fewer-stops mode: not more stops than the fastest plan", async () => {
   const stopsNow = async () => Number((await p.textContent("[data-testid=text-route-summary]")).match(/(\d+) зарядн/)?.[1] ?? 0);
-  await p.waitForSelector("[data-testid=text-route-summary]"); const fast = await stopsNow();
-  await p.click("[data-testid=button-fewer-stops]"); await p.waitForTimeout(1500); await p.waitForSelector("[data-testid=text-route-summary]");
+  // the plan after the applied recommendation may still be loading
+  await p.waitForLoadState("networkidle"); await p.waitForSelector("[data-testid=text-route-summary]"); const fast = await stopsNow();
+  await p.click("[data-testid=button-fewer-stops]"); await p.waitForTimeout(500); await p.waitForLoadState("networkidle"); await p.waitForSelector("[data-testid=text-route-summary]");
   const few = await stopsNow();
   if (few > fast) throw new Error(`fewer stops: ${few} > ${fast}`);
   if ((await p.getAttribute("[data-testid=button-fewer-stops]", "aria-checked")) !== "true") throw new Error("mode not selected");
@@ -226,15 +231,28 @@ await t("E20e waypoint: the plan goes through it", async () => {
   await p.screenshot({ path: `${SHOTS}/via.png`, fullPage: false });
   await p.click("[data-testid=button-remove-via-0]"); await p.waitForTimeout(900);
 });
+await t("E20f destination found by address", async () => {
+  await p.selectOption("[data-testid=select-to]", "point");
+  await p.fill("[data-testid=map-pick-to-address]", "площа Ринок 1 Львів");
+  await p.click("[data-testid=map-pick-to-search]");
+  await p.waitForFunction(() => /площа Ринок, 1, Львів/.test(document.body.textContent ?? ""), null, { timeout: 30000 });
+  await p.waitForSelector("[data-testid=text-route-summary]", { timeout: 60000 });
+  await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForTimeout(900);
+});
 await t("E30 trip replay: the car moves, a station fails, the plan is rebuilt", async () => {
-  await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-to]", "lviv");
+  await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv");
   await p.waitForSelector("[data-testid=button-demo-trip]", { timeout: 60000 }); await p.click("[data-testid=button-demo-trip]");
   await p.waitForSelector("[data-testid=card-drive-demo]"); await p.click("[data-testid=button-demo-play]");
   await p.waitForFunction(() => /км/.test(document.querySelector("[data-testid=text-drive-km]")?.textContent ?? "") && document.querySelectorAll("[data-testid=list-demo-events] li").length >= 1);
   await p.waitForTimeout(1500); await p.click("[data-testid=button-demo-fail]");
   await p.waitForFunction(() => /новий план/.test(document.querySelector("[data-testid=list-demo-events]")?.textContent ?? ""), null, { timeout: 60000 });
+  // drive to the end: the driven legs go to the trip history
+  await p.click("role=radio[name=швидко]");
+  if (await p.isVisible("[data-testid=button-demo-play]") && /Далі|Їхати/.test(await p.textContent("[data-testid=button-demo-play]"))) await p.click("[data-testid=button-demo-play]");
+  await p.waitForFunction(() => /записано|закінчився/.test(document.querySelector("[data-testid=list-demo-events]")?.textContent ?? ""), null, { timeout: 120000 });
+  await p.screenshot({ path: `${SHOTS}/replay-end.png`, fullPage: true });
   await p.click("[data-testid=button-drive-finish]");
-  await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]");
+  await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); 
 });
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");
@@ -259,10 +277,10 @@ await t("E29 data modes: learning mode is labelled, live mode without a feed nev
   const statuses = await p.locator("[data-testid=text-station-status]").allTextContents();
   if (!statuses.length || !statuses.every((x) => x.includes("немає актуальних даних"))) throw new Error(statuses.slice(0, 3).join(" / "));
   if (await p.locator("text=симуляція").count()) throw new Error("simulated status shown in live mode");
-  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=tag-route-live]");
+  await p.click("[data-testid=link-nav-routes]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForSelector("[data-testid=tag-route-live]");
   await p.screenshot({ path: `${SHOTS}/route-live.png`, fullPage: true });
   await p.click("[data-testid=chip-data-mode]"); await p.check("[data-testid=radio-mode-simulation]");
-  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=tag-route-simulation]");
+  await p.click("[data-testid=link-nav-routes]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForSelector("[data-testid=tag-route-simulation]");
 });
 
 // phone: installable app, bottom navigation, offline, en route
@@ -280,7 +298,7 @@ await t("E25 installable: manifest, icons and service worker", async () => {
 });
 await t("E26 phone: bottom navigation, side menu behind \"More\", no horizontal scroll", async () => {
   await mp.waitForSelector("[data-testid=nav-bottom]");
-  await mp.click("[data-testid=link-bottom-routes]"); await mp.waitForURL(/\/routes$/); await mp.waitForSelector("[data-testid=text-route-summary]");
+  await mp.click("[data-testid=link-bottom-routes]"); await mp.waitForURL(/\/routes$/); await mp.selectOption("[data-testid=select-from]", "kyiv"); await mp.selectOption("[data-testid=select-to]", "lviv"); await mp.waitForSelector("[data-testid=text-route-summary]");
   await mp.screenshot({ path: `${SHOTS}/phone-routes.png` });
   for (const path of ["/dashboard", "/routes", "/drive", "/charging", "/trips"]) {
     await mp.goto(B + path); await mp.waitForTimeout(700);

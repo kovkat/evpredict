@@ -69,3 +69,13 @@ test("waypoints: legs are joined into one plan with a via stop", async () => {
   assert.equal(new Set(j.stops.map((s) => s.nodeId)).size, 5);
   assert.ok(!joinLegs([leg(0, 100, 40), { ...leg(100, 200, 0), found: false }]).found);
 });
+
+
+test("replayed leg: a dynamic driver uses more than the model, an economical one less", async () => {
+  const { simulateLeg, DRIVER_PROFILES, findVehicle } = await import("../src/index.ts");
+  const p = findVehicle("kia-niro-ev-64")!.params;
+  const r = (id: string) => { const x = simulateLeg(p, DRIVER_PROFILES.find((d) => d.id === id)!, 120, 0, 0); return x.trueKWh / x.modelKWh; };
+  assert.ok(r("dynamic") > 1.05);
+  assert.ok(r("eco") < 1);
+  assert.ok(Math.abs(r("normal") - 1) < 1e-9);
+});

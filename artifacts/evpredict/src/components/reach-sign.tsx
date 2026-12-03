@@ -34,7 +34,7 @@ export function ReachSign({ winterKm, summerKm }: { winterKm: number; summerKm: 
   return (
     <div className="sign overflow-hidden px-5 pb-3 pt-4" data-testid="sign-reach">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/80 pb-3">
-        <h2 className="display text-[18px] font-bold">Куди доїдете без зарядки</h2>
+        <h2 className="display text-[18px] font-bold">{rows.some((r) => r.km <= summerKm) ? "Куди доїдете без зарядки" : "Найближчі міста: потрібна зарядка"}</h2>
         <label className="flex items-center gap-2 text-[13px] text-white/90">
           з міста
           <select value={from.id} onChange={(e) => choose(e.target.value)} data-testid="select-reach-from"
@@ -60,7 +60,7 @@ export function ReachSign({ winterKm, summerKm }: { winterKm: number; summerKm: 
         })}
       </ul>
       <p className="mt-2 text-[12px] leading-[1.45] text-white/90">
-        Повний заряд, траса, до резерву. Натисніть на місто, щоб спланувати маршрут.
+        Відстані дорогами приблизні. «Доїдете» означає повний заряд, трасу і резерв при прибутті. Натисніть на місто, щоб спланувати маршрут.
       </p>
     </div>
   );

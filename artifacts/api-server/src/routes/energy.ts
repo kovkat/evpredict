@@ -38,6 +38,7 @@ import { combineTrip, tripWeather, weatherAt } from "../lib/open-meteo.js";
 import { ownStationsForRequest } from "../lib/own-stations.js";
 import { OcpiStatusProvider, liveConfigured } from "../lib/ocpi";
 import { roadRoute, roadsEnabled, type LatLon } from "../lib/osrm.js";
+import { geocode } from "../lib/geocode.js";
 
 export const STATIONS = uaStations as StationRecord[];
 export const STATIONS_SNAPSHOT = "2026-10-10"; // export date
@@ -383,6 +384,17 @@ router.get("/weather", async (req, res, next) => {
     const w = await weatherAt(parsed.data.lat, parsed.data.lon, parsed.data.time ? new Date(parsed.data.time) : new Date());
     if (!w) return res.status(503).json({ error: "Прогноз погоди для цього часу недоступний" });
     return res.json(w);
+  } catch (e) { return next(e); }
+});
+
+// address search for points of the route
+router.get("/geocode", async (req, res, next) => {
+  try {
+    const parsed = z.object({ q: z.string().trim().min(3).max(120) }).safeParse(req.query);
+    if (!parsed.success) return badRequest(res, "Введіть адресу", z.flattenError(parsed.error));
+    const places = await geocode(parsed.data.q);
+    if (!places) return res.status(503).json({ error: "Пошук адрес зараз недоступний, позначте точку на карті" });
+    return res.json({ places });
   } catch (e) { return next(e); }
 });
 

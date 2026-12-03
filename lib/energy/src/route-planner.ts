@@ -63,6 +63,7 @@ export interface RouteStop {
 export interface RouteOption {
   found: boolean;
   risky: boolean;                    // found only without the safety margin
+  ownMinSocPct?: number;             // baseline only: the lowest charge by its own constant consumption
   stops: RouteStop[];
   km: number;
   driveMinutes: number;
@@ -106,6 +107,7 @@ export function joinLegs(legs: RouteOption[]): RouteOption {
     driveMinutes: sum((l) => l.driveMinutes), chargeMinutes: sum((l) => l.chargeMinutes), waitMinutes: sum((l) => l.waitMinutes),
     totalMinutes: sum((l) => l.totalMinutes), arriveSocPct: legs[legs.length - 1].arriveSocPct,
     minSocPct: Math.min(...legs.map((l) => l.minSocPct)), energyKWh: sum((l) => l.energyKWh),
+    ...(legs.every((l) => l.ownMinSocPct !== undefined) ? { ownMinSocPct: Math.min(...legs.map((l) => l.ownMinSocPct!)) } : {}),
     climbM: sum((l) => l.climbM), descentM: sum((l) => l.descentM),
     ...(geometry.length ? { geometry } : {}), ...(path.length ? { path } : {}),
   };
@@ -245,9 +247,22 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     return { found: true, risky: isRisky, stops, path, km, driveMinutes: drive, chargeMinutes: charge, waitMinutes: waited, totalMinutes: drive + charge + waited,
       arriveSocPct: soc * 100, minSocPct: minSoc * 100, energyKWh: energy / 1000, climbM: climb, descentM: descent };
   };
+  // what the baseline itself expected: its constant consumption on every edge, charging to its target
+  const ownMinSoc = (pl: TripPlan) => {
+    const cap = req.vehicle.usableKWh * 1000;
+    let soc = req.socStartPct / 100, min = soc;
+    pl.steps.forEach((s, i) => {
+      if (i > 0) {
+        const e = graph.adj.get(pl.steps[i - 1].node)!.find((x) => x.to === s.node)!;
+        soc -= (constWhKm * e.lengthKm) / cap; min = Math.min(min, soc);
+      }
+      if (s.chargeTo !== undefined && soc < s.chargeTo) soc = s.chargeTo;
+    });
+    return min * 100;
+  };
   const result: RoutePlanResult = {
     evpredict: describe(oursPlan, risky),
-    baseline: describe(basePlan, false),
+    baseline: { ...describe(basePlan, false), ...(basePlan ? { ownMinSocPct: ownMinSoc(basePlan) } : {}) },
     stationsInCorridor: nodes.length - 2,
     corridorKm,
     road: !!req.road,

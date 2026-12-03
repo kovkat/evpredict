@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { startFakeOpenMeteo, fakeTemp } from "./fake-open-meteo.mjs";
 import { startFakeOsrm, fakeLegKm } from "./fake-osrm.mjs";
 import { startFakeOcpi, ocpiLocation } from "./fake-ocpi.mjs";
+import { startFakeNominatim } from "./fake-nominatim.mjs";
 
-let server, base, meteo, osrm, api;
+let server, base, meteo, osrm, nominatim, api;
 before(async () => {
   process.env.PGLITE_DIR = "memory";
   delete process.env.DATABASE_URL;
@@ -15,13 +16,15 @@ before(async () => {
   process.env.OPEN_METEO_ARCHIVE_URL = meteo.url;
   osrm = await startFakeOsrm();
   process.env.OSRM_URL = osrm.url;
+  nominatim = await startFakeNominatim();
+  process.env.NOMINATIM_URL = nominatim.url;
   // built server by default; API_ENTRY=../src/index.ts for coverage
   api = await import(process.env.API_ENTRY ?? "../dist/index.mjs");
   const app = api.default;
   await new Promise((r) => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}/api`;
 });
-after(() => { server?.close(); meteo?.close(); osrm?.close(); });
+after(() => { server?.close(); meteo?.close(); osrm?.close(); nominatim?.close(); });
 
 const post = (path, body) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const trip = { parts: [{ type: "city", km: 8, speedKmh: 35, stopsPerKm: 1.5 }, { type: "highway", km: 70, speedKmh: 110, stopsPerKm: 0 }], tempC: -5, elevGainM: 350, elevLossM: 260 };
@@ -133,6 +136,13 @@ test("route to and from points on the map", async () => {
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "point-to", toPoint: { lat: 50.45, lon: 30.52 }, socStartPct: 80, reservePct: 10, tempC: 10 })).status, 400);
 });
 
+test("baseline keeps the reserve by its own consumption, not by the driver's", async () => {
+  const p = await (await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "lviv", socStartPct: 90, reservePct: 10, tempC: 0, personalFactor: 1.33, useRoads: false })).json();
+  assert.ok(p.baseline.found);
+  assert.ok(p.baseline.ownMinSocPct >= 10 - 1e-6);
+  assert.ok(p.baseline.minSocPct < p.baseline.ownMinSocPct);
+});
+
 test("route with waypoints: legs are chained and joined", async () => {
   const body = { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "lviv", socStartPct: 90, reservePct: 10, tempC: 10, useRoads: false };
   const direct = await (await post("/route/plan", body)).json();
@@ -153,6 +163,19 @@ test("route with waypoints: legs are chained and joined", async () => {
   const rec = await (await post("/route/recommendations", { ...body, via: [{ lat: 49.23, lon: 28.47 }] })).json();
   assert.deepEqual(rec.items, []);
   assert.equal((await post("/route/plan", { ...body, via: [1, 2, 3, 4].map(() => ({ lat: 49.2, lon: 28.4 })) })).status, 400);
+});
+
+test("address search: results in Ukraine, cache, errors", async () => {
+  const r = await fetch(base + "/geocode?q=" + encodeURIComponent("Хрещатик 22"));
+  assert.equal(r.status, 200);
+  const { places } = await r.json();
+  assert.equal(places.length, 1);
+  assert.equal(places[0].lat, 50.4477);
+  const n = nominatim.calls.search;
+  await fetch(base + "/geocode?q=" + encodeURIComponent("хрещатик 22"));
+  assert.equal(nominatim.calls.search, n);                         // the same query is answered from the cache
+  assert.equal((await fetch(base + "/geocode?q=ab")).status, 400);
+  assert.equal((await fetch(base + "/geocode?q=fail%20street")).status, 503);
 });
 
 test("station status sources: simulation, live without a feed, live over OCPI", async () => {
