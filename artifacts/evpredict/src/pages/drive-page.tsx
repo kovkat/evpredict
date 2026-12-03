@@ -166,7 +166,9 @@ export function DrivePage() {
     if (!fix) return;
     setBusy(true); setError("");
     try {
-      const body = { ...trip.body, fromPoint: { lat: fix.lat, lon: fix.lon }, socStartPct: Math.max(socNow, Number(trip.body.reservePct ?? 0) + 1),
+      // waypoints already passed are not visited again
+      const via = trip.plan.evpredict.stops.filter((s) => s.kind === "via" && s.kmFromStart > (check?.kmDone ?? 0)).map((s) => ({ lat: s.lat, lon: s.lon, name: s.title }));
+      const body = { ...trip.body, via: via.length ? via : undefined, fromPoint: { lat: fix.lat, lon: fix.lon }, socStartPct: Math.max(socNow, Number(trip.body.reservePct ?? 0) + 1),
         departure: new Date().toISOString(), ...(demo ? { avoidStations: demo.failed.map((f) => f.id) } : {}) };
       const p = await apiFetch<MapPlan>("/route/plan", { json: body });
       // without a plan from here the old one stays on screen
@@ -264,8 +266,8 @@ export function DrivePage() {
             </Surface>
           ) : check.next && (
             <Surface className="p-5" data-testid="card-drive-next">
-              <div className="text-[12.5px] text-dim">{check.next.kind === "station" ? "Наступна зупинка" : "Пункт призначення"}</div>
-              <div className="mt-0.5 text-[17px] font-semibold leading-snug">{check.next.kind === "station" ? (check.next.own ? "Моя точка" : check.next.title || "Станція") : to}</div>
+              <div className="text-[12.5px] text-dim">{check.next.kind === "station" ? "Наступна зупинка" : check.next.kind === "via" ? "Проміжна точка" : "Пункт призначення"}</div>
+              <div className="mt-0.5 text-[17px] font-semibold leading-snug">{check.next.kind === "station" ? (check.next.own ? "Моя точка" : check.next.title || "Станція") : check.next.kind === "via" ? check.next.title || "Проміжна точка" : to}</div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div><div className="display num text-[30px] font-bold leading-none" data-testid="text-drive-km">{fmt(check.kmToNext ?? 0, 0)}<span className="ml-1 text-[15px] font-semibold">км</span></div><div className="mt-1 text-[12.5px] text-dim">до неї</div></div>
                 <div><div className={`display num text-[30px] font-bold leading-none ${(check.projectedNextPct ?? 0) < Number(trip.body.reservePct ?? 10) ? "text-[hsl(var(--destructive))]" : ""}`} data-testid="text-drive-projected">{fmt(Math.max(check.projectedNextPct ?? 0, 0), 0)}<span className="ml-1 text-[15px] font-semibold">%</span></div><div className="mt-1 text-[12.5px] text-dim">заряд на прибуття</div></div>

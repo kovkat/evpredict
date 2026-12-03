@@ -45,3 +45,25 @@ test("pointAt walks the plan line and locateOnPlan finds the same distance", asy
     assert.ok(Math.abs(locateOnPlan(plan, p.lat, p.lon).km - km) < 0.5, `${km}`);
   }
 });
+
+test("waypoints: legs are joined into one plan with a via stop", async () => {
+  const { joinLegs } = await import("../src/index.ts");
+  const leg = (from: number, to: number, socEnd: number) => ({
+    found: true, risky: false, km: to - from, driveMinutes: to - from, chargeMinutes: 10, waitMinutes: 1, totalMinutes: to - from + 11,
+    arriveSocPct: socEnd, minSocPct: socEnd, energyKWh: 10, climbM: 5, descentM: 3,
+    stops: [
+      { nodeId: "a", kind: "origin" as const, title: "", town: "", lat: 50, lon: lon(from), socArrivePct: 80, kmFromStart: 0 },
+      { nodeId: "s", kind: "station" as const, title: "", town: "", lat: 50, lon: lon((from + to) / 2), socArrivePct: 20, chargeToPct: 70, kmFromStart: (to - from) / 2 },
+      { nodeId: "b", kind: "destination" as const, title: "", town: "", lat: 50, lon: lon(to), socArrivePct: socEnd, kmFromStart: to - from },
+    ],
+  });
+  const j = joinLegs([leg(0, 100, 40), leg(100, 250, 30)]);
+  assert.deepEqual(j.stops.map((s) => s.kind), ["origin", "station", "via", "station", "destination"]);
+  assert.deepEqual(j.stops.map((s) => s.kmFromStart), [0, 50, 100, 175, 250]);
+  assert.equal(j.km, 250);
+  assert.equal(j.totalMinutes, 111 + 161);
+  assert.equal(j.minSocPct, 30);
+  assert.equal(j.arriveSocPct, 30);
+  assert.equal(new Set(j.stops.map((s) => s.nodeId)).size, 5);
+  assert.ok(!joinLegs([leg(0, 100, 40), { ...leg(100, 200, 0), found: false }]).found);
+});

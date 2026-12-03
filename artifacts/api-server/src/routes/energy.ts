@@ -14,6 +14,8 @@ import {
   validateTrip,
   withStateOfHealth,
   planRoute,
+  joinLegs,
+  type RouteOption,
   UA_CITIES,
   DEFAULT_SAFETY,
   list,
@@ -155,6 +157,7 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   fromId: z.string(),
   fromPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() }).optional(),  // current position or a point on the map
   toId: z.string(),
+  via: z.array(z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() })).max(3).optional(),  // waypoints in order
   toPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() }).optional(),    // destination picked on the map
   socStartPct: z.number().min(5).max(100),
   reservePct: z.number().min(0).max(30),
@@ -189,8 +192,67 @@ function pointAsCity(p: { lat: number; lon: number; name?: string }, id: string,
   return { id, name: p.name || name, nameEn, lat: p.lat, lon: p.lon, elevM: near.elevM ?? 0 };
 }
 
-/** Validates the request, fetches weather, builds both plans; returns status and body */
-export async function planRouteRequest(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
+type PlanOut = { status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest };
+
+/**
+ * With waypoints the trip is planned leg by leg: each leg starts with the charge, time and place
+ * where the previous one ended. EVPredict and the baseline are chained separately, each with its own
+ * arrival charge, then the legs are joined into one plan.
+ */
+export async function planRouteRequest(body: unknown, own: StationRecord[] = []): Promise<PlanOut> {
+  const parsed = routeRequestSchema.safeParse(body);
+  if (!parsed.success || !parsed.data.via?.length) return planLeg(body, own);
+  const b = parsed.data;
+  const first = await planLeg({ ...b, via: undefined }, own);   // validation of the whole request
+  if (first.status !== 200) return first;
+  const ends = [
+    ...(b.via ?? []).map((p, i) => ({ lat: p.lat, lon: p.lon, name: p.name || `Проміжна точка ${i + 1}` })),
+    (first.payload.to as City),
+  ];
+  const chain = async (which: "evpredict" | "baseline") => {
+    const out: PlanOut[] = [];
+    let from: { lat: number; lon: number; name: string } = first.payload.from as City;
+    let soc = b.socStartPct, dep = b.departure ? new Date(b.departure) : new Date();
+    for (const to of ends) {
+      const leg = await planLeg({ ...b, via: undefined, weather: undefined, tempC: first.request!.tempC,
+        fromId: "here", fromPoint: { lat: from.lat, lon: from.lon, name: from.name },
+        toId: "point-to", toPoint: { lat: to.lat, lon: to.lon, name: to.name },
+        socStartPct: soc, departure: dep.toISOString() }, own);
+      out.push(leg);
+      const o = leg.payload[which] as RouteOption | undefined;
+      if (leg.status !== 200 || !o?.found) break;
+      soc = o.arriveSocPct; dep = new Date(dep.getTime() + o.totalMinutes * 60e3); from = to;
+      if (soc <= b.reservePct && to !== ends[ends.length - 1]) break;
+    }
+    return out;
+  };
+  const [ev, base] = await Promise.all([chain("evpredict"), chain("baseline")]);
+  const bad = ev.find((l) => l.status !== 200);
+  if (bad) return bad;
+  const option = (legs: PlanOut[], which: "evpredict" | "baseline") => {
+    const opts = legs.map((l) => l.payload[which] as RouteOption);
+    // a leg that could not be reached leaves the whole plan not found
+    if (opts.length < ends.length) opts.push({ ...opts[opts.length - 1], found: false });
+    const j = joinLegs(opts);
+    let k = 0;
+    for (const st of j.stops) if (st.kind === "via") st.title = ends[k++]?.name ?? "";
+    return j;
+  };
+  const p0 = ev[0].payload;
+  const corridor = ev.flatMap((l) => l.payload.corridorStations as unknown[]);
+  return {
+    status: 200, request: first.request,
+    payload: {
+      ...p0, from: p0.from, to: first.payload.to, via: ends.slice(0, -1),
+      evpredict: option(ev, "evpredict"), baseline: option(base, "baseline"),
+      corridorStations: corridor, stationsInCorridor: ev.reduce((a, l) => a + (l.payload.stationsInCorridor as number), 0),
+      roads: { ...(p0.roads as object), verified: ev.every((l) => (l.payload.roads as { verified: boolean }).verified) },
+    },
+  };
+}
+
+/** Validates the request, fetches weather, builds both plans for one leg; returns status and body */
+async function planLeg(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success) return { status: 400, payload: { error: "Некоректний запит маршруту", details: z.flattenError(parsed.error) } };
   const b = parsed.data;
@@ -300,6 +362,11 @@ router.post("/forecast/recommendations", (req, res) => {
 router.post("/route/recommendations", async (req, res, next) => {
   try {
     const r = await planRouteRequest(req.body, await ownStationsForRequest(req, STATIONS));
+    if (r.status === 200 && r.payload.via) {
+      // with waypoints each leg is a separate search; changes are not evaluated for the joined plan
+      const o = r.payload.evpredict as RouteOption;
+      return res.json({ goal: o.found && !o.risky ? "faster" : "reach", base: { found: o.found, risky: o.risky, stops: o.stops.filter((x) => x.kind === "station").length, totalMinutes: o.totalMinutes, minSocPct: o.minSocPct }, items: [], checked: 0, checkedKinds: [] });
+    }
     if (r.status !== 200 || !r.planRequest) return res.status(r.status).json(r.payload);
     const current = { evpredict: r.payload.evpredict } as RoutePlanResult;
     return res.json(recommendRoute(r.planRequest, current, r.request?.lang ?? "uk"));

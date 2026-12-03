@@ -41,7 +41,7 @@ export interface RoutePlanRequest {
 
 export interface RouteStop {
   nodeId: string;
-  kind: "origin" | "station" | "destination";
+  kind: "origin" | "station" | "via" | "destination";   // via: a waypoint the driver asked to pass
   title: string;
   town: string;
   lat: number;
@@ -76,6 +76,39 @@ export interface RouteOption {
   descentM: number;
   geometry?: [number, number][];     // road polyline [lat, lon]
   path?: { nodeId: string; lat: number; lon: number; kmFromStart: number }[];  // all graph vertices, pass-through stations too
+}
+
+/**
+ * Joins legs planned one after another (origin -> waypoints -> destination) into one plan.
+ * The arrival of a leg and the start of the next one become a single "via" stop;
+ * distances along the trip and path vertices are shifted by the length of earlier legs.
+ */
+export function joinLegs(legs: RouteOption[]): RouteOption {
+  if (legs.length === 1) return legs[0];
+  const found = legs.every((l) => l.found);
+  const stops: RouteStop[] = [], path: NonNullable<RouteOption["path"]> = [], geometry: [number, number][] = [];
+  let km = 0;
+  legs.forEach((l, i) => {
+    const last = i === legs.length - 1;
+    l.stops.forEach((st, j) => {
+      if (i > 0 && j === 0) return;                       // the same point as the previous leg's arrival
+      const s2 = { ...st, kmFromStart: st.kmFromStart + km, nodeId: `${i}:${st.nodeId}` };
+      if (st.kind === "destination" && !last) s2.kind = "via";
+      stops.push(s2);
+    });
+    (l.path ?? []).forEach((p, j) => { if (i === 0 || j > 0) path.push({ ...p, kmFromStart: p.kmFromStart + km, nodeId: `${i}:${p.nodeId}` }); });
+    (l.geometry ?? []).forEach((g) => geometry.push(g));
+    km += l.km;
+  });
+  const sum = (f: (l: RouteOption) => number) => legs.reduce((a, l) => a + f(l), 0);
+  return {
+    found, risky: legs.some((l) => l.risky), stops, km,
+    driveMinutes: sum((l) => l.driveMinutes), chargeMinutes: sum((l) => l.chargeMinutes), waitMinutes: sum((l) => l.waitMinutes),
+    totalMinutes: sum((l) => l.totalMinutes), arriveSocPct: legs[legs.length - 1].arriveSocPct,
+    minSocPct: Math.min(...legs.map((l) => l.minSocPct)), energyKWh: sum((l) => l.energyKWh),
+    climbM: sum((l) => l.climbM), descentM: sum((l) => l.descentM),
+    ...(geometry.length ? { geometry } : {}), ...(path.length ? { path } : {}),
+  };
 }
 
 export interface RoutePlanResult {

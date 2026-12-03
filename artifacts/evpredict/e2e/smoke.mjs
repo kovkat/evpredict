@@ -219,6 +219,13 @@ await t("E20d destination picked on the map", async () => {
   await p.screenshot({ path: `${SHOTS}/map-point.png` });
   await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForTimeout(900);
 });
+await t("E20e waypoint: the plan goes through it", async () => {
+  await p.click("[data-testid=button-add-via]");
+  await p.selectOption("[data-testid=select-via-0]", "vinnytsia");
+  await p.waitForFunction(() => /Через: Вінниця/.test(document.body.textContent ?? ""), null, { timeout: 60000 });
+  await p.screenshot({ path: `${SHOTS}/via.png`, fullPage: false });
+  await p.click("[data-testid=button-remove-via-0]"); await p.waitForTimeout(900);
+});
 await t("E30 trip replay: the car moves, a station fails, the plan is rebuilt", async () => {
   await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-to]", "lviv");
   await p.waitForSelector("[data-testid=button-demo-trip]", { timeout: 60000 }); await p.click("[data-testid=button-demo-trip]");

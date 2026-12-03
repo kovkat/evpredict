@@ -127,6 +127,12 @@ export function RouteMap({ plan, reservePct, here, ghosts = NONE, failed = NONE,
           html: `<div style="width:24px;height:24px;border-radius:5px;background:#0f5bb5;color:#fff;display:grid;place-items:center;font:700 12px/1 'Fixel Text',system-ui;border:2px solid #fff;box-shadow:0 0 0 1px #0f5bb5,0 1px 4px rgb(0 0 0/.35)">${i + 1}</div>` }) })
           .bindTooltip(stopHtml(s, i + 1), { direction: "top" }).addTo(map));
     }
+    const viaStops = (plan.evpredict.found ? plan.evpredict : plan.baseline).stops.filter((s) => s.kind === "via");
+    for (const c of viaStops) {
+      bounds.extend([c.lat, c.lon]);
+      L.circleMarker([c.lat, c.lon], { radius: 6, color: ink, weight: 2.5, fillColor: "#f5b800", fillOpacity: 1 })
+        .bindTooltip(c.title || "Проміжна точка", { permanent: true, direction: "right", className: "route-city" }).addTo(map);
+    }
     for (const c of [plan.from, plan.to]) {
       L.circleMarker([c.lat, c.lon], { radius: 7, color: ink, weight: 2.5, fillColor: paper, fillOpacity: 1 })
         .bindTooltip(c.name, { permanent: true, direction: "right", className: "route-city" }).addTo(map);

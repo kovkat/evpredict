@@ -133,6 +133,28 @@ test("route to and from points on the map", async () => {
   assert.equal((await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "point-to", toPoint: { lat: 50.45, lon: 30.52 }, socStartPct: 80, reservePct: 10, tempC: 10 })).status, 400);
 });
 
+test("route with waypoints: legs are chained and joined", async () => {
+  const body = { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "lviv", socStartPct: 90, reservePct: 10, tempC: 10, useRoads: false };
+  const direct = await (await post("/route/plan", body)).json();
+  const r = await post("/route/plan", { ...body, via: [{ lat: 49.23, lon: 28.47, name: "Вінниця" }] });
+  assert.equal(r.status, 200);
+  const p = await r.json();
+  assert.equal(p.via.length, 1);
+  assert.ok(p.evpredict.found);
+  const kinds = p.evpredict.stops.map((s) => s.kind);
+  assert.equal(kinds[0], "origin"); assert.equal(kinds.at(-1), "destination");
+  const v = p.evpredict.stops.find((s) => s.kind === "via");
+  assert.ok(v && v.lat === 49.23 && v.title === "Вінниця");
+  // the detour through Vinnytsia is longer than the direct trip, kilometres grow along the plan
+  assert.ok(p.evpredict.km > direct.evpredict.km);
+  const km = p.evpredict.stops.map((s) => s.kmFromStart);
+  assert.deepEqual(km, [...km].sort((a, b) => a - b));
+  assert.ok(p.baseline.stops.some((s) => s.kind === "via") || !p.baseline.found);
+  const rec = await (await post("/route/recommendations", { ...body, via: [{ lat: 49.23, lon: 28.47 }] })).json();
+  assert.deepEqual(rec.items, []);
+  assert.equal((await post("/route/plan", { ...body, via: [1, 2, 3, 4].map(() => ({ lat: 49.2, lon: 28.4 })) })).status, 400);
+});
+
 test("station status sources: simulation, live without a feed, live over OCPI", async () => {
   const at = "/stations/nearby?lat=50.4501&lon=30.5234&radiusKm=2&dcOnly=1";
   // simulation: every station has a simulated status

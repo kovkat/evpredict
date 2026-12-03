@@ -75,7 +75,7 @@ function OptionCard({ title, subtitle, option, highlight, reservePct, testId, li
               <span className={`absolute -left-[9px] top-0.5 flex h-4 w-4 items-center justify-center rounded-[4px] text-[10px] font-bold ${st.kind === "station" ? (highlight ? "bg-[hsl(var(--primary))] text-white" : "bg-[hsl(var(--muted-foreground))] text-[hsl(var(--background))]") : "border-2 border-[hsl(var(--foreground))] bg-[hsl(var(--card))]"}`}>{n || ""}</span>
               <span className="num text-dim">{fmt(st.kmFromStart, 0)} км</span>
               <span>
-                <span className="font-semibold">{st.kind === "station" ? (st.title || "Зарядна станція") : st.kind === "origin" ? "Старт" : "Прибуття"}</span>
+                <span className="font-semibold">{st.kind === "station" ? (st.title || "Зарядна станція") : st.kind === "origin" ? "Старт" : st.kind === "via" ? `Через: ${st.title || "проміжна точка"}` : "Прибуття"}</span>
                 {st.kind === "station" && (st.own
                   ? <span className="text-dim" data-testid="text-own-stop">, моя точка, {fmt(st.maxKw ?? 0, 1)} кВт {st.ac ? "AC" : "DC"}</span>
                   : <span className="text-dim">, {st.town}, {fmt(st.maxKw ?? 0, 0)} кВт</span>)}
@@ -113,6 +113,9 @@ export function RoutePlannerPage() {
   // "point" in a select means a point picked on the map
   const [fromPt, setFromPt] = useState<MapPoint | null>(null);
   const [toPt, setToPt] = useState<MapPoint | null>(null);
+  // waypoints in order: a city of the list or a point on the map
+  const [via, setVia] = useState<{ key: number; id: string; pt: MapPoint | null }[]>([]);
+  const setViaAt = (key: number, patch: Partial<{ id: string; pt: MapPoint | null }>) => setVia((v) => v.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const [temp, setTemp] = useState("");
   const [useWeather, setUseWeather] = useState(true);
   const [departure, setDeparture] = useState(nextHourLocal);
@@ -139,6 +142,11 @@ export function RoutePlannerPage() {
   }, [loadSaved]);
 
   const roadFactorsOk = !!summary && summary.reliableTrips >= num("safetyMinTrips");
+  const viaPoints = useMemo(() => via.flatMap((x) => {
+    if (x.id === "point") return x.pt ? [{ ...x.pt, name: "Точка на карті" }] : [];
+    const c = meta?.cities.find((m) => m.id === x.id);
+    return c ? [{ lat: c.lat, lon: c.lon, name: c.name }] : [];
+  }), [via, meta]);
   const request = useMemo(() => {
     if (!vehicle || (!useWeather && temp === "")) return null;
     const dep = new Date(departure);
@@ -146,6 +154,7 @@ export function RoutePlannerPage() {
       vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, fromId: fromId === "point" ? "here" : fromId, toId: toId === "point" ? "point-to" : toId,
       ...(fromId === "point" && fromPt ? { fromPoint: { ...fromPt, name: "Точка на карті" } } : {}),
       ...(toId === "point" && toPt ? { toPoint: toPt } : {}),
+      ...(viaPoints.length ? { via: viaPoints } : {}),
       socStartPct: Number(socStart), reservePct: Number(reserve),
       tempC: temp !== "" ? Number(temp) : undefined, useWeather, departure: Number.isNaN(dep.getTime()) ? undefined : dep.toISOString(),
       // the hybrid model only when it was more accurate on this driver's trips; its own k and margin
@@ -156,7 +165,7 @@ export function RoutePlannerPage() {
             safetyFactor: usePersonal && summary ? safetyFromHistory(summary.personalFactor, summary.ratios) : undefined }),
       queueLoad, outagePct, highwayKmh, fewerStops, dataMode,
     };
-  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, fewerStops, dataMode, fromPt, toPt]);
+  }, [vehicle, fromId, toId, socStart, reserve, temp, useWeather, departure, usePersonal, summary, roadFactorsOk, queueLoad, outagePct, highwayKmh, fewerStops, dataMode, fromPt, toPt, viaPoints]);
 
   // weather is fetched by the browser; without it the server tries itself
   const withWeather = useCallback(async <T extends { useWeather: boolean; fromId: string; toId: string; departure?: string; fromPoint?: MapPoint; toPoint?: MapPoint }>(r: T) => {
@@ -169,7 +178,7 @@ export function RoutePlannerPage() {
   useEffect(() => {
     if (!request) return;
     setSaveState("");
-    if ((fromId === "point" && !fromPt) || (toId === "point" && !toPt)) { setPlan(null); setError("Позначте точку на карті."); return; }
+    if ((fromId === "point" && !fromPt) || (toId === "point" && !toPt) || via.some((x) => x.id === "point" && !x.pt)) { setPlan(null); setError("Позначте точку на карті."); return; }
     if (fromId !== "point" && fromId === toId) { setPlan(null); setError("Оберіть два різні міста."); return; }
     let stale = false;
     const timer = setTimeout(() => {
@@ -181,7 +190,7 @@ export function RoutePlannerPage() {
         .finally(() => { if (!stale) setLoading(false); });
     }, 300);
     return () => { stale = true; clearTimeout(timer); };
-  }, [request, withWeather, fromId, toId, fromPt, toPt]);
+  }, [request, withWeather, fromId, toId, fromPt, toPt, via]);
 
   // recommendations after the plan: the same request with one input changed
   useEffect(() => {
@@ -260,6 +269,22 @@ export function RoutePlannerPage() {
             </div>
             {fromId === "point" && <PointPicker id="map-pick-from" label="Звідки" value={fromPt} onChange={setFromPt} cities={cityDots} />}
             {toId === "point" && <PointPicker id="map-pick-to" label="Куди" value={toPt} onChange={setToPt} cities={cityDots} />}
+            {via.map((x, i) => (
+              <div key={x.key} className="mt-3" data-testid={`row-via-${i}`}>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <SelectField id={`via-${i}`} label={`Через (${i + 1})`} value={x.id} onChange={(v) => setViaAt(x.key, { id: v })}>{cities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
+                  </div>
+                  <button type="button" data-testid={`button-remove-via-${i}`} onClick={() => setVia((v) => v.filter((y) => y.key !== x.key))}
+                    className="h-11 rounded-md border border-[hsl(var(--border))] px-3 text-[13px] font-medium hover:bg-[hsl(var(--muted))]">Прибрати</button>
+                </div>
+                {x.id === "point" && <PointPicker id={`map-pick-via-${i}`} label={`Через (${i + 1})`} value={x.pt} onChange={(p) => setViaAt(x.key, { pt: p })} cities={cityDots} />}
+              </div>
+            ))}
+            {via.length < 3 && (
+              <button type="button" data-testid="button-add-via" onClick={() => setVia((v) => [...v, { key: Date.now(), id: "point", pt: null }])}
+                className="mt-2 text-[13px] font-medium text-[hsl(var(--primary))] hover:underline">+ Додати проміжну точку</button>
+            )}
             <label className="mt-3 block">
               <span className="label">Час виїзду</span>
               <input type="datetime-local" data-testid="input-route-departure" value={departure} onChange={(e) => setDeparture(e.target.value)} className="field" />
