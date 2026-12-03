@@ -131,7 +131,7 @@ export const PARAMS = {
   edgePruneFactor: { symbol: "", name: "множник оптимістичної оцінки споживання для відсікання ребер", value: 0.5, unit: "", group: "graph", level: "setting", origin: "derived", note: "нижня межа споживання; відсікаються лише ребра, недосяжні за будь-яких умов" },
 
   // plan search
-  chargeTargets: { symbol: "Σ", name: "допустимі рівні заряджання", value: [0.5, 0.6, 0.7, 0.8, 0.9], unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
+  chargeTargets: { symbol: "Σ", name: "допустимі рівні заряджання", value: [0.5, 0.6, 0.7, 0.8, 0.9, 1], unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   minChargeIncrement: { symbol: "δ", name: "мінімальний приріст заряду на зупинці", value: 0.05, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   socTolerance: { symbol: "ε", name: "допуск порівняння заряду в домінуванні міток", value: 0.005, unit: "", group: "search", level: "setting", origin: "provisional", plan: "sensitivity" },
   minWorkProb: { symbol: "p_min", name: "мінімальна ймовірність роботи станції на час прибуття", value: 0.5, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },

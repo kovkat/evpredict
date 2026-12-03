@@ -29,7 +29,7 @@ reg = json.loads(subprocess.check_output(
 
 PROB = {k for k in reg if k in ("minWorkProb",)}
 SPECIAL = {
-    "chargeTargets": ([0.6, 0.8], [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]),
+    "chargeTargets": ([0.6, 0.8], [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]),
     "maxReplans": (1, 5),
 }
 

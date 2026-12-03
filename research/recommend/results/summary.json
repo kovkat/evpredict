@@ -1,105 +1,105 @@
 {
   "soc40-90": {
     "trips": 1200,
-    "reachPct": 18.2,
-    "reachWithRecPct": 58.9,
+    "reachPct": 13.2,
+    "reachWithRecPct": 60.4,
     "firstByAction": {
-      "route-speed": 98,
-      "start-soc": 31,
+      "route-speed": 71,
+      "start-soc": 25,
       "departure": 0
     },
-    "asIsSuccessPct": 77.5,
-    "followedSuccessPct": 98.4,
-    "asIsBelowReservePct": 54.3,
-    "followedBelowReservePct": 14.0,
+    "asIsSuccessPct": 71.9,
+    "followedSuccessPct": 99.0,
+    "asIsBelowReservePct": 41.7,
+    "followedBelowReservePct": 6.2,
     "mcnemar": {
-      "onlyFollowed": 28,
-      "onlyAsIs": 1,
-      "p": 1.1175870895385742e-07
+      "onlyFollowed": 26,
+      "onlyAsIs": 0,
+      "p": 2.9802322387695312e-08
     },
-    "extraPlannedMin": 39.7,
+    "extraPlannedMin": 37.0,
     "faster": {
       "route-speed": {
-        "tripsPct": 9.1,
-        "plannedSavedMin": 29.6,
-        "actualSavedMin": 30.7,
+        "tripsPct": 10.9,
+        "plannedSavedMin": 26.7,
+        "actualSavedMin": 28.9,
         "actualSavedCI": [
-          25.7,
-          36.2
+          24.0,
+          34.3
         ],
-        "asIsSuccessPct": 99.1,
-        "followedSuccessPct": 100.0
+        "asIsSuccessPct": 98.5,
+        "followedSuccessPct": 99.2
       },
       "start-soc": {
-        "tripsPct": 73.9,
-        "plannedSavedMin": 15.9,
-        "actualSavedMin": 16.0,
+        "tripsPct": 78.8,
+        "plannedSavedMin": 15.7,
+        "actualSavedMin": 15.8,
         "actualSavedCI": [
-          15.3,
-          16.7
+          15.2,
+          16.5
         ],
-        "asIsSuccessPct": 98.9,
-        "followedSuccessPct": 99.1
+        "asIsSuccessPct": 98.6,
+        "followedSuccessPct": 98.7
       }
     },
-    "meanRecMs": 265.2,
-    "p95RecMs": 775.4
+    "meanRecMs": 71.0,
+    "p95RecMs": 211.6
   },
   "q2_o25_soc40-90": {
     "trips": 1200,
-    "reachPct": 17.7,
-    "reachWithRecPct": 60.8,
+    "reachPct": 12.6,
+    "reachWithRecPct": 61.6,
     "firstByAction": {
-      "route-speed": 101,
-      "start-soc": 28,
+      "route-speed": 69,
+      "start-soc": 24,
       "departure": 0
     },
-    "asIsSuccessPct": 53.5,
-    "followedSuccessPct": 75.2,
-    "asIsBelowReservePct": 61.2,
-    "followedBelowReservePct": 38.0,
+    "asIsSuccessPct": 43.0,
+    "followedSuccessPct": 74.2,
+    "asIsBelowReservePct": 61.3,
+    "followedBelowReservePct": 34.4,
     "mcnemar": {
-      "onlyFollowed": 33,
-      "onlyAsIs": 5,
-      "p": 4.255962267052382e-06
+      "onlyFollowed": 31,
+      "onlyAsIs": 2,
+      "p": 1.3085082173347473e-07
     },
-    "extraPlannedMin": 40.6,
+    "extraPlannedMin": 31.7,
     "faster": {
       "route-speed": {
-        "tripsPct": 21.2,
-        "plannedSavedMin": 28.7,
-        "actualSavedMin": 27.2,
+        "tripsPct": 22.2,
+        "plannedSavedMin": 26.4,
+        "actualSavedMin": 26.7,
         "actualSavedCI": [
-          18.2,
-          36.3
+          18.6,
+          35.3
         ],
-        "asIsSuccessPct": 80.0,
-        "followedSuccessPct": 87.8
+        "asIsSuccessPct": 79.4,
+        "followedSuccessPct": 86.5
       },
       "start-soc": {
-        "tripsPct": 74.6,
-        "plannedSavedMin": 24.5,
-        "actualSavedMin": 25.8,
+        "tripsPct": 79.7,
+        "plannedSavedMin": 23.3,
+        "actualSavedMin": 24.7,
         "actualSavedCI": [
-          22.4,
-          29.4
+          21.4,
+          28.2
         ],
-        "asIsSuccessPct": 86.5,
-        "followedSuccessPct": 89.8
+        "asIsSuccessPct": 87.0,
+        "followedSuccessPct": 88.8
       },
       "departure": {
-        "tripsPct": 46.6,
-        "plannedSavedMin": 12.7,
-        "actualSavedMin": 14.2,
+        "tripsPct": 48.7,
+        "plannedSavedMin": 12.2,
+        "actualSavedMin": 14.0,
         "actualSavedCI": [
-          10.9,
-          17.7
+          10.7,
+          17.5
         ],
-        "asIsSuccessPct": 83.4,
-        "followedSuccessPct": 83.5
+        "asIsSuccessPct": 84.2,
+        "followedSuccessPct": 83.9
       }
     },
-    "meanRecMs": 269.2,
-    "p95RecMs": 804.2
+    "meanRecMs": 72.5,
+    "p95RecMs": 230.1
   }
 }

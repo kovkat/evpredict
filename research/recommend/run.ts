@@ -94,7 +94,7 @@ for (let trip = 0; trip < N; trip++) {
       const o = { ...det.options, socStart: soc, exclude };
       const r1 = plan(det.graph, from, "B", r.vehicle, o);
       if (r1.label) return labelToPlan(r1.label, r1.expanded);
-      const r2 = plan(det.graph, from, "B", r.vehicle, { ...o, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...o.chargeTargets, 1] });
+      const r2 = plan(det.graph, from, "B", r.vehicle, { ...o, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: o.chargeTargets });
       return r2.label ? labelToPlan(r2.label, r2.expanded) : null;
     };
     const adapt: Adaptation = { replan, deviation: num("replanDeviation"),

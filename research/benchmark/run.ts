@@ -155,7 +155,7 @@ for (let trip = 0; trip < N; trip++) {
   };
   // risky fallback only in the widest corridor, as in the app
   const fallback = (c: Corridor, o: Parameters<typeof plan>[4], src: string) => {
-    const r2 = plan(c.graph, src, "B", knownVehicle, { ...o, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...o.chargeTargets, 1.0] });
+    const r2 = plan(c.graph, src, "B", knownVehicle, { ...o, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: o.chargeTargets });
     return r2.label ? { ...labelToPlan(r2.label, r2.expanded)!, risky: true } : null;
   };
   const withFallback = (c: Corridor, o: Parameters<typeof plan>[4], src = "A") => {

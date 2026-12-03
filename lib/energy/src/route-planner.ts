@@ -162,7 +162,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   let r = plan(graph, req.from.id, req.to.id, req.vehicle, opts);
   if (!r.label && allowFallback) {
     risky = true;
-    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: [...opts.chargeTargets, 1] });
+    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: opts.chargeTargets });
   }
   const oursPlan = labelToPlan(r.label, r.expanded);
   // baseline: constant consumption of this car (SoH applied) at the trip temperature and a fixed speed,
