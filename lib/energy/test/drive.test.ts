@@ -34,6 +34,8 @@ test("drive: on plan, behind plan, station down, off route, arrived", () => {
   assert.equal(checkDrive(plan, { lat: 50, lon: lon(50) }, 54, ["UNKNOWN"]).action, "ok");
   assert.equal(checkDrive(plan, { lat: 50.3, lon: lon(50) }, 54).action, "off-route");
   assert.equal(checkDrive(plan, { lat: 50, lon: lon(200) }, 30).action, "arrived");
+  // a phone far from the trip projects onto the end of the line, but that is not an arrival
+  assert.equal(checkDrive(plan, { lat: 41.3, lon: 19.8 }, 30).action, "off-route");
 });
 
 test("pointAt walks the plan line and locateOnPlan finds the same distance", async () => {

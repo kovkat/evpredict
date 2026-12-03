@@ -209,6 +209,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     ...(b.via ?? []).map((p, i) => ({ lat: p.lat, lon: p.lon, name: p.name || `Проміжна точка ${i + 1}` })),
     (first.payload.to as City),
   ];
+  // the baseline chain does not re-check road distances of our plan: fewer calls to the routing service
   const chain = async (which: "evpredict" | "baseline") => {
     const out: PlanOut[] = [];
     let from: { lat: number; lon: number; name: string } = first.payload.from as City;
@@ -217,7 +218,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
       const leg = await planLeg({ ...b, via: undefined, weather: undefined, tempC: first.request!.tempC,
         fromId: "here", fromPoint: { lat: from.lat, lon: from.lon, name: from.name },
         toId: "point-to", toPoint: { lat: to.lat, lon: to.lon, name: to.name },
-        socStartPct: soc, departure: dep.toISOString() }, own);
+        socStartPct: soc, departure: dep.toISOString() }, own, which === "evpredict");
       out.push(leg);
       const o = leg.payload[which] as RouteOption | undefined;
       if (leg.status !== 200 || !o?.found) break;
@@ -226,7 +227,8 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     }
     return out;
   };
-  const [ev, base] = await Promise.all([chain("evpredict"), chain("baseline")]);
+  const ev = await chain("evpredict");
+  const base = await chain("baseline");
   const bad = ev.find((l) => l.status !== 200);
   if (bad) return bad;
   const option = (legs: PlanOut[], which: "evpredict" | "baseline") => {
@@ -252,7 +254,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
 }
 
 /** Validates the request, fetches weather, builds both plans for one leg; returns status and body */
-async function planLeg(body: unknown, own: StationRecord[] = []): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
+async function planLeg(body: unknown, own: StationRecord[] = [], verify = true): Promise<{ status: number; payload: Record<string, unknown>; request?: RouteRequest & { tempC: number }; planRequest?: RoutePlanRequest }> {
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success) return { status: 400, payload: { error: "Некоректний запит маршруту", details: z.flattenError(parsed.error) } };
   const b = parsed.data;
@@ -302,7 +304,7 @@ async function planLeg(body: unknown, own: StationRecord[] = []): Promise<{ stat
   const road = axis ? { points: axis.points.map(([lat, lon]) => ({ lat, lon })), km: axis.km, legKm: {} as Record<string, number>, scale: 1 } : undefined;
   let result = planRoute({ ...planReq, road });
   let verified: Awaited<ReturnType<typeof roadRoute>> = null;
-  for (let i = 0; road && result.evpredict.found && i < 4; i++) {
+  for (let i = 0; verify && road && result.evpredict.found && i < 4; i++) {
     // every edge of the path is checked, including those through stations passed without charging
     const stops = result.evpredict.path ?? result.evpredict.stops;
     const r = await roadRoute(stops);

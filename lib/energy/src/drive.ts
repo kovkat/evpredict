@@ -83,7 +83,8 @@ export function checkDrive(plan: RouteOption, at: { lat: number; lon: number }, 
   const nextIdx = plan.stops.findIndex((s) => s.kind !== "origin" && s.kmFromStart > km + 0.5);
   const next = nextIdx >= 0 ? plan.stops[nextIdx] : undefined;
   const base = { kmDone: km, kmLeft: Math.max(plan.km - km, 0), offRouteKm: offKm, plannedSocPct: planned, deviationPct: dev };
-  if (!next) return { ...base, action: "arrived" };
+  // the end of the line counts as arrival only near it: a phone far away projects onto the end too
+  if (!next) return { ...base, action: offKm > num("driveOffRouteKm") ? "off-route" : "arrived" };
 
   // consumption on the current leg so far, scaled to what remains of it
   const prev = plan.stops[nextIdx - 1];

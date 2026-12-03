@@ -197,7 +197,8 @@ export function DrivePage() {
   };
   const finish = () => { setActiveTrip(null); setSoc(null); setDemo(null); };
   const to = trip.plan.to.name, from = trip.origin ?? trip.plan.from.name;
-  const act = check && check.action in ACTION ? ACTION[check.action as keyof typeof ACTION] : null;
+  const far = !isDemo && !!check && check.offRouteKm > 50;   // the phone is nowhere near the trip
+  const act = check && !far && check.action in ACTION ? ACTION[check.action as keyof typeof ACTION] : null;
 
   const map = (
     <Surface className="overflow-hidden"><RouteMap plan={trip.plan} reservePct={Number(trip.body.reservePct ?? 10)} here={fix ?? undefined}
@@ -259,7 +260,14 @@ export function DrivePage() {
 
       {check && (
         <>
-          {check.action === "arrived" ? (
+          {far ? (
+            <Surface className="p-5" data-testid="card-drive-far">
+              <div className="text-[17px] font-semibold">Ви за {fmt(check.offRouteKm, 0)} км від маршруту</div>
+              <p className="mt-1 text-[13.5px] text-dim">Цей режим стежить за реальною поїздкою за GPS. Щоб побачити, як план виконується в дорозі, з відмовою станції і перебудовою, запустіть симуляцію.</p>
+              <button type="button" className="action-primary mt-4" data-testid="button-drive-to-demo"
+                onClick={() => setActiveTrip({ ...trip, demo: true, log: [], replans: 0 })}>Програти поїздку</button>
+            </Surface>
+          ) : check.action === "arrived" ? (
             <Surface className="p-5" data-testid="text-drive-arrived">
               <div className="text-[17px] font-semibold">Ви на місці</div>
               <p className="mt-1 text-[13.5px] text-dim">Заряд за планом на прибуття {fmt(plan.arriveSocPct, 0)} %.</p>
@@ -311,7 +319,7 @@ export function DrivePage() {
           {act && (
             <Notice tone={act.tone} testId="text-drive-action"><AlertTriangle size={15} className="mr-1 inline" />{act.text(check.deviationPct)}</Notice>
           )}
-          <button type="button" className={`${act ? "action-primary" : "action-secondary"} h-12 w-full`} disabled={busy || !online}
+          <button type="button" className={`${act ? "action-primary" : "action-secondary"} h-12 w-full`} disabled={busy || !online || far}
             data-testid="button-drive-replan" onClick={() => void replan()}>
             <RotateCcw size={16} />{busy ? "Будуємо план" : online ? "Перебудувати план звідси" : "Без мережі план не перебудувати"}
           </button>

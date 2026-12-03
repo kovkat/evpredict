@@ -4,9 +4,9 @@
 import { logger } from "./logger.js";
 
 const base = () => (process.env.OSRM_URL ?? "https://router.project-osrm.org").replace(/\/$/, "");
-const TIMEOUT_MS = 6000;
+const TIMEOUT_MS = 10000;
 // after a failure the service is not queried for a few minutes
-const PAUSE_MS = 3 * 60000;
+const PAUSE_MS = 60000;
 let pausedUntil = 0;
 
 export interface LatLon { lat: number; lon: number }
@@ -27,6 +27,18 @@ export const roadsEnabled = () => process.env.OSRM_URL !== "off";
 const cache = new Map<string, { at: number; value: Promise<RoadRoute | null> }>();
 
 /** Road route through the given points (max 25) */
+/** Full road geometry thinned to a point every ~150 m: the line follows the road on the map without megabytes of points */
+function thin(pts: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const p of pts) {
+    const q = out[out.length - 1];
+    if (!q || Math.hypot(p[0] - q[0], (p[1] - q[1]) * Math.cos((p[0] * Math.PI) / 180)) * 111.2 >= 0.15) out.push(p);
+  }
+  const last = pts[pts.length - 1];
+  if (last && out[out.length - 1] !== last) out.push(last);
+  return out;
+}
+
 export function roadRoute(points: LatLon[]): Promise<RoadRoute | null> {
   if (!roadsEnabled() || points.length < 2 || points.length > 25) return Promise.resolve(null);
   const coords = points.map((p) => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(";");
@@ -43,7 +55,7 @@ async function fetchRoute(coords: string): Promise<RoadRoute | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const r = await fetch(`${base()}/route/v1/driving/${coords}?overview=simplified&geometries=geojson&steps=false`,
+    const r = await fetch(`${base()}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`,
       { signal: ctrl.signal, headers: { Accept: "application/json", "User-Agent": "EVPredict (master's thesis prototype)" } });
     if (!r.ok) throw new Error(`OSRM ${r.status}`);
     const j = (await r.json()) as OsrmResponse;
@@ -51,7 +63,7 @@ async function fetchRoute(coords: string): Promise<RoadRoute | null> {
     if (j.code !== "Ok" || !route) return null;   // no route is not a service failure
     return {
       km: route.distance / 1000, hours: route.duration / 3600,
-      points: route.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+      points: thin(route.geometry.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])),
       legs: route.legs.map((l) => ({ km: l.distance / 1000, hours: l.duration / 3600 })),
     };
   } catch (e) {

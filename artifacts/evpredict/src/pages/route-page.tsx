@@ -434,6 +434,7 @@ export function RoutePlannerPage() {
               <Surface className="overflow-hidden">
                 <RouteMap plan={plan} reservePct={reserveNum} />
                 <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[hsl(var(--border))] px-4 py-3 text-[12.5px] text-dim">
+                  {!plan.road && <span className="w-full text-[hsl(var(--destructive))]" data-testid="text-no-roads">Сервіс доріг зараз не відповів, тому лінія між зупинками пряма, а відстані оцінено. Побудуйте план ще раз за хвилину.</span>}
                   <SocLegend reservePct={reserveNum} />
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>
                   <span className="flex items-center gap-1.5"><BatteryCharging size={13} />{plan.stationsInCorridor} сумісних {plan.ownStations ? "станцій і власних точок" : "DC-станцій"} у смузі {plan.corridorKm} км від {plan.road ? "дороги" : "прямої"}</span>
