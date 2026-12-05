@@ -434,7 +434,7 @@ router.get("/stations/nearby", async (req, res, next) => {
         built: isBuilt(s), distanceKm: km,
         // the model's four states, and the operator's status of each place as is
         evses: evsesForModel(r, stationPlaces(s)), places: (r?.places ?? []).map((p) => placeState(p)),
-        statusUpdated: r?.updated ?? null, source: r?.source ?? "none", simulated: r?.source === "simulation" };
+        statusUpdated: r?.updated ?? null, source: r?.source ?? "none", simulated: r?.source === "simulation", stale: !!r?.stale };
     });
     return res.json({ snapshot: STATIONS_SNAPSHOT, total: STATIONS.length, mode: source.mode, liveConfigured: liveConfigured(), stations });
   } catch (e) { return next(e); }

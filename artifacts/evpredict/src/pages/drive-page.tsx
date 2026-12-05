@@ -14,7 +14,7 @@ import { useOnline } from "@/lib/pwa";
 import { saveTrips, useTrips, useVehicle } from "@/lib/storage";
 
 type Fix = { lat: number; lon: number; accuracy: number; at: number };
-interface NearbyStation { id: number; evses: EvseStatus[]; places: PlaceState[]; simulated: boolean; source: "simulation" | "operator" | "none"; statusUpdated: string | null }
+interface NearbyStation { id: number; evses: EvseStatus[]; places: PlaceState[]; simulated: boolean; source: "simulation" | "operator" | "none"; statusUpdated: string | null; stale?: boolean }
 
 /** Follows the GPS while the page is open */
 function usePosition(enabled: boolean) {
@@ -346,7 +346,7 @@ export function DrivePage() {
                   {next ? (
                     <span className="flex items-center gap-2">
                       <PlaceStatus evses={next.evses} places={next.places} noData={next.source === "none"} testId="text-drive-next-status" />
-                      <SourceTag source={next.source} updated={next.statusUpdated} />
+                      <SourceTag source={next.source} updated={next.statusUpdated} stale={next.stale} />
                     </span>
                   ) : isDemo ? (
                     <span data-testid="text-drive-next-status" className={demoNextStatus(check.next) ? "font-medium text-[hsl(var(--destructive))]" : "font-medium"}>

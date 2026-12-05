@@ -2,7 +2,7 @@
 // Set OCPI_LOCATIONS_URL and OCPI_TOKEN; without them live mode has no data and says so.
 // Locations are matched to registry stations by distance; places come from the EVSE list.
 import {
-  haversineKm, normalizeStatus,
+  haversineKm, normalizeStatus, num,
   type OcpiStatus, type StationRecord, type StationStatusProvider, type StationStatusReport,
 } from "@workspace/energy";
 import { logger } from "./logger";
@@ -64,9 +64,16 @@ export class OcpiStatusProvider implements StationStatusProvider {
         if (km <= bestKm) { best = s; bestKm = km; }
       }
       if (!best || !loc.evses?.length) continue;
-      const places: OcpiStatus[] = loc.evses.map((e) => normalizeStatus(e.status));
+      // a status older than statusMaxAgeMin is not shown as current: the place becomes UNKNOWN
+      const maxAge = num("statusMaxAgeMin") * 60000;
+      let stale = false;
+      const places: OcpiStatus[] = loc.evses.map((e) => {
+        const t = Date.parse(e.last_updated ?? loc.last_updated ?? "");
+        if (!Number.isFinite(t) || Date.now() - t > maxAge) { stale = true; return "UNKNOWN"; }
+        return normalizeStatus(e.status);
+      });
       const times = loc.evses.map((e) => e.last_updated ?? loc.last_updated).filter(Boolean).sort();
-      out.set(best.id, { stationId: best.id, places, updated: times.at(-1) ?? null, source: "operator" });
+      out.set(best.id, { stationId: best.id, places, updated: times.at(-1) ?? null, source: "operator", ...(stale ? { stale } : {}) });
     }
     return out;
   }

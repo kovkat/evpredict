@@ -27,12 +27,18 @@ for seed in 2026 2027 2028; do
   for tf in 0 1.5 3; do TF=$tf $NODE research/benchmark/run.ts 400 $seed; done
   WORLD=ua $NODE research/benchmark/run.ts 400 $seed
   CORRIDOR=fixed $NODE research/benchmark/run.ts 400 $seed
+  for a in 0.6 0.7 0.85 0.95; do WORLD_A=$a $NODE research/benchmark/run.ts 400 $seed; done
 done
 python3 research/benchmark/report.py
 python3 research/benchmark/stats.py
 python3 research/benchmark/sensitivity.py
 python3 research/benchmark/weather_stats.py
 python3 research/benchmark/corridor.py
+python3 research/benchmark/availability.py
+python3 research/benchmark/availability_ci.py
+# sensitivity to the 13 parameters without a direct source, table 4.13 (~45 min, runs its own trips)
+python3 research/benchmark/sensitivity_full.py
+python3 research/benchmark/sensitivity_changed.py
 # queues and outages (~30 min)
 bash research/benchmark/queue_experiment.sh > /dev/null
 

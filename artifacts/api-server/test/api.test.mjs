@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 import { startFakeOpenMeteo, fakeTemp } from "./fake-open-meteo.mjs";
 import { startFakeOsrm, fakeLegKm } from "./fake-osrm.mjs";
-import { startFakeOcpi, ocpiLocation } from "./fake-ocpi.mjs";
+import { startFakeOcpi, ocpiLocation, FRESH } from "./fake-ocpi.mjs";
 import { startFakeNominatim } from "./fake-nominatim.mjs";
 
 let server, base, meteo, osrm, nominatim, api;
@@ -195,7 +195,7 @@ test("station status sources: simulation, live without a feed, live over OCPI", 
   const ocpi = await startFakeOcpi([
     ocpiLocation("L1", 50.4517939405051, 30.521141025814586, ["BUSY"]),
     ocpiLocation("L2", 50.4450619950971, 30.5202391237049, ["AVAILABLE", "OUTOFORDER", "RESERVED"]),
-    ocpiLocation("L3", 50.45123125002462, 30.53176639297169, ["Offline"]),
+    ocpiLocation("L3", 50.45123125002462, 30.53176639297169, ["AVAILABLE"], "2026-01-01T00:00:00Z"),  // too old: shown as unknown, marked stale
     ocpiLocation("far", 48.0, 24.0, ["AVAILABLE"]),
   ]);
   try {
@@ -208,7 +208,8 @@ test("station status sources: simulation, live without a feed, live over OCPI", 
     assert.deepEqual(by[118589].evses, ["AVAILABLE", "OUTOFORDER", "CHARGING"]);
     assert.deepEqual(by[118589].places.map((p) => p.condition), ["working", "faulty", "working"]);
     assert.deepEqual(by[279577].places.map((p) => p.ocpi), ["UNKNOWN"]);
-    assert.ok(by[118589].source === "operator" && by[118589].statusUpdated === "2026-12-02T10:00:00Z" && !by[118589].simulated);
+    assert.ok(by[118589].source === "operator" && by[118589].statusUpdated === FRESH && !by[118589].simulated && !by[118589].stale);
+    assert.equal(by[279577].stale, true);
     // the plan in live mode reports where its status came from
     const plan = await (await post("/route/plan", { vehicleId: "kia-niro-ev-64", fromId: "kyiv", toId: "zhytomyr", socStartPct: 40, reservePct: 10, tempC: 5, useRoads: false, dataMode: "live" })).json();
     assert.equal(plan.statusSource.mode, "live");

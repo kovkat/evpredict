@@ -72,15 +72,34 @@ for tr, te in GroupKFold(n_splits=5).split(t, groups=t.veh.astype(str)):
 b1 = t.phys.to_numpy(); m1 = per_vehicle_k(b1); m3a = pred; m4a = per_vehicle_k(m3a)
 y = t.energy_kwh.to_numpy()
 
+rng = np.random.default_rng(0)
+def cluster_boot(diff, veh, n=2000):
+    # trips of the same vehicle are not independent (shared battery, driving style), so the
+    # within-vehicle correlation is kept by resampling whole vehicles, not individual trips
+    uv = np.unique(veh)
+    est = diff.mean()
+    boots = [np.concatenate([diff[veh == v] for v in rng.choice(uv, size=len(uv), replace=True)]).mean()
+             for _ in range(n)]
+    return float(est), [float(x) for x in np.percentile(boots, [2.5, 97.5])]
+
 def block(sel):
     sel = sel & (y >= 0.3)
     ape = lambda p: np.abs(p - y)[sel] / y[sel] * 100
     lg = (t.dist_km.to_numpy() >= 10)[sel]
-    return {"trips": int(sel.sum()),
+    veh = t.veh.to_numpy()[sel]
+    d_m4a_m1 = ape(m4a) - ape(m1)
+    d_m3a_b1 = ape(m3a) - ape(b1)
+    mae_m4a_m1, ci_m4a_m1 = cluster_boot(d_m4a_m1, veh)
+    mae_m3a_b1, ci_m3a_b1 = cluster_boot(d_m3a_b1, veh)
+    return {"trips": int(sel.sum()), "vehicles": int(pd.unique(veh).size),
             "mape": {"B1": ape(b1).mean(), "M1": ape(m1).mean(), "M3a": ape(m3a).mean(), "M4a": ape(m4a).mean()},
             "mapeLong": {"M1": ape(m1)[lg].mean(), "M4a": ape(m4a)[lg].mean()},
             "wilcoxon_M4a_vs_M1": float(wilcoxon(ape(m4a), ape(m1)).pvalue),
-            "wilcoxon_M3a_vs_B1": float(wilcoxon(ape(m3a), ape(b1)).pvalue)}
+            "wilcoxon_M3a_vs_B1": float(wilcoxon(ape(m3a), ape(b1)).pvalue),
+            # cluster bootstrap by vehicle: mean MAPE-point difference and its 95 % CI,
+            # resampling whole vehicles so within-vehicle correlation survives
+            "clusterBoot_M4a_vs_M1": {"mapeDiff": mae_m4a_m1, "ci95": ci_m4a_m1},
+            "clusterBoot_M3a_vs_B1": {"mapeDiff": mae_m3a_b1, "ci95": ci_m3a_b1}}
 
 res = {"datasets": DATASETS, "ets": ETS_N, "features": FEATURES, "trees": GB["n_estimators"], "depth": GB["max_depth"], "ratioClip": RATIO_CLIP,
        **{d: block((t.dataset == d).to_numpy()) for d in DATASETS}}

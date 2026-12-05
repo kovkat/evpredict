@@ -55,9 +55,10 @@ export function PlaceStatus({ evses, places, noData, testId }: { evses: readonly
 }
 
 /** Where the status came from, next to every status shown */
-export function SourceTag({ source, updated }: { source: "simulation" | "operator" | "none"; updated?: string | null }) {
+export function SourceTag({ source, updated, stale }: { source: "simulation" | "operator" | "none"; updated?: string | null; stale?: boolean }) {
   const time = updated ? new Date(updated).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) : null;
   if (source === "simulation") return <span className="rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 text-[11.5px] font-medium text-[hsl(var(--foreground))]" data-testid="tag-source-simulation">симуляція</span>;
+  if (source === "operator" && stale) return <span className="rounded bg-[hsl(var(--destructive)/.12)] px-1.5 py-0.5 text-[11.5px] font-medium text-[hsl(var(--destructive))]" data-testid="tag-source-stale">застарілі дані{time ? `, оновлено о ${time}` : ""}</span>;
   if (source === "operator") return <span className="text-[11.5px] text-dim" data-testid="tag-source-operator">оператор{time ? `, ${time}` : ""}</span>;
   return <span className="text-[11.5px] text-dim" data-testid="tag-source-none">немає даних</span>;
 }

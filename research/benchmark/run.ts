@@ -11,7 +11,7 @@ import {
   type StationRecord, type DriverProfile, type TripPlan, type VehicleParams, type Connector, type Graph, type CorridorNode,
   DRIVER_PROFILES, VEHICLE_CATALOG, buildCorridorGraph, buildGraph, createRng, executePlan, generateTrips, haversineKm,
   type Adaptation, labelToPlan, safetyFromHistory, plan, planBaseline, baselineWhPerKm, replayHistory, segmentEnergyWh, withStateOfHealth, num, list,
-  UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, withDefaultParams,
+  UA_CITIES, type Wind, bearingDeg, headWindComponent, reliefEnergyWh, withDefaultParams, PARAMS,
   type QueueScenario, stationPlaces, placeLoad, sampleWaitH, type EvseStatus, placeUp, stationWorkProb,
 } from "../../lib/energy/src/index.ts";
 
@@ -31,8 +31,10 @@ const WIDTHS = FIXED ? [list("corridorStepsKm")[0]] : list("corridorStepsKm");
 const QUEUE = process.env.QUEUE === undefined ? 0 : Number(process.env.QUEUE) < 1 && process.env.QUEUE.includes(".")
   ? Number(process.env.QUEUE) : list("queueLoadLevels")[Number(process.env.QUEUE)];
 const OUTAGE = Number(process.env.OUTAGE ?? 0);
+// WORLD_A: availability of places in the simulated world; the planner keeps its own value (0.773)
+const WORLD_A = process.env.WORLD_A ? Number(process.env.WORLD_A) : null;
 const QWORLD = process.env.QUEUE !== undefined || process.env.OUTAGE !== undefined;
-const TAG = (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "");
+const TAG = (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "") + (WORLD_A !== null ? `wa${Math.round(WORLD_A * 1000)}_` : "");
 const here = new URL(".", import.meta.url).pathname;
 const NOW = new Date("2026-10-01T00:00:00Z");
 const snapshot: StationRecord[] = JSON.parse(readFileSync(`${here}../stations/data/ua_stations.json`, "utf8"));
@@ -200,8 +202,10 @@ for (let trip = 0; trip < N; trip++) {
     return poweredCache.get(key)!;
   };
   const placeSeed = (st: StationRecord, i: number) => ((SEED * 7 + 5000 + trip * 2) ^ Math.imul(st.id * 8 + i, 0x9e3779b1)) >>> 0;
-  const placesUp = (st: StationRecord, tH: number) => withDefaultParams(() =>
-    Array.from({ length: stationPlaces(st) }, (_, i) => placeUp(placeSeed(st, i), tH)));
+  const placesUp = (st: StationRecord, tH: number) => withDefaultParams(() => {
+    if (WORLD_A !== null) (PARAMS as Record<string, { value: unknown }>).placeAvailability.value = WORLD_A;   // restored by withDefaultParams
+    return Array.from({ length: stationPlaces(st) }, (_, i) => placeUp(placeSeed(st, i), tH));
+  });
   const stationWorks = (nid: string, tH: number) => {
     const st = stationById.get(nid);
     return !!st && powered(st) && placesUp(st, tH).some(Boolean);

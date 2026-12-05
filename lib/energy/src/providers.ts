@@ -60,6 +60,7 @@ export interface StationStatusReport {
   places: OcpiStatus[];
   updated: string | null;          // time the source reported, null without data
   source: "simulation" | "operator" | "none";
+  stale?: boolean;                 // the operator reported, but too long ago
 }
 
 /** Common contract of status sources; the planner does not know which one it got */

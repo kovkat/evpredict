@@ -16,8 +16,9 @@ export async function startFakeOcpi(locations, token = "test-token") {
   return { url: `http://127.0.0.1:${server.address().port}/ocpi/2.2.1/locations`, close: () => server.close() };
 }
 
-export const ocpiLocation = (id, lat, lon, statuses) => ({
+export const FRESH = new Date(Date.now() - 5 * 60000).toISOString();
+export const ocpiLocation = (id, lat, lon, statuses, updated = FRESH) => ({
   id, name: `loc ${id}`, coordinates: { latitude: String(lat), longitude: String(lon) },
-  evses: statuses.map((status, i) => ({ uid: `${id}-${i}`, status, last_updated: "2026-12-02T10:00:00Z" })),
-  last_updated: "2026-12-02T10:00:00Z",
+  evses: statuses.map((status, i) => ({ uid: `${id}-${i}`, status, last_updated: updated })),
+  last_updated: updated,
 });

@@ -115,6 +115,7 @@ export const PARAMS = {
   // until operators share their feeds the status comes from the simulator (status.ts)
   placeAvailability: { symbol: "A", name: "частка часу, коли зарядне місце DC-станції працює", value: 0.773, unit: "", group: "status", origin: "literature", ref: REMPEL, note: "перевірено 657 роз'ємів CCS на 181 відкритій DC-станції: 22,7 % не працювали; повторна перевірка 10 % роз'ємів приблизно через 8 діб частку не змінила" },
   meanDowntimeH: { symbol: "D", name: "середня тривалість несправності зарядного місця", value: 72, unit: "год", group: "status", origin: "provisional", plan: "sensitivity" },
+  statusMaxAgeMin: { symbol: "", name: "давність статусу місця, після якої він вважається застарілим", value: 30, unit: "хв", group: "status", level: "setting", origin: "definition", note: "старіший статус від оператора не показується як поточний: місце отримує UNKNOWN, а станція позначку «застарілі дані»" },
   ownPointWorkProb: { symbol: "p_own", name: "ймовірність роботи власної точки заряду", value: 1, unit: "", group: "status", origin: "definition", note: "точку позначає сам користувач і відповідає за її роботу; даних про її стан немає" },
 
   // corridor graph
