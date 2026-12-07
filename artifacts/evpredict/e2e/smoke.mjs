@@ -323,6 +323,21 @@ await t("E27 en route: plan followed by GPS, charge below plan, new plan from he
   await mp.click("[data-testid=button-drive-replan]"); await mp.waitForSelector("[data-testid=text-drive-replanned], [data-testid=text-drive-error]");
   if (!done) throw new Error("no distance to the next stop");
 });
+await t("E31 en route: advice when the charge on arrival falls below the reserve, station found not working", async () => {
+  // charge low enough that the next stop is reached below the reserve: speed or cabin advice, or a clear call to replan
+  await mp.fill("[data-testid=input-drive-soc]", "30"); await mp.waitForSelector("[data-testid=card-drive-advice]");
+  const adv = await mp.textContent("[data-testid=text-drive-advice]");
+  if (!/км\/год|салон|Перебудуйте/.test(adv)) throw new Error(adv);
+  await mp.screenshot({ path: `${SHOTS}/phone-drive-advice.png` });
+  // the driver reports the next station as not working: a new plan from here without it
+  const before = await mp.textContent("[data-testid=card-drive-next]");
+  await mp.waitForSelector("[data-testid=button-drive-station-down]");
+  await mp.click("[data-testid=button-drive-station-down]");
+  await mp.waitForSelector("[data-testid=text-drive-replanned], [data-testid=text-drive-error]");
+  const avoid = await mp.evaluate(() => JSON.parse(localStorage.getItem("evpredict.drive") ?? "{}").avoid ?? []);
+  if ((await mp.$("[data-testid=text-drive-replanned]")) && !avoid.length) throw new Error("station not remembered");
+  if ((await mp.$("[data-testid=text-drive-replanned]")) && (await mp.textContent("[data-testid=card-drive-next]")) === before) throw new Error("same next stop");
+});
 await t("E28 offline: saved data, forecast on the device, trip plan kept", async () => {
   await mp.goto(B + "/prediction"); await mp.waitForSelector("[data-testid=chart-contributions]");
   await phone.setOffline(true);

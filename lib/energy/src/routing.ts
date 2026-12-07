@@ -34,6 +34,8 @@ export interface PlanOptions {
   fewerStops?: boolean;
   /** SoC tolerance in label dominance */
   socTolerance?: number;
+  /** Stricter dominance that also compares the arrival time without penalties (research check of the pruning rule) */
+  dominanceByEta?: boolean;
   /** Station queue and outage scenario */
   queue?: QueueScenario;
 }
@@ -133,7 +135,8 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
   const arrivalReserve = o.stationArrivalReserve ?? 0;
   const fewer = !!o.fewerStops;
   const dominated = (l: Label) =>
-    (settled.get(l.node) ?? []).some(m => m.timeH <= l.timeH + 1e-12 && m.soc >= l.soc - tol && (!fewer || (m.stops ?? 0) <= (l.stops ?? 0)));
+    (settled.get(l.node) ?? []).some(m => m.timeH <= l.timeH + 1e-12 && m.soc >= l.soc - tol && (!fewer || (m.stops ?? 0) <= (l.stops ?? 0))
+      && (!o.dominanceByEta || (m.etaH ?? m.timeH) <= (l.etaH ?? l.timeH) + 1e-12));
   // f = t + h(v), computed once per label; in the fewer-stops mode labels are ordered by stops, then by f
   const open = new MinHeap<Label>((l) => (fewer ? (l.stops ?? 0) * 1e6 : 0) + l.f!);
   const pushLabel = (l: Label) => {
@@ -169,7 +172,8 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
     // traverse edge
     for (const e of g.adj.get(cur.node)!) {
       const eWh = energy(e);
-      const soc = Math.min(1, cur.soc - (eWh * safety) / (p.usableKWh * 1000)); // regen cannot exceed 100 %
+      // the margin inflates consumption only; a net regenerating edge is not made more optimistic
+      const soc = Math.min(1, cur.soc - (eWh > 0 ? eWh * safety : eWh) / (p.usableKWh * 1000)); // regen cannot exceed 100 %
       if (soc < o.socMin) continue;
       const next = g.nodes.get(e.to)!;
       if (arrivalReserve && e.to !== dst && next.chargerKW && soc < o.socMin + arrivalReserve) continue;

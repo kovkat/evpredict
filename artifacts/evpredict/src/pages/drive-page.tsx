@@ -1,9 +1,9 @@
 // En route on a phone: GPS position on the plan, charge against the planned one,
 // status of the next stop and a new plan from the current place when needed.
-import { AlertTriangle, CheckCircle2, LocateFixed, Minus, Navigation, Pause, Play, Plus, RotateCcw, Zap, ZapOff } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Gauge, LocateFixed, Minus, Navigation, Pause, Play, Plus, RotateCcw, Zap, ZapOff } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { checkDrive, DEFAULT_PARTS, DRIVER_PROFILES, findVehicle, locateOnPlan, num, plannedSocAt, pointAt, simulateLeg, withStateOfHealth, type EvseStatus, type PlaceState, type RouteOption, type TripRecord } from "@workspace/energy";
+import { checkDrive, DEFAULT_PARTS, driveAdvice, type DriveAdviceOption, DRIVER_PROFILES, findVehicle, locateOnPlan, num, plannedSocAt, pointAt, simulateLeg, withStateOfHealth, type EvseStatus, type PlaceState, type RouteOption, type TripRecord } from "@workspace/energy";
 import { EmptyState, Notice, PageHeader, Surface } from "@/components/kit";
 import { PlaceStatus, SourceTag } from "@/components/place-status";
 import { RouteMap, type MapPlan } from "@/components/route-map";
@@ -58,6 +58,12 @@ interface Demo { km: number; soc: number; factor: number; step: number; running:
   leg: { soc: number; km: number }; recorded: TripRecord[];
   hold?: boolean;   // no plan from here: keep the old one without asking again until the next stop   // where the current leg started; legs already driven
   ghosts: RouteOption[]; events: { km: number; text: string; tone?: "warn" | "ok" }[]; totalKm: number; over: boolean }
+/** One advice option in words: what to change and what it gives */
+const adviceText = (o: DriveAdviceOption, tempC: number, nowPct: number) => {
+  const what = [o.speedKmh ? `тримайте не більше ${o.speedKmh} км/год` : "",
+    o.cabinShiftC ? `салон на ${o.cabinShiftC} °C ${tempC < num("comfortTemp") ? "прохолодніше" : "тепліше"}` : ""].filter(Boolean).join(" і ");
+  return `${what[0].toUpperCase()}${what.slice(1)}: прибуття з ${fmt(Math.max(o.arrivePct, 0), 0)} % замість ${fmt(Math.max(nowPct, 0), 0)} %${o.extraMin >= 0.5 ? `, до зупинки на ${fmt(o.extraMin, 0)} хв довше` : ", без втрати часу"}.`;
+};
 const PROFILE_UK: Record<string, string> = { eco: "економний", normal: "типовий", dynamic: "динамічний" };
 const stopsText = (n: number) => n === 0 ? "без зупинок" : `${n} ${n % 10 === 1 && n % 100 !== 11 ? "зупинка" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "зупинки" : "зупинок"}`;
 const DEMO_STEPS = [[1, "повільно"], [3, "звичайно"], [8, "швидко"]] as const;
@@ -180,6 +186,20 @@ export function DrivePage() {
     return () => clearInterval(t);
   }, [isDemo, demo?.running, busy, plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // advice for the rest of the leg when the charge on arrival falls below the reserve (plus the arrival reserve at a station)
+  const advice = useMemo(() => {
+    if (!check?.next || check.projectedNextPct === undefined || check.kmToNext === undefined || !params || !trip) return null;
+    const station = check.next.kind === "station" && !check.next.own;
+    const targetPct = Number(trip.body.reservePct ?? 10) + (station ? num("stationArrivalReserve") * 100 : 0);
+    const options = driveAdvice({ vehicle: params, tempC: Number(trip.body.tempC ?? 10), km: check.kmToNext,
+      speedKmh: Number(trip.body.highwayKmh ?? num("edgeSpeedHighway")), socNowPct: socNow, projectedPct: check.projectedNextPct, targetPct });
+    if (!options.length) return null;
+    const best = options.find((o) => o.enough);
+    // a change that costs no time is worth showing even when it is not enough alone
+    const free = options.find((o) => o !== best && o.extraMin < 0.5 && o.arrivePct > check.projectedNextPct! + 0.5);
+    return { best, free, targetPct };
+  }, [check?.projectedNextPct, check?.kmToNext, check?.next?.nodeId, params, socNow]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // replay: rebuild the plan as soon as the check asks for it
   const replanRef = useRef<((reason?: string) => Promise<void>) | null>(null);
   useEffect(() => {
@@ -221,14 +241,16 @@ export function DrivePage() {
     setActiveTrip({ ...trip, log: [...trip.log, { at: new Date().toISOString(), km: check.kmDone, socPct: socNow }] });
   };
 
-  const replan = async (reason?: string) => {
+  const replan = async (reason?: string, extraAvoid?: number) => {
     if (!fix) return;
     setBusy(true); setError("");
     try {
       // waypoints already passed are not visited again
       const via = trip.plan.evpredict.stops.filter((s) => s.kind === "via" && s.kmFromStart > (check?.kmDone ?? 0)).map((s) => ({ lat: s.lat, lon: s.lon, name: s.title }));
       const body = { ...trip.body, via: via.length ? via : undefined, fromPoint: { lat: fix.lat, lon: fix.lon }, socStartPct: Math.max(socNow, Number(trip.body.reservePct ?? 0) + 1),
-        departure: new Date().toISOString(), ...(demo ? { avoidStations: demo.failed.map((f) => f.id) } : {}) };
+        departure: new Date().toISOString() };
+      const avoid = [...(trip.avoid ?? []), ...(extraAvoid !== undefined ? [extraAvoid] : []), ...(demo ? demo.failed.map((f) => f.id) : [])];
+      if (avoid.length) Object.assign(body, { avoidStations: [...new Set(avoid)] });
       const p = await apiFetch<MapPlan>("/route/plan", { json: body });
       // without a plan from here the old one stays on screen
       if (!p.evpredict.found) {
@@ -241,13 +263,18 @@ export function DrivePage() {
         setDemo({ ...d, km: 0, ghosts: [...d.ghosts, plan!], events: [...d.events, { km: d.totalKm, tone: "ok",
           text: `${reason ?? "Перебудовано"}: новий план з ${fmt(d.soc, 0)} %, ${stopsText(p.evpredict.stops.length - 2)}, ${hm(p.evpredict.totalMinutes)} до мети, прибуття з ${fmt(p.evpredict.arriveSocPct, 0)} %${p.evpredict.risky ? " (без запасу)" : ""}.` }] });
       }
-      setActiveTrip({ ...trip, plan: p, replans: trip.replans + 1, log: [...trip.log, { at: new Date().toISOString(), km: check?.kmDone ?? 0, socPct: socNow }] });
+      setActiveTrip({ ...trip, plan: p, replans: trip.replans + 1, ...(extraAvoid !== undefined ? { avoid: [...(trip.avoid ?? []), extraAvoid] } : {}), log: [...trip.log, { at: new Date().toISOString(), km: check?.kmDone ?? 0, socPct: socNow }] });
       setSoc(null);
       setDone(`План перебудовано${p.evpredict.risky ? " без запасу" : ""}: ${stopsText(p.evpredict.stops.length - 2)}, ${hm(p.evpredict.totalMinutes)} до мети.`);
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
 
   replanRef.current = replan;
+  // the driver is at the next station and it does not work, whatever its status said: replan without it from here
+  const stationDown = () => {
+    if (!check?.next || check.next.kind !== "station" || check.next.own) return;
+    void replan("Станція не працює", Number(check.next.nodeId.replace(/^s/, "")));
+  };
   const failNext = () => {
     if (!demo || !check?.next || check.next.kind !== "station" || check.next.own) return;
     const n = check.next, id = Number(n.nodeId.replace(/^s/, ""));
@@ -354,6 +381,23 @@ export function DrivePage() {
                   ) : <span className="text-dim">{online ? "оновлюємо" : "немає мережі"}</span>}
                 </div>
               )}
+              {!isDemo && check.next.kind === "station" && !check.next.own && (
+                <button type="button" className="action-secondary mt-3 w-full" data-testid="button-drive-station-down" disabled={busy || !online}
+                  onClick={stationDown}><ZapOff size={16} />Я на станції, вона не працює</button>
+              )}
+            </Surface>
+          )}
+
+          {advice && !far && (
+            <Surface className="p-5" data-testid="card-drive-advice">
+              <div className="flex items-center gap-2 text-[15px] font-semibold"><Gauge size={16} />Заряд на прибуття нижчий за {fmt(advice.targetPct, 0)} %</div>
+              {advice.best ? (
+                <p className="mt-2 text-[13.5px]" data-testid="text-drive-advice">{adviceText(advice.best, Number(trip.body.tempC ?? 10), check.projectedNextPct ?? 0)}</p>
+              ) : (
+                <p className="mt-2 text-[13.5px]" data-testid="text-drive-advice">Зниженням швидкості і клімат-системою резерв до наступної зупинки не відновити. Перебудуйте план від поточного місця.</p>
+              )}
+              {advice.free && <p className="mt-1 text-[13px] text-dim" data-testid="text-drive-advice-free">{adviceText(advice.free, Number(trip.body.tempC ?? 10), check.projectedNextPct ?? 0)}</p>}
+              <p className="mt-2 text-[12px] text-dim">Оцінка за моделлю енергоспоживання з урахуванням того, наскільки витрата на пройденій частині ділянки перевищила план.</p>
             </Surface>
           )}
 

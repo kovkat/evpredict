@@ -1,3 +1,3 @@
-nissan-leaf-40 pairs 63 meanStops 2.30 2.21 fewerIn 6 9.5% medExtraMin 16.4 meanExtra 16.2 max 39.8
-kia-niro-ev-64 pairs 340 meanStops 3.25 2.94 fewerIn 102 30.0% medExtraMin 8.1 meanExtra 8.2 max 49.8
-tesla-model-3-sr pairs 286 meanStops 3.41 3.21 fewerIn 53 18.5% medExtraMin 4.4 meanExtra 7.3 max 34.8
+nissan-leaf-40 pairs 170 meanStops 4.29 3.90 fewerIn 59 34.7% medExtraMin 10.3 meanExtra 16.0 max 54.0
+kia-niro-ev-64 pairs 409 meanStops 3.52 2.97 fewerIn 178 43.5% medExtraMin 16.4 meanExtra 24.3 max 132.5
+tesla-model-3-sr pairs 374 meanStops 3.56 3.21 fewerIn 115 30.7% medExtraMin 6.4 meanExtra 8.3 max 46.5

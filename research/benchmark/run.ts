@@ -33,15 +33,23 @@ const QUEUE = process.env.QUEUE === undefined ? 0 : Number(process.env.QUEUE) < 
 const OUTAGE = Number(process.env.OUTAGE ?? 0);
 // WORLD_A: availability of places in the simulated world; the planner keeps its own value (0.773)
 const WORLD_A = process.env.WORLD_A ? Number(process.env.WORLD_A) : null;
+// COUNTRY=pl|de: charging network, regional capitals and climate of another country (research/abroad/prepare.py)
+// ADVICE=1 adds "advice": the plan of "full", executed by a driver who follows advice en route (advice.ts)
+const ADVICE = process.env.ADVICE === "1";
+const COUNTRY = process.env.COUNTRY ?? "ua";
+// CLIMATE=norm: Kyiv monthly normals 1991-2020 (WMO 33345) instead of the rounded values below
+const CLIMATE = process.env.CLIMATE ?? "";
 const QWORLD = process.env.QUEUE !== undefined || process.env.OUTAGE !== undefined;
-const TAG = (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "") + (WORLD_A !== null ? `wa${Math.round(WORLD_A * 1000)}_` : "");
+const TAG = (ADVICE ? "advice_" : "") + (COUNTRY !== "ua" ? `${COUNTRY}_` : "") + (CLIMATE ? `clim${CLIMATE}_` : "") + (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "") + (WORLD_A !== null ? `wa${Math.round(WORLD_A * 1000)}_` : "");
 const here = new URL(".", import.meta.url).pathname;
 const NOW = new Date("2026-10-01T00:00:00Z");
-const snapshot: StationRecord[] = JSON.parse(readFileSync(`${here}../stations/data/ua_stations.json`, "utf8"));
+const ABROAD: { cities: [string, number, number][]; monthTemp: number[] } | null =
+  COUNTRY === "ua" ? null : JSON.parse(readFileSync(`${here}../abroad/data/${COUNTRY}.json`, "utf8"));
+const snapshot: StationRecord[] = JSON.parse(readFileSync(ABROAD ? `${here}../abroad/data/${COUNTRY}_stations.json` : `${here}../stations/data/ua_stations.json`, "utf8"));
 const stations = snapshot;
 const stationById = new Map(stations.map((s) => [`s${s.id}`, s]));
 
-const CITIES: [string, number, number][] = [
+const UA_CITY_LIST: [string, number, number][] = [
   ["Київ", 50.4501, 30.5234], ["Львів", 49.8397, 24.0297], ["Одеса", 46.4825, 30.7233], ["Харків", 49.9935, 36.2304],
   ["Дніпро", 48.4647, 35.0462], ["Житомир", 50.2547, 28.6587], ["Вінниця", 49.2331, 28.4682], ["Полтава", 49.5883, 34.5514],
   ["Суми", 50.9077, 34.7981], ["Чернігів", 51.4982, 31.2893], ["Умань", 48.7484, 30.2218], ["Рівне", 50.6199, 26.2516],
@@ -49,7 +57,11 @@ const CITIES: [string, number, number][] = [
   ["Кропивницький", 48.5079, 32.2623], ["Миколаїв", 46.975, 31.9946], ["Запоріжжя", 47.8388, 35.1396],
   ["Івано-Франківськ", 48.9226, 24.7111], ["Луцьк", 50.7472, 25.3254], ["Чернівці", 48.2921, 25.9358],
 ];
-const MONTH_TEMP = [-4, -3, 2, 9, 15, 19, 21, 20, 15, 9, 3, -2];
+const CITIES = ABROAD ? ABROAD.cities : UA_CITY_LIST;
+// Kyiv monthly mean temperature, rounded; within 1 °C of the 1991-2020 normals of WMO station 33345
+const UA_MONTH_TEMP = [-4, -3, 2, 9, 15, 19, 21, 20, 15, 9, 3, -2];
+const MONTH_TEMP: number[] = ABROAD ? ABROAD.monthTemp
+  : CLIMATE === "norm" ? JSON.parse(readFileSync(`${here}../abroad/data/ua_normals.json`, "utf8")).t : UA_MONTH_TEMP;
 const FLEET: { id: string; soh: number }[] = [
   { id: "nissan-leaf-40", soh: 85 }, { id: "chevrolet-bolt", soh: 90 }, { id: "kia-niro-ev-64", soh: 92 },
   { id: "tesla-model-3-sr", soh: 95 }, { id: "vw-id4-77", soh: 95 },
@@ -58,15 +70,19 @@ const CIRCUITY = num("circuity"), SOC_START = 0.9, RESERVE = num("arriveReserveD
 const HW_KM = num("highwayEdgeMinKm"), V_HW = num("edgeSpeedHighway");
 
 
-type PlannerId = "naive" | "baseline" | "physics" | "personal" | "full" | "weather" | "queue";
+type PlannerId = "naive" | "baseline" | "physics" | "personal" | "full" | "weather" | "queue" | "advice";
 // PLANNERS=baseline,full,queue runs a subset
-const PLANNERS: PlannerId[] = (["naive", "baseline", "physics", "personal", "full", ...(UA ? ["weather" as const] : []), ...(QWORLD ? ["queue" as const] : [])] as PlannerId[])
+const PLANNERS: PlannerId[] = (["naive", "baseline", "physics", "personal", "full", ...(UA ? ["weather" as const] : []), ...(QWORLD ? ["queue" as const] : []), ...(ADVICE ? ["advice" as const] : [])] as PlannerId[])
   .filter((id) => !process.env.PLANNERS || process.env.PLANNERS.split(",").includes(id));
 // session start hours (research/params/queue_uk.py) as departure hours
 const START_SHARES: number[] = JSON.parse(readFileSync(`${here}../params/results/queue_uk.json`, "utf8")).startShares;
 const cityElev = new Map(UA_CITIES.map((c) => [c.name, c.elevM]));
 const rows: Record<string, unknown>[] = [];
 const rng = createRng(SEED);
+// TRIPS=a-b runs only trips a..b-1 of the same sequence; parts are written as trips_<tag>seed<seed>_part<a>.csv
+// and joined by research/benchmark/join_parts.py (long runs on the dense German network)
+const PART = process.env.TRIPS ? process.env.TRIPS.split("-").map(Number) : [0, N];
+const PART_SUFFIX = process.env.TRIPS ? `_part${PART[0]}` : "";
 
 for (let trip = 0; trip < N; trip++) {
   let a: (typeof CITIES)[number], b: (typeof CITIES)[number], d: number;
@@ -114,6 +130,7 @@ for (let trip = 0; trip < N; trip++) {
   const k = replay.personalFactor;
   const safety = safetyFromHistory(k, replay.ratios);
   const forecastTemp = tempC + rng.gauss() * 1.5;          // weather forecast error
+  if (trip < PART[0] || trip >= PART[1]) continue;         // TRIPS=a-b: only this range (all draws above are still made)
 
   // baseline: constant consumption of this car (SoH known) at 90 km/h and the forecast temperature,
   // without personalization, margins or station status
@@ -191,7 +208,7 @@ for (let trip = 0; trip < N; trip++) {
   const fixedPlan = (id: PlannerId): Chosen => id === "naive"
     ? { pl: { steps: [{ node: "A" }, { node: "B" }], plannedTimeH: directKm / V_HW, plannedArriveSoc: SOC_START - (directKm * rated) / (knownVehicle.usableKWh * 1000), expanded: 0 }, c: first, ms: 0 }
     : choose(id);
-  const shared = Object.fromEntries(PLANNERS.filter((id) => !usesStatus(id)).map((id) => [id, fixedPlan(id)])) as Record<PlannerId, Chosen>;
+  const shared = Object.fromEntries(PLANNERS.filter((id) => !usesStatus(id) && id !== "advice").map((id) => [id, fixedPlan(id)])) as Record<PlannerId, Chosen>;
 
   // true state of station places: the same for both scenarios, all planners and corridor widths;
   // each place alternates between working and failed periods (default parameters, PARAM_OVERRIDES change only the planner)
@@ -223,9 +240,14 @@ for (let trip = 0; trip < N; trip++) {
     const feed = scenario === "live" ? liveFeed : noFeed;
     const chosen = { ...shared } as Record<PlannerId, Chosen>;
     for (const id of PLANNERS) if (usesStatus(id)) chosen[id] = choose(id, feed);
+    if (ADVICE) chosen.advice = chosen.full ?? choose("full", feed);
     // replanning in the same corridor: on station failure for all, on SoC deviation and live status for planners with a feed
-    const adaptFor = (id: PlannerId): Adaptation | undefined => {
-      const c = chosen[id].c;
+    const adaptFor = (idIn: PlannerId): Adaptation | undefined => {
+      const c = chosen[idIn].c;
+      // "advice" replans as "full" and also follows advice computed with what the planner knows
+      if (idIn === "advice") return { ...adaptFor("full")!, advise: { vehicle: knownVehicle, tempC: forecastTemp,
+        speedKmh: num("edgeSpeedHighway"), arrivalReserve: num("stationArrivalReserve") } };
+      const id = idIn;
       return id === "naive" ? undefined : id === "baseline"
         ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", knownVehicle, { ...baselineOpts, socStart: soc, exclude }) }
         : { replan: (from, soc, exclude, tH) => withFallback(c, { ...optionsFor(id, c, usesStatus(id) ? feed : undefined, tH), socStart: soc, exclude }, from),
@@ -252,7 +274,7 @@ for (let trip = 0; trip < N; trip++) {
       }, SOC_START, RESERVE, adaptFor(id));
       rows.push({ trip, scenario, planner: id, planFound: true, from: a[0], to: b[0], km: d * CIRCUITY, vehicle: model.id, driver: driver.id,
         tempC: +tempC.toFixed(1), stations: c.nodes.length - 2, corridorKm: id === "naive" ? null : c.km, planMs: +ms.toFixed(2),
-        k: +k.toFixed(3), safety: +safety.toFixed(3),
+        k: +k.toFixed(3), safety: +safety.toFixed(3), ...(res.advised !== undefined ? { advised: res.advised } : {}),
         // arrival time error: actual minus planned without risk penalties
         ...(QWORLD ? { departureHour: +departureHour.toFixed(2), etaErrorMin: res.completed ? (res.timeH - (pl.plannedEtaH ?? pl.plannedTimeH)) * 60 : null } : {}),
         risky: pl.risky ?? false, kHighway: +kRoad.highway.toFixed(3), plannedStops: pl.steps.filter((s) => s.chargeTo !== undefined).length, plannedTimeH: pl.plannedTimeH, plannedArriveSoc: pl.plannedArriveSoc,
@@ -265,7 +287,7 @@ for (let trip = 0; trip < N; trip++) {
 const OUT = process.env.OUT ?? `${here}results`;
 mkdirSync(OUT, { recursive: true });
 const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-writeFileSync(`${OUT}/trips_${TAG}seed${SEED}.csv`, [keys.join(","), ...rows.map((r) => keys.map((k) => r[k] ?? "").join(","))].join("\n"));
+writeFileSync(`${OUT}/trips_${TAG}seed${SEED}${PART_SUFFIX}.csv`, [keys.join(","), ...rows.map((r) => keys.map((k) => r[k] ?? "").join(","))].join("\n"));
 
 // summary
 const summary: Record<string, unknown>[] = [];
@@ -294,5 +316,5 @@ for (const scenario of ["live", "nofeed"]) for (const planner of PLANNERS) {
     noPlanPct: (100 * (rs.length - found.length)) / rs.length,
     meanPlanMs: mean(rs.map((r) => (r.planMs as number) ?? 0)) });
 }
-writeFileSync(`${OUT}/summary_${TAG}seed${SEED}.json`, JSON.stringify(summary, null, 2));
+if (!PART_SUFFIX) writeFileSync(`${OUT}/summary_${TAG}seed${SEED}.json`, JSON.stringify(summary, null, 2));
 console.table(summary.map((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, typeof v === "number" ? +v.toFixed(2) : v]))));

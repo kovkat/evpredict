@@ -79,3 +79,28 @@ test("replayed leg: a dynamic driver uses more than the model, an economical one
   assert.ok(r("eco") < 1);
   assert.ok(Math.abs(r("normal") - 1) < 1e-9);
 });
+
+test("drive advice: lower speed or cooler cabin brings the arrival charge back to the reserve", async () => {
+  const { driveAdvice } = await import("../src/advice.ts");
+  const { findVehicle } = await import("../src/vehicles.ts");
+  const v = findVehicle("nissan-leaf-40")!.params;
+  const base = { vehicle: v, tempC: -5, km: 80, speedKmh: 90, socNowPct: 40, targetPct: 20 };
+  assert.deepEqual(driveAdvice({ ...base, projectedPct: 22 }), []);                 // enough already
+  const a = driveAdvice({ ...base, projectedPct: 17 });
+  assert.ok(a.length > 0 && a[0].enough, JSON.stringify(a[0]));
+  // the first enough option adds the least time; each slower speed gives a higher arrival charge
+  const enough = a.filter((o) => o.enough);
+  assert.ok(enough.every((o) => o.extraMin >= a[0].extraMin - 1e-9));
+  const sp = a.filter((o) => o.speedKmh && !o.cabinShiftC).sort((x, y) => y.speedKmh! - x.speedKmh!);
+  assert.ok(sp.length >= 2 && sp.every((o, i) => i === 0 || o.arrivePct > sp[i - 1].arrivePct && o.extraMin > sp[i - 1].extraMin));
+  // the cabin change costs no time and is offered only when the climate system works hard
+  assert.ok(a.some((o) => o.cabinShiftC && !o.speedKmh && o.extraMin === 0 && o.arrivePct > 17));
+  assert.ok(!driveAdvice({ ...base, tempC: 21, projectedPct: 17 }).some((o) => o.cabinShiftC));
+  // only the speeds the route recommendation checks; when nothing helps, no option is enough and the plan has to be rebuilt
+  const hopeless = driveAdvice({ ...base, projectedPct: 0 });
+  assert.ok(hopeless.length > 0 && hopeless.every((o) => !o.enough && [undefined, 80, 70].includes(o.speedKmh)));
+  // a driver faster than planned is first told to keep the planned speed
+  const fast = driveAdvice({ ...base, actualKmh: 110, projectedPct: 17 });
+  assert.ok(fast.some((o) => o.speedKmh === 90 && !o.cabinShiftC && o.enough), JSON.stringify(fast.slice(0, 3)));
+});
+

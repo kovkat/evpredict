@@ -2,8 +2,9 @@
 Stranding: McNemar exact test; trip time and arrival SoC error: Wilcoxon;
 success rate difference: bootstrap 95 % CI over trips.
 Run: python research/benchmark/stats.py
+     python research/benchmark/stats.py pl de climnorm   (other networks and climate, written to stats_<tags>.*)
 """
-import glob, json, os
+import glob, json, os, sys
 import numpy as np
 import pandas as pd
 from scipy.stats import binomtest, wilcoxon
@@ -12,7 +13,9 @@ R = os.path.join(os.path.dirname(__file__), "results")
 PL = ["naive", "baseline", "physics", "personal", "full"]
 rng = np.random.default_rng(0)
 out = []
-for tag, pattern in [("base", "trips_seed*.csv"), ("bias15", "trips_bias15_seed*.csv")]:
+TAGS = [(t, f"trips_{t}_seed*.csv") for t in sys.argv[1:]] or [("base", "trips_seed*.csv"), ("bias15", "trips_bias15_seed*.csv")]
+SUFFIX = "_" + "_".join(sys.argv[1:]) if sys.argv[1:] else ""
+for tag, pattern in TAGS:
     files = sorted(glob.glob(os.path.join(R, pattern)))
     d = pd.concat([pd.read_csv(f).assign(seed=f.split("seed")[1][:4]) for f in files])
     d["key"] = d.seed + "_" + d.trip.astype(str)
@@ -50,8 +53,8 @@ for tag, pattern in [("base", "trips_seed*.csv"), ("bias15", "trips_bias15_seed*
                 row["err_wilcoxon_p"] = float(wilcoxon(e).pvalue) if ok.sum() > 10 else None
             out.append(row)
 res = pd.DataFrame(out)
-res.to_csv(os.path.join(R, "stats.csv"), index=False)
-json.dump(out, open(os.path.join(R, "stats.json"), "w"), ensure_ascii=False, indent=1, default=float)
+res.to_csv(os.path.join(R, f"stats{SUFFIX}.csv"), index=False)
+json.dump(out, open(os.path.join(R, f"stats{SUFFIX}.json"), "w"), ensure_ascii=False, indent=1, default=float)
 pd.set_option("display.width", 250)
 print(res[["tag", "scenario", "planner", "success_pct", "stranded_pct_of_plans", "below_reserve_pct", "replans_per_trip",
            "success_diff_pp", "success_diff_ci95", "mcnemar_p", "time_diff_min_mean", "time_wilcoxon_p", "abs_arrival_err_diff_pp", "err_wilcoxon_p"]].round(4).to_string())

@@ -1,0 +1,47 @@
+{
+ "all": {
+  "trips": 67,
+  "model_vs_b0": {
+   "mape_a": 13.59,
+   "mape_b": 18.03,
+   "wilcoxon_p": 0.001865625666556615,
+   "share_better": 0.672
+  },
+  "personal_vs_model": {
+   "mape_a": 13.87,
+   "mape_b": 13.59,
+   "wilcoxon_p": 0.8355314336453273,
+   "share_better": 0.552
+  }
+ },
+ "summer": {
+  "trips": 31,
+  "model_vs_b0": {
+   "mape_a": 15.09,
+   "mape_b": 13.63,
+   "wilcoxon_p": 0.4102047085762024,
+   "share_better": 0.387
+  },
+  "personal_vs_model": {
+   "mape_a": 18.69,
+   "mape_b": 15.09,
+   "wilcoxon_p": 0.06642110086977482,
+   "share_better": 0.387
+  }
+ },
+ "winter": {
+  "trips": 36,
+  "model_vs_b0": {
+   "mape_a": 12.29,
+   "mape_b": 21.81,
+   "wilcoxon_p": 1.920561771839857e-07,
+   "share_better": 0.917
+  },
+  "personal_vs_model": {
+   "mape_a": 9.72,
+   "mape_b": 12.29,
+   "wilcoxon_p": 0.04225360193237963,
+   "share_better": 0.694
+  }
+ }
+}

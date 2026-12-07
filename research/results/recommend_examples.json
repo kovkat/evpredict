@@ -1,0 +1,44 @@
+{
+  "trip": {
+    "forecastKWh": 23.2,
+    "arriveSocPct": 21,
+    "arriveWorstPct": -2,
+    "items": [
+      {
+        "label": "Траса 100 км/год замість 110",
+        "savedKWh": 2.2,
+        "savedSocPp": 6.7,
+        "extraMin": 4.8,
+        "minPerPp": 0.71
+      }
+    ],
+    "fix": {
+      "label": "Траса 90 км/год замість 110",
+      "extraMin": 10.7,
+      "arriveWorstPct": 15
+    }
+  },
+  "route": {
+    "base": {
+      "stops": 4,
+      "minutes": 427,
+      "safe": true
+    },
+    "items": [
+      {
+        "id": "route-speed",
+        "value": 70,
+        "stops": 3,
+        "minutes": 381,
+        "savedMin": 46
+      },
+      {
+        "id": "start-soc",
+        "value": 80,
+        "stops": 4,
+        "minutes": 405,
+        "savedMin": 22
+      }
+    ]
+  }
+}

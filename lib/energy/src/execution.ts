@@ -7,6 +7,7 @@ import { type Graph, type RouteEdge, type TripPlan, chargeTimeH, idlePowerW } fr
 import { type CorridorNode, type Wind, bearingDeg, haversineKm, headWindComponent } from "./stations.ts";
 import { reliefEnergyWh } from "./trip.ts";
 import { num, withDefaultParams } from "./params.ts";
+import { driveAdvice } from "./advice.ts";
 
 // the world uses default road parameters, so PARAM_OVERRIDES only change the planner
 const WORLD = withDefaultParams(() => ({ hwKm: num("highwayEdgeMinKm"), stopsHw: num("edgeStopsHighway"),
@@ -35,7 +36,13 @@ export interface Adaptation {
   /** Replan when actual SoC is below plan by more than this */
   deviation?: number;
   maxReplans?: number;
+  /** Advice en route (advice.ts): what the planner knows of the car and the weather; the driver follows the first
+   *  change that brings the arrival charge back to the reserve, instead of replanning */
+  advise?: { vehicle: VehicleParams; tempC: number; speedKmh: number; arrivalReserve: number };
 }
+
+/** Change the driver keeps until the next charging stop */
+export interface DriveChange { capKmh?: number; cabinShiftC?: number }
 
 export interface ExecutionResult {
   completed: boolean;                  // reached destination
@@ -48,12 +55,19 @@ export interface ExecutionResult {
   detours: number;
   replans: number;
   waitH?: number;                      // total queue wait
+  advised?: number;                    // legs on which the driver followed advice
 }
 
+/** True speed on an edge: the driver's style, capped on highway edges when the driver follows speed advice */
+export const trueSpeedKmh = (w: WorldTruth, e: Pick<RouteEdge, "lengthKm" | "speedKmh">, ch?: DriveChange) =>
+  Math.min(e.speedKmh * w.driver.speedFactor, ch?.capKmh !== undefined && e.lengthKm > WORLD.hwKm ? ch.capKmh : Infinity);
+
 export function trueEdgeWh(w: WorldTruth, e: Pick<RouteEdge, "lengthKm" | "speedKmh">,
-  ends?: { from: { lat: number; lon: number; elevM: number }; to: { lat: number; lon: number; elevM: number } }) {
-  const p = { ...w.vehicle, hvacWPerDeg: w.vehicle.hvacWPerDeg * w.driver.hvacFactor };
-  const v = e.speedKmh * w.driver.speedFactor;
+  ends?: { from: { lat: number; lon: number; elevM: number }; to: { lat: number; lon: number; elevM: number } }, ch?: DriveChange) {
+  const gap = Math.abs(w.tempC - num("comfortTemp"));
+  const cabin = ch?.cabinShiftC && gap > 0 ? Math.max(gap - ch.cabinShiftC, 0) / gap : 1;
+  const p = { ...w.vehicle, hvacWPerDeg: w.vehicle.hvacWPerDeg * w.driver.hvacFactor * cabin };
+  const v = trueSpeedKmh(w, e, ch);
   const stops = (e.lengthKm > WORLD.hwKm ? WORLD.stopsHw : WORLD.stopsCity) * w.driver.stopsFactor;
   const headWindMs = w.wind && ends ? headWindComponent(w.wind, bearingDeg(ends.from, ends.to)) : w.headWindMs;
   const dh = w.relief && ends ? ends.to.elevM - ends.from.elevM : 0;
@@ -66,6 +80,8 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
   const cap = w.vehicle.usableKWh * 1000;
   const w_ = w;
   let soc = socStart, minSoc = socStart, timeH = 0, chargeStops = 0, failed = 0, detours = 0, replans = 0, waited = 0, deadInQueue = false;
+  // advice: change kept until the next charge, charge at the start of the current leg (actual and planned)
+  let change: DriveChange | undefined, advised = 0, depActual = socStart, depPlanned = socStart, legStart = 0, kmLeg = 0;
   // queue wait: time and auxiliary energy
   const wait = (nodeId: string) => {
     const w = w_.waitH?.(nodeId, timeH) ?? 0;
@@ -80,10 +96,11 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
     if (!adapt || replans >= (adapt.maxReplans ?? num("maxReplans"))) return false;
     const np = adapt.replan(from, soc, exclude, timeH);
     if (!np) return false;
-    replans++; steps = np.steps; return true;
+    replans++; steps = np.steps; change = undefined; return true;
   };
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
+    if (i === 0) { depActual = soc; depPlanned = step.chargeTo ?? step.socArrive ?? soc; legStart = i; kmLeg = 0; }
     // replan when SoC is well below plan
     if (i > 0 && adapt?.deviation !== undefined && step.socArrive !== undefined && i < steps.length - 1
       && soc < step.socArrive - adapt.deviation && tryReplan(step.node)) { i = -1; continue; }
@@ -93,6 +110,7 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
         wait(step.node);
         timeH += chargeTimeH(w.vehicle, here.chargerKW!, Math.max(soc, 0), step.chargeTo, here.ac);
         soc = step.chargeTo; chargeStops++;
+        change = undefined; depActual = soc; depPlanned = step.chargeTo; legStart = i; kmLeg = 0;
       } else {
         failed++;
         exclude.add(step.node);
@@ -125,12 +143,46 @@ export function executePlan(plan: TripPlan, g: Graph, nodes: Map<string, Corrido
       if (down) { exclude.add(down.node); if (tryReplan(step.node)) { i = -1; continue; } }
     }
     const e = g.adj.get(step.node)!.find((x) => x.to === steps[i + 1].node)!;
-    soc -= trueEdgeWh(w, e, { from: nodes.get(e.from)!, to: nodes.get(e.to)! }) / cap;
-    timeH += e.lengthKm / (e.speedKmh * w.driver.speedFactor);
+    const ends = { from: nodes.get(e.from)!, to: nodes.get(e.to)! };
+    if (!adapt?.advise) {
+      soc -= trueEdgeWh(w, e, ends, change) / cap;
+      timeH += e.lengthKm / trueSpeedKmh(w, e, change);
+    } else {
+      // with advice the edge is driven in pieces with a check after each, as the phone checks the charge on the way;
+      // the edge noise is drawn once, so without a change the energy is the same as in one piece
+      const noise = w.edgeNoise();
+      const edgeWh = (ch?: DriveChange) => trueEdgeWh({ ...w, edgeNoise: () => noise }, e, ends, ch);
+      const pieceKm = num("driveMinLegKm"), n = Math.max(1, Math.ceil(e.lengthKm / pieceKm));
+      // next charging stop or the destination, and the planned charge on arrival there
+      let j = i + 1; while (j < steps.length - 1 && steps[j].chargeTo === undefined) j++;
+      let legKm = 0; for (let x = legStart; x < j; x++) legKm += g.adj.get(steps[x].node)!.find((y) => y.to === steps[x + 1].node)!.lengthKm;
+      const planArr = steps[j].socArrive ?? 0;
+      const target = socReserve + (j < steps.length - 1 ? adapt.advise.arrivalReserve : 0);
+      for (let q = 0; q < n; q++) {
+        soc -= edgeWh(change) / n / cap;
+        timeH += e.lengthKm / n / trueSpeedKmh(w, e, change);
+        kmLeg += e.lengthKm / n;
+        minSoc = Math.min(minSoc, soc);
+        if (q === n - 1 || kmLeg < pieceKm || soc < 0) continue;
+        // the same projection as on the phone (drive.ts): planned charge here, consumption ratio so far
+        const plannedNow = depPlanned + (planArr - depPlanned) * Math.min(kmLeg / Math.max(legKm, 1e-9), 1);
+        const ratio = depPlanned - plannedNow > 1e-6 && depActual - soc > 0 ? (depActual - soc) / (depPlanned - plannedNow) : 1;
+        const projected = soc - Math.max(plannedNow - planArr, 0) * ratio;
+        if (projected >= target) continue;
+        const a = adapt.advise;
+        const best = driveAdvice({ vehicle: a.vehicle, tempC: a.tempC, km: Math.max(legKm - kmLeg, 0), speedKmh: change?.capKmh ?? a.speedKmh,
+          socNowPct: soc * 100, projectedPct: projected * 100, targetPct: target * 100 }).find((o) => o.enough);
+        if (best) {
+          if (!change) advised++;
+          change = { capKmh: best.speedKmh ?? change?.capKmh, cabinShiftC: best.cabinShiftC ?? change?.cabinShiftC };
+        }
+      }
+    }
+    if (adapt?.advise === undefined) kmLeg += e.lengthKm;
     minSoc = Math.min(minSoc, soc);
     if (soc < 0) {
-      return { completed: false, belowReserve: true, minSoc: soc, arriveSoc: soc, timeH, chargeStops, failedStations: failed, detours, replans, ...(w.waitH ? { waitH: waited } : {}) };
+      return { completed: false, belowReserve: true, minSoc: soc, arriveSoc: soc, timeH, chargeStops, failedStations: failed, detours, replans, ...(w.waitH ? { waitH: waited } : {}), ...(adapt?.advise ? { advised } : {}) };
     }
   }
-  return { completed: !deadInQueue, belowReserve: minSoc < socReserve, minSoc, arriveSoc: soc, timeH, chargeStops, failedStations: failed, detours, replans, ...(w.waitH ? { waitH: waited } : {}) };
+  return { completed: !deadInQueue, belowReserve: minSoc < socReserve, minSoc, arriveSoc: soc, timeH, chargeStops, failedStations: failed, detours, replans, ...(w.waitH ? { waitH: waited } : {}), ...(adapt?.advise ? { advised } : {}) };
 }

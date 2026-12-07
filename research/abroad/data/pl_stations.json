@@ -1,0 +1,4536 @@
+[
+{
+"id": 100591,
+"title": "Ciechocinek Supercharger",
+"town": "Ciechocinek",
+"lat": 52.875155,
+"lon": 18.774871,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T12:07:00Z",
+"dateCreated": "2018-03-02T06:54:00Z"
+},
+{
+"id": 112468,
+"title": "Parkuj i jedź P&R  Grodzisk Mazowiecki",
+"town": "Grodzisk Mazowiecki",
+"lat": 52.1129612422126,
+"lon": 20.6235816111146,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2018-11-05T12:16:00Z",
+"dateCreated": "2018-10-31T22:13:00Z"
+},
+{
+"id": 112526,
+"title": "Siedziba Orlen Płock",
+"town": "Płock",
+"lat": 52.58648745510599,
+"lon": 19.650319275546735,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2018-11-06T09:31:00Z",
+"dateCreated": "2018-11-05T18:09:00Z"
+},
+{
+"id": 113454,
+"title": "Orlen Siewierz",
+"town": "Siewierz",
+"lat": 50.4659332708538,
+"lon": 19.2298025613769,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2018-12-13T11:55:00Z",
+"dateCreated": "2018-12-13T08:25:00Z"
+},
+{
+"id": 113456,
+"title": "GreenWay Stacja Paliw Bliska Łyszkowice",
+"town": "Łyszkowice",
+"lat": 51.985524650684,
+"lon": 19.9104993097869,
+"maxKw": 43,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2018-12-13T11:53:00Z",
+"dateCreated": "2018-12-13T08:36:00Z"
+},
+{
+"id": 113458,
+"title": "Lotos MOP 819, Krzyżanów Zachód",
+"town": "Krzyżanówek",
+"lat": 52.1861899850335,
+"lon": 19.4863219037049,
+"maxKw": 43,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2018-12-13T11:50:00Z",
+"dateCreated": "2018-12-13T09:02:00Z"
+},
+{
+"id": 113459,
+"title": "Lotos MOP 817, Krzyżanów Wschód/East",
+"town": "",
+"lat": 52.1823250295636,
+"lon": 19.4877070619432,
+"maxKw": 43,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2019-06-04T16:20:00Z",
+"dateCreated": "2018-12-13T09:07:00Z"
+},
+{
+"id": 113493,
+"title": "Greenway PORT RADOMSKO",
+"town": "Radomsko",
+"lat": 51.0840002,
+"lon": 19.3791758,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2018-12-20T13:00:00Z",
+"dateCreated": "2018-12-14T13:46:00Z"
+},
+{
+"id": 118580,
+"title": "Greenway BRW Grudziądz",
+"town": "Grudziądz",
+"lat": 53.4475981033586,
+"lon": 18.7272162649745,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-03-25T22:54:00Z",
+"dateCreated": "2019-03-25T20:49:00Z"
+},
+{
+"id": 125656,
+"title": "BP - Port Kopytkowo",
+"town": "Smętowo Graniczne",
+"lat": 53.740809,
+"lon": 18.638981,
+"maxKw": 75,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-28T10:17:00Z",
+"dateCreated": "2019-04-23T12:14:00Z"
+},
+{
+"id": 125657,
+"title": "KFC MOP Olsze Północ",
+"town": "Olsze",
+"lat": 53.887858,
+"lon": 18.632726,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-04-23T14:58:00Z",
+"dateCreated": "2019-04-23T12:24:00Z"
+},
+{
+"id": 125659,
+"title": "KFC MOP Olsze Południe",
+"town": "Olsze",
+"lat": 53.888358,
+"lon": 18.629605,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-04-23T14:51:00Z",
+"dateCreated": "2019-04-23T12:29:00Z"
+},
+{
+"id": 125906,
+"title": "Miejska i Powiatowa Biblioteka Publiczna PGE",
+"town": "Bełchatów",
+"lat": 51.3660308340829,
+"lon": 19.3681683965715,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2019-05-06T16:25:00Z",
+"dateCreated": "2019-05-06T08:36:00Z"
+},
+{
+"id": 126916,
+"title": "PKN Orlen ul. Warszawska",
+"town": "Częstochowa",
+"lat": 50.8350877066711,
+"lon": 19.1537848536331,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2019-05-24T09:52:00Z",
+"dateCreated": "2019-05-22T11:11:00Z"
+},
+{
+"id": 126917,
+"title": "PKN Orlen ul. Św. Barbary",
+"town": "Częstochowa",
+"lat": 50.8027688578948,
+"lon": 19.0876205639975,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2019-05-24T09:52:00Z",
+"dateCreated": "2019-05-22T11:16:00Z"
+},
+{
+"id": 127186,
+"title": "Greenway Hotel 500",
+"town": "Stryków",
+"lat": 51.8925112360004,
+"lon": 19.5935806484862,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-01T21:37:00Z",
+"dateCreated": "2019-05-29T10:48:00Z"
+},
+{
+"id": 127188,
+"title": "Greenway - Restauracja Stare Jabłonki",
+"town": "Pikutkowo",
+"lat": 52.6252845985698,
+"lon": 18.9693424574882,
+"maxKw": 140,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2023-02-06T23:02:00Z",
+"dateCreated": "2019-05-29T11:13:00Z"
+},
+{
+"id": 127212,
+"title": "MAKRO Gdańsk - RAWICOM",
+"town": "Wiślina",
+"lat": 54.3373969167687,
+"lon": 18.7352771518401,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-05-30T12:13:00Z",
+"dateCreated": "2019-05-30T10:50:00Z"
+},
+{
+"id": 127720,
+"title": "Greenway Polska Malinowy Bzyk Dalanówek",
+"town": "Dalanówek",
+"lat": 52.5890064950641,
+"lon": 20.4526551587622,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-06-10T21:12:00Z",
+"dateCreated": "2019-06-10T11:15:00Z"
+},
+{
+"id": 128092,
+"title": "Rzeszów PGE",
+"town": "Rzeszów",
+"lat": 50.0381707395926,
+"lon": 21.9939013164317,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-06-14T20:43:00Z",
+"dateCreated": "2019-06-14T12:40:00Z"
+},
+{
+"id": 128093,
+"title": "PGE Nowa Energia, 8 Marca",
+"town": "Rzeszów",
+"lat": 50.038331885454,
+"lon": 22.0123192164438,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-06-14T20:45:00Z",
+"dateCreated": "2019-06-14T12:46:00Z"
+},
+{
+"id": 128094,
+"title": "Parking miejski - PGE",
+"town": "Rzeszów",
+"lat": 50.0269643983882,
+"lon": 22.0221050496519,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-06-14T20:43:00Z",
+"dateCreated": "2019-06-14T12:52:00Z"
+},
+{
+"id": 128427,
+"title": "PKN Orlen",
+"town": "Sucha",
+"lat": 51.6202373114778,
+"lon": 20.9742183843954,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2019-07-02T04:29:00Z",
+"dateCreated": "2019-06-24T07:34:00Z"
+},
+{
+"id": 130249,
+"title": "Greenway Polska Atrium Targówek",
+"town": "Warszawa",
+"lat": 52.303694,
+"lon": 21.058305,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:50:00Z",
+"dateCreated": "2019-08-02T08:16:00Z"
+},
+{
+"id": 130250,
+"title": "Greenway Polska Wola Park",
+"town": "Warszawa",
+"lat": 52.2411701020897,
+"lon": 20.9290572902293,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-10-20T13:58:00Z",
+"dateCreated": "2019-08-02T08:25:00Z"
+},
+{
+"id": 130253,
+"title": "Greenway Polska Atrium Reduta",
+"town": "Warszawa",
+"lat": 52.212921795134,
+"lon": 20.9517210280917,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-16T08:18:00Z",
+"dateCreated": "2019-08-02T08:41:00Z"
+},
+{
+"id": 130255,
+"title": "Greenway Polska Sadyba Best Mall",
+"town": "Warszawa",
+"lat": 52.187917,
+"lon": 21.060267,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:50:00Z",
+"dateCreated": "2019-08-02T08:56:00Z"
+},
+{
+"id": 130256,
+"title": "Greenway Polska Auchan Modlińska",
+"town": "Warszawa",
+"lat": 52.2947,
+"lon": 21.000013,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:50:00Z",
+"dateCreated": "2019-08-02T09:02:00Z"
+},
+{
+"id": 130257,
+"title": "Greenway Polska Atrium Promenada",
+"town": "Warszawa",
+"lat": 52.231556,
+"lon": 21.105694,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:49:00Z",
+"dateCreated": "2019-08-02T09:07:00Z"
+},
+{
+"id": 130258,
+"title": "Greenway Polska Galeria Łomianki",
+"town": "Gmina Łomianki",
+"lat": 52.32426,
+"lon": 20.90105,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-21T21:48:00Z",
+"dateCreated": "2019-08-02T09:14:00Z"
+},
+{
+"id": 130260,
+"title": "Greenway Polska Ptak Warsaw Expo Nadarzyn",
+"town": "Wolica",
+"lat": 52.107089,
+"lon": 20.833192,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:49:00Z",
+"dateCreated": "2019-08-02T09:26:00Z"
+},
+{
+"id": 130261,
+"title": "Greenway Polska Stacja Paliw Gramax",
+"town": "Mława",
+"lat": 53.118056,
+"lon": 20.398833,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:49:00Z",
+"dateCreated": "2019-08-02T09:34:00Z"
+},
+{
+"id": 130262,
+"title": "Greenway Polska Bricomarche Wyszków",
+"town": "wyszków",
+"lat": 52.6030688,
+"lon": 21.5359047,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:55:00Z",
+"dateCreated": "2019-08-02T09:42:00Z"
+},
+{
+"id": 130263,
+"title": "Greenway Polska Zajazd Orchidea Ostrów Mazowiecka",
+"town": "Ostrów Mazowiecka",
+"lat": 52.753748764625726,
+"lon": 21.78639252121934,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2020-08-03T10:52:00Z",
+"dateCreated": "2019-08-02T09:48:00Z"
+},
+{
+"id": 130264,
+"title": "Greenway Polska Stacja Paliw ABC Chromna",
+"town": "Chromna",
+"lat": 52.108304,
+"lon": 22.387064,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:59:00Z",
+"dateCreated": "2019-08-02T09:53:00Z"
+},
+{
+"id": 130265,
+"title": "Greenway Polska Hotel & Restauracja Sulbin Garwolin",
+"town": "Garwolin",
+"lat": 51.8677712,
+"lon": 21.6449832612193,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:00:00Z",
+"dateCreated": "2019-08-02T09:59:00Z"
+},
+{
+"id": 130266,
+"title": "Greenway Polska Hotel & Restauracja Olivia Ryki",
+"town": "Ryki",
+"lat": 51.63893955,
+"lon": 21.9130226035356,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-08-24T09:58:00Z",
+"dateCreated": "2019-08-02T10:03:00Z"
+},
+{
+"id": 130267,
+"title": "Greenway Polska Intermarche Ostróda",
+"town": "Ostróda",
+"lat": 53.689451,
+"lon": 19.983479,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:00:00Z",
+"dateCreated": "2019-08-02T10:09:00Z"
+},
+{
+"id": 130268,
+"title": "Greenway Polska Kaufland Suwałki",
+"town": "Suwałki",
+"lat": 54.125444,
+"lon": 22.944178,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-16T08:23:00Z",
+"dateCreated": "2019-08-02T10:14:00Z"
+},
+{
+"id": 130269,
+"title": "Greenway Polska Galeria Veneda Łomża",
+"town": "Łomża",
+"lat": 53.1698029,
+"lon": 22.0765474,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:01:00Z",
+"dateCreated": "2019-08-02T10:20:00Z"
+},
+{
+"id": 130270,
+"title": "Greenway Polska Intermarche Grajewo",
+"town": "Grajewo",
+"lat": 53.63268,
+"lon": 22.47581,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:01:00Z",
+"dateCreated": "2019-08-02T10:24:00Z"
+},
+{
+"id": 130271,
+"title": "Greenway Polska Ikea Lublin",
+"town": "Lublin ",
+"lat": 51.2818704,
+"lon": 22.5727575,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-19T07:26:00Z",
+"dateCreated": "2019-08-02T10:30:00Z"
+},
+{
+"id": 130274,
+"title": "Greenway Polska Atrium Felicity Lublin  ",
+"town": "Lublin",
+"lat": 51.23153130823343,
+"lon": 22.6124016771206,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:02:00Z",
+"dateCreated": "2019-08-02T10:36:00Z"
+},
+{
+"id": 130276,
+"title": "Greenway Polska Hotel Kmicic Kraśnik",
+"town": "Kraśnik",
+"lat": 50.9278999,
+"lon": 22.2502826553723,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:03:00Z",
+"dateCreated": "2019-08-02T10:42:00Z"
+},
+{
+"id": 130278,
+"title": "Greenway Polska Podium Park Kraków",
+"town": "Kraków",
+"lat": 50.07436982286541,
+"lon": 19.99891497174235,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2020-10-12T07:56:00Z",
+"dateCreated": "2019-08-02T10:47:00Z"
+},
+{
+"id": 130280,
+"title": "Greenway Polska Galeria Bronowice Kraków",
+"town": "Kraków",
+"lat": 50.0929888,
+"lon": 19.8973061,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:04:00Z",
+"dateCreated": "2019-08-02T10:56:00Z"
+},
+{
+"id": 130283,
+"title": "Greenway Polska Galeria Dekada Kraków",
+"town": "Kraków",
+"lat": 50.0053732,
+"lon": 19.9486249,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:04:00Z",
+"dateCreated": "2019-08-02T11:11:00Z"
+},
+{
+"id": 130284,
+"title": "Greenway Polska Hotel Soray Wieliczka",
+"town": "gmina Wieliczka",
+"lat": 49.9946694,
+"lon": 20.0330308056748,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:05:00Z",
+"dateCreated": "2019-08-02T11:15:00Z"
+},
+{
+"id": 130285,
+"title": "Greenway Polska Factory Modlniczka",
+"town": "Modlniczka",
+"lat": 50.10957275,
+"lon": 19.8457424318193,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:05:00Z",
+"dateCreated": "2019-08-02T11:20:00Z"
+},
+{
+"id": 130286,
+"title": "Greenway Polska Gemini Park Tarnów",
+"town": "Tarnów",
+"lat": 50.0303555,
+"lon": 21.0019755160388,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2021-10-04T05:37:00Z",
+"dateCreated": "2019-08-02T11:25:00Z"
+},
+{
+"id": 130287,
+"title": "Greenway Polska Centrum Edukacji Przyrodniczej Tatrzańskiego Parku Narodowego Zakopane",
+"town": "Zakopane",
+"lat": 49.28575835,
+"lon": 19.972212956579,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:07:00Z",
+"dateCreated": "2019-08-02T11:30:00Z"
+},
+{
+"id": 130288,
+"title": "Greenway Polska Millenium Hall Rzeszów",
+"town": "Rzeszów",
+"lat": 50.0279665,
+"lon": 22.0142164,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-21T21:49:00Z",
+"dateCreated": "2019-08-02T11:35:00Z"
+},
+{
+"id": 130289,
+"title": "Greenway Polska Gospoda Nisko",
+"town": "gmina Nisko",
+"lat": 50.5139816,
+"lon": 22.1525948,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T10:06:00Z",
+"dateCreated": "2019-08-02T11:42:00Z"
+},
+{
+"id": 130290,
+"title": "94",
+"town": "Piaski",
+"lat": 49.971643859124754,
+"lon": 23.03677294377883,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2020-11-14T15:58:00Z",
+"dateCreated": "2019-08-02T11:48:00Z"
+},
+{
+"id": 130291,
+"title": "Greenway Polska Auchan Katowice",
+"town": "Katowice",
+"lat": 50.2302359,
+"lon": 18.949922357516,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-30T11:29:00Z",
+"dateCreated": "2019-08-02T11:55:00Z"
+},
+{
+"id": 130293,
+"title": "Greenway Polska Centrum Handlowe Dąbrówka Katowice",
+"town": "Katowice",
+"lat": 50.2685329,
+"lon": 19.061017659809,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:29:00Z",
+"dateCreated": "2019-08-02T12:33:00Z"
+},
+{
+"id": 130294,
+"title": "Greenway Polska Silesia City Center Katowice",
+"town": "Katowice",
+"lat": 50.27072305,
+"lon": 19.0038669472112,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-12T18:03:00Z",
+"dateCreated": "2019-08-02T12:37:00Z"
+},
+{
+"id": 130295,
+"title": "Greenway Polska Sosnowiec Plaza",
+"town": "Sosnowiec",
+"lat": 50.2749072,
+"lon": 19.126991,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-16T08:21:00Z",
+"dateCreated": "2019-08-02T12:43:00Z"
+},
+{
+"id": 130296,
+"title": "Greenway Polska Atrium Plejada Bytom",
+"town": "Bytom",
+"lat": 50.347209,
+"lon": 18.85052,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:28:00Z",
+"dateCreated": "2019-08-02T12:48:00Z"
+},
+{
+"id": 130298,
+"title": "Greenway Polska Auchan Częstochowa Poczesna",
+"town": "Częstochowa",
+"lat": 50.731085,
+"lon": 19.155613,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:53:00Z",
+"dateCreated": "2019-08-02T12:59:00Z"
+},
+{
+"id": 130300,
+"title": "Greenway Polska Gemini Park Tychy",
+"town": "Tychy",
+"lat": 50.0963716,
+"lon": 19.009888157347,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-12T18:03:00Z",
+"dateCreated": "2019-08-02T13:06:00Z"
+},
+{
+"id": 130301,
+"title": "Greenway Polska Gemini park Bielsko-Biała",
+"town": "Bielsko-Biała",
+"lat": 49.8027042,
+"lon": 19.0505475117841,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2020-03-05T14:18:00Z",
+"dateCreated": "2019-08-02T13:12:00Z"
+},
+{
+"id": 130302,
+"title": "Greenway Polska Park Handlowy Arena Gliwice",
+"town": "Gliwice",
+"lat": 50.306717,
+"lon": 18.646772,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:28:00Z",
+"dateCreated": "2019-08-02T13:16:00Z"
+},
+{
+"id": 130303,
+"title": "Greenway Polska Galeria Wnętrz ReFORMA Gliwice",
+"town": "Gliwice",
+"lat": 50.2765723,
+"lon": 18.6931502,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-16T17:24:00Z",
+"dateCreated": "2019-08-02T13:20:00Z"
+},
+{
+"id": 130304,
+"title": "Greenway Polska Intermarche Knurów",
+"town": "Knurów",
+"lat": 50.2253743,
+"lon": 18.6612953,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-16T08:20:00Z",
+"dateCreated": "2019-08-02T13:23:00Z"
+},
+{
+"id": 130305,
+"title": "Greenway Polska Auchan Gliwice",
+"town": "Gliwice",
+"lat": 50.2637301,
+"lon": 18.658498,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:22:00Z",
+"dateCreated": "2019-08-02T13:28:00Z"
+},
+{
+"id": 130306,
+"title": "Greenway Polska Auchan Żory",
+"town": "Żory",
+"lat": 50.0343271,
+"lon": 18.7034268,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-12T18:02:00Z",
+"dateCreated": "2019-08-02T13:36:00Z"
+},
+{
+"id": 130307,
+"title": "Greenway Polska Stacja Paliw Uniwar Łaziska",
+"town": "Łaziska",
+"lat": 49.9439738,
+"lon": 18.4296928,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:21:00Z",
+"dateCreated": "2019-08-02T13:40:00Z"
+},
+{
+"id": 130308,
+"title": "Viva",
+"town": "Opole",
+"lat": 50.656272053721636,
+"lon": 17.90487483820607,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2024-02-05T09:43:00Z",
+"dateCreated": "2019-08-02T13:43:00Z"
+},
+{
+"id": 130309,
+"title": "Greenway Polska Lotos Posiłek",
+"town": "gmina Krapkowice",
+"lat": 50.523307,
+"lon": 17.918153,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-12T18:02:00Z",
+"dateCreated": "2019-08-02T13:50:00Z"
+},
+{
+"id": 130310,
+"title": "Greenway Polska Orlen Węzeł Brzeg Młodoszowice",
+"town": "Młodoszowice gm. Grodków",
+"lat": 50.78381,
+"lon": 17.34768,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:27:00Z",
+"dateCreated": "2019-08-02T13:53:00Z"
+},
+{
+"id": 130311,
+"title": "Greenway Polska Nissan Impwar Wrocław",
+"town": "wrocław",
+"lat": 51.1548878,
+"lon": 17.1279144,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:26:00Z",
+"dateCreated": "2019-08-02T14:00:00Z"
+},
+{
+"id": 130312,
+"title": "Greenway Polska Arena Wrocław",
+"town": "Wrocław",
+"lat": 51.095005,
+"lon": 17.0283598,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2022-04-20T17:20:00Z",
+"dateCreated": "2019-08-02T14:04:00Z"
+},
+{
+"id": 130313,
+"title": "Greenway Polska Magnolia Park Wrocław",
+"town": "Wrocław",
+"lat": 51.119026,
+"lon": 16.990652,
+"maxKw": 90,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2022-07-27T15:47:00Z",
+"dateCreated": "2019-08-02T14:09:00Z"
+},
+{
+"id": 130314,
+"title": "Greenway Polska Fashion Outlet Wrocław",
+"town": "Wrocław",
+"lat": 51.107527,
+"lon": 16.945888,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-12T18:04:00Z",
+"dateCreated": "2019-08-02T14:14:00Z"
+},
+{
+"id": 130317,
+"title": "Greenway Polska Auchan Bielany Wrocławskie",
+"town": "Bielany Wrocławskie",
+"lat": 51.0534414,
+"lon": 16.9713202,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:02:00Z",
+"dateCreated": "2019-08-02T14:32:00Z"
+},
+{
+"id": 130319,
+"title": "Greenway Polska BP Sucha Górna",
+"town": "Sucha Górna",
+"lat": 51.552459,
+"lon": 16.040381,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-03T08:01:00Z",
+"dateCreated": "2019-08-02T14:43:00Z"
+},
+{
+"id": 130755,
+"title": "ZIAD S.A. Hotel Dębowiec",
+"town": "Bielsko-Biała",
+"lat": 49.7837601029337,
+"lon": 19.0278535894716,
+"maxKw": 43,
+"dc": true,
+"connectors": [
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3368,
+"lastVerified": "2019-08-14T21:58:00Z",
+"dateCreated": "2019-08-13T07:56:00Z"
+},
+{
+"id": 130759,
+"title": "Greenway Atrium Reduta Warszawa",
+"town": "Warszawa",
+"lat": 52.213096,
+"lon": 20.951989,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:50:00Z",
+"dateCreated": "2019-08-13T14:39:00Z"
+},
+{
+"id": 130764,
+"title": "Greenway Galeria Łomianki",
+"town": "gmina Łomianki",
+"lat": 52.3232583,
+"lon": 20.9014416,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-14T21:19:00Z",
+"dateCreated": "2019-08-14T07:18:00Z"
+},
+{
+"id": 130765,
+"title": "Greenway Atrium Promenada",
+"town": "Warszawa",
+"lat": 52.2311998,
+"lon": 21.1057178,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-14T21:19:00Z",
+"dateCreated": "2019-08-14T08:12:00Z"
+},
+{
+"id": 130852,
+"title": "Greenway Gospoda Nisko",
+"town": "gmina Nisko",
+"lat": 50.514333,
+"lon": 22.152833,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:54:00Z",
+"dateCreated": "2019-08-21T14:14:00Z"
+},
+{
+"id": 130858,
+"title": "Greenway Galeria Malta Poznań",
+"town": "Poznań",
+"lat": 52.401104,
+"lon": 16.957496,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:52:00Z",
+"dateCreated": "2019-08-22T07:06:00Z"
+},
+{
+"id": 130859,
+"title": "Greenway Galeria Handlowa Panorama Poznań",
+"town": "Poznań",
+"lat": 52.38177,
+"lon": 16.89794,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:52:00Z",
+"dateCreated": "2019-08-22T07:16:00Z"
+},
+{
+"id": 130860,
+"title": "Greenway Galeria A2 Poznań",
+"town": "Poznań",
+"lat": 52.35352,
+"lon": 16.84024,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:51:00Z",
+"dateCreated": "2019-08-22T07:27:00Z"
+},
+{
+"id": 130861,
+"title": "Greenway BP Bukowska Wysogotowo",
+"town": "Wysogotowo",
+"lat": 52.41312,
+"lon": 16.76421,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:51:00Z",
+"dateCreated": "2019-08-22T07:40:00Z"
+},
+{
+"id": 130863,
+"title": "Greenway Galeria Karuzela Września",
+"town": "Września",
+"lat": 52.32368,
+"lon": 17.56115,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-23T09:02:00Z",
+"dateCreated": "2019-08-22T08:00:00Z"
+},
+{
+"id": 130864,
+"title": "Greenway Galeria Metropolia Gdańsk",
+"town": "Gdańsk",
+"lat": 54.383141,
+"lon": 18.605038,
+"maxKw": 60,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:50:00Z",
+"dateCreated": "2019-08-22T08:11:00Z"
+},
+{
+"id": 130865,
+"title": "Greenway Sukcesja Łódź",
+"town": "Łódź",
+"lat": 51.749646,
+"lon": 19.448906,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:50:00Z",
+"dateCreated": "2019-08-22T08:20:00Z"
+},
+{
+"id": 130866,
+"title": "Greenway Galeria Gryf Szczecin",
+"town": "Szczecin",
+"lat": 53.38547815,
+"lon": 14.6618887217186,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-23T08:28:00Z",
+"dateCreated": "2019-08-22T08:30:00Z"
+},
+{
+"id": 130867,
+"title": "Greenway Galeria Dekada Sieradz",
+"town": "Sieradz",
+"lat": 51.596986,
+"lon": 18.725194,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-23T08:22:00Z",
+"dateCreated": "2019-08-22T08:42:00Z"
+},
+{
+"id": 130886,
+"title": "Greenway Lotos Konin",
+"town": "Konin",
+"lat": 52.1921476,
+"lon": 18.2331557,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:59:00Z",
+"dateCreated": "2019-08-23T11:19:00Z"
+},
+{
+"id": 130887,
+"title": "Greenway Polska Hotel Soray Wieliczka",
+"town": "gmina Wieliczka",
+"lat": 49.9946694,
+"lon": 20.0330308056748,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:39:00Z",
+"dateCreated": "2019-08-23T11:26:00Z"
+},
+{
+"id": 130889,
+"title": "Greenway Intertank Zielona Góra ",
+"town": "Zielona Góra",
+"lat": 51.95458285,
+"lon": 15.4789500018553,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:38:00Z",
+"dateCreated": "2019-08-23T11:43:00Z"
+},
+{
+"id": 130890,
+"title": "Greenway Port 2000 Torzym",
+"town": "Torzym",
+"lat": 52.31791945,
+"lon": 15.0844464468507,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-23T18:34:00Z",
+"dateCreated": "2019-08-23T11:48:00Z"
+},
+{
+"id": 130891,
+"title": "Greenway Manhattan Galeria Gorzów Wielkopolski",
+"town": "Gorzów Wielkopolski",
+"lat": 52.760501,
+"lon": 15.26041,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:56:00Z",
+"dateCreated": "2019-08-23T11:52:00Z"
+},
+{
+"id": 130892,
+"title": "Greenway BP Terminal Gorzów Wielkopolski",
+"town": "Gorzów Wielkopolski",
+"lat": 52.697535,
+"lon": 15.232054,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:36:00Z",
+"dateCreated": "2019-08-23T11:59:00Z"
+},
+{
+"id": 130893,
+"title": "Greenway Orlen Intertank Królów",
+"town": "Trzebiel",
+"lat": 51.635199,
+"lon": 14.860691,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:37:00Z",
+"dateCreated": "2019-08-23T12:08:00Z"
+},
+{
+"id": 130894,
+"title": "Greenway Kaufland Nowa Sól",
+"town": "Nowa Sól",
+"lat": 51.807546,
+"lon": 15.695026,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:56:00Z",
+"dateCreated": "2019-08-23T12:14:00Z"
+},
+{
+"id": 130895,
+"title": "Greenway Intermarche Grajewo ",
+"town": "Grajewo",
+"lat": 53.632899,
+"lon": 22.475266,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-11-08T11:21:00Z",
+"dateCreated": "2019-08-23T12:36:00Z"
+},
+{
+"id": 130897,
+"title": "Greenway Silesia City Center Katowice ",
+"town": "Katowice",
+"lat": 50.27088,
+"lon": 19.007228,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-30T11:29:00Z",
+"dateCreated": "2019-08-23T13:15:00Z"
+},
+{
+"id": 130898,
+"title": "Greenway Auchan Katowice",
+"town": "Katowice",
+"lat": 50.273895,
+"lon": 18.969434,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-24T09:35:00Z",
+"dateCreated": "2019-08-23T13:43:00Z"
+},
+{
+"id": 131372,
+"title": "Greenway Polska Wola Park",
+"town": "Warszawa",
+"lat": 52.241245,
+"lon": 20.929083,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:34:00Z",
+"dateCreated": "2019-09-04T07:12:00Z"
+},
+{
+"id": 131379,
+"title": "Greenway Auchan Piaseczno",
+"town": "Piaseczno",
+"lat": 52.096662,
+"lon": 21.021319,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:31:00Z",
+"dateCreated": "2019-09-04T10:14:00Z"
+},
+{
+"id": 131380,
+"title": "Greenway Polska Lublin Plaza",
+"town": "Lublin",
+"lat": 51.245581,
+"lon": 22.550657,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-04T15:31:00Z",
+"dateCreated": "2019-09-04T13:53:00Z"
+},
+{
+"id": 131396,
+"title": "Greenway Polska Nowy Targ by Skanska Wrocław",
+"town": "Wrocław",
+"lat": 51.110311,
+"lon": 17.038234,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-09-05T22:31:00Z",
+"dateCreated": "2019-09-05T08:30:00Z"
+},
+{
+"id": 132641,
+"title": "PKN Orlen Wrocław Jedności Narodowej",
+"town": "Wrocław",
+"lat": 51.1266394238083,
+"lon": 17.0462597541424,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-08-05T07:20:00Z",
+"dateCreated": "2019-10-04T18:13:00Z"
+},
+{
+"id": 133495,
+"title": "PKN Orlen Lgota",
+"town": "Lgota",
+"lat": 50.84771908864701,
+"lon": 19.045068417322227,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2019-10-21T12:32:00Z",
+"dateCreated": "2019-10-19T08:49:00Z"
+},
+{
+"id": 134042,
+"title": "Orlen, Stacja paliw Szybowcowa 27 /Lotnicza/",
+"town": "Wrocław",
+"lat": 51.130385985971,
+"lon": 16.9665042705984,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2019-11-01T17:28:00Z",
+"dateCreated": "2019-11-01T15:35:00Z"
+},
+{
+"id": 148516,
+"title": "PKN Orlen Zakopane",
+"town": "Zakopane",
+"lat": 49.32126788889542,
+"lon": 19.98552246164502,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2020-02-04T01:17:00Z",
+"dateCreated": "2020-02-03T22:44:00Z"
+},
+{
+"id": 149368,
+"title": "Miejska Ładowarka City Charger ",
+"town": "Szczecin ",
+"lat": 53.43805181759953,
+"lon": 14.543905851707223,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2020-02-25T06:04:00Z",
+"dateCreated": "2020-02-23T18:33:00Z"
+},
+{
+"id": 149369,
+"title": "Orlen charger ",
+"town": "Gorzów Wielkopolski ",
+"lat": 52.745210164047364,
+"lon": 15.156367575920967,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2020-02-25T06:02:00Z",
+"dateCreated": "2020-02-23T20:14:00Z"
+},
+{
+"id": 149503,
+"title": "Warsaw Supercharger",
+"town": "Warsaw",
+"lat": 52.207735545952005,
+"lon": 21.02934911918203,
+"maxKw": 120,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T11:57:00Z",
+"dateCreated": "2020-02-27T06:54:00Z"
+},
+{
+"id": 149504,
+"title": "Radom Supercharger",
+"town": "Radom",
+"lat": 51.379531,
+"lon": 21.125448,
+"maxKw": 120,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T12:06:00Z",
+"dateCreated": "2020-02-27T06:54:00Z"
+},
+{
+"id": 155289,
+"title": "Tesla Katowice-E.Leclerc Supercharger",
+"town": "Katowice",
+"lat": 50.220135,
+"lon": 18.990258,
+"maxKw": 125,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T12:04:00Z",
+"dateCreated": "2020-04-05T08:52:00Z"
+},
+{
+"id": 155968,
+"title": "Trzebownisko Supercharger",
+"town": "Trzebownisko",
+"lat": 50.089177,
+"lon": 22.04579,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T12:03:00Z",
+"dateCreated": "2020-05-01T05:53:00Z"
+},
+{
+"id": 157532,
+"title": "PKN Orlen",
+"town": "Rzeszów",
+"lat": 50.06160553273071,
+"lon": 21.94260677816419,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T18:01:00Z",
+"dateCreated": "2020-06-14T08:27:00Z"
+},
+{
+"id": 157533,
+"title": "PKN Orlen",
+"town": "Rzeszów",
+"lat": 50.062745073073955,
+"lon": 22.011331085203324,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T17:59:00Z",
+"dateCreated": "2020-06-14T08:33:00Z"
+},
+{
+"id": 157534,
+"title": "PKN Orlen",
+"town": "Kraśnik",
+"lat": 50.929330753403775,
+"lon": 22.24954407508244,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T17:59:00Z",
+"dateCreated": "2020-06-14T08:39:00Z"
+},
+{
+"id": 157535,
+"title": "PKN Orlen",
+"town": "Wierzchosławice",
+"lat": 50.01701796869264,
+"lon": 20.86206630115339,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-10-09T11:47:00Z",
+"dateCreated": "2020-06-14T08:45:00Z"
+},
+{
+"id": 157536,
+"title": "PKN Orlen",
+"town": "Jaworzno",
+"lat": 50.14795995807012,
+"lon": 19.296627505343622,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2021-10-01T14:52:00Z",
+"dateCreated": "2020-06-14T08:52:00Z"
+},
+{
+"id": 157537,
+"title": "PKN Orlen",
+"town": "Dąbrowa Górnicza",
+"lat": 50.317168999138914,
+"lon": 19.247238222393776,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T17:58:00Z",
+"dateCreated": "2020-06-14T08:56:00Z"
+},
+{
+"id": 157538,
+"title": "PKN Orlen",
+"town": "Łódź",
+"lat": 51.751787943365116,
+"lon": 19.535533370108055,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T17:58:00Z",
+"dateCreated": "2020-06-14T09:13:00Z"
+},
+{
+"id": 157539,
+"title": "PKN Orlen",
+"town": "Łódź",
+"lat": 51.79600761259883,
+"lon": 19.509266105953657,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T18:19:00Z",
+"dateCreated": "2020-06-14T09:19:00Z"
+},
+{
+"id": 157541,
+"title": "PKN Orlen",
+"town": "Świecie",
+"lat": 53.41897978294898,
+"lon": 18.474920738593255,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-06-15T16:34:00Z",
+"dateCreated": "2020-06-14T09:34:00Z"
+},
+{
+"id": 157543,
+"title": "PKN Orlen",
+"town": "Straszyn",
+"lat": 54.27730672999709,
+"lon": 18.58905098712455,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T18:17:00Z",
+"dateCreated": "2020-06-14T09:45:00Z"
+},
+{
+"id": 157544,
+"title": "PKN Orlen",
+"town": "Gdynia",
+"lat": 54.55034425511968,
+"lon": 18.425583018852876,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-15T18:17:00Z",
+"dateCreated": "2020-06-14T09:51:00Z"
+},
+{
+"id": 157546,
+"title": "Energa Stary Browar Kościerzyna",
+"town": "Kościerzyna",
+"lat": 54.12254730391908,
+"lon": 17.97678937387286,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-16T17:35:00Z",
+"dateCreated": "2020-06-14T09:58:00Z"
+},
+{
+"id": 157635,
+"title": "PKN Orlen",
+"town": "Krzyżowniki",
+"lat": 52.32733074059627,
+"lon": 17.09286645464863,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:10:00Z",
+"dateCreated": "2020-06-23T08:01:00Z"
+},
+{
+"id": 157636,
+"title": "PKN Orlen",
+"town": "Tulce",
+"lat": 52.32922836860388,
+"lon": 17.093439976980108,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:10:00Z",
+"dateCreated": "2020-06-23T08:04:00Z"
+},
+{
+"id": 157637,
+"title": "PKN Orlen",
+"town": "Poznań",
+"lat": 52.38367666355356,
+"lon": 16.94303072755997,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:10:00Z",
+"dateCreated": "2020-06-23T08:09:00Z"
+},
+{
+"id": 157638,
+"title": "PKN Orlen",
+"town": "Zalesie",
+"lat": 52.38656462086357,
+"lon": 16.475127196180438,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:09:00Z",
+"dateCreated": "2020-06-23T08:23:00Z"
+},
+{
+"id": 157639,
+"title": "PKN Orlen",
+"town": "Sędzinko",
+"lat": 52.38758211871277,
+"lon": 16.476537820665044,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:09:00Z",
+"dateCreated": "2020-06-23T08:26:00Z"
+},
+{
+"id": 157640,
+"title": "PKN Orlen",
+"town": "Gorzów Wielkopolski",
+"lat": 52.744894581339025,
+"lon": 15.157634328714153,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:08:00Z",
+"dateCreated": "2020-06-23T08:37:00Z"
+},
+{
+"id": 157644,
+"title": "PKN Orlen",
+"town": "Sosna",
+"lat": 52.32405075137984,
+"lon": 14.652339585655,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:08:00Z",
+"dateCreated": "2020-06-23T09:55:00Z"
+},
+{
+"id": 157645,
+"title": "PKN Orlen",
+"town": "Gnilec",
+"lat": 52.32514995434812,
+"lon": 14.653679288348144,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-06-25T21:06:00Z",
+"dateCreated": "2020-06-23T09:59:00Z"
+},
+{
+"id": 161103,
+"title": "Orlen Pawliki",
+"town": "Pawliki",
+"lat": 53.29896956099117,
+"lon": 20.437014147971126,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-07-05T09:44:00Z",
+"dateCreated": "2020-07-03T12:18:00Z"
+},
+{
+"id": 161309,
+"title": "PKN Orlen",
+"town": "Cracow",
+"lat": 50.07119846726053,
+"lon": 19.893460849138137,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-07-10T15:49:00Z",
+"dateCreated": "2020-07-08T12:48:00Z"
+},
+{
+"id": 161310,
+"title": "PKN Orlen",
+"town": "Cracow",
+"lat": 50.07496939261074,
+"lon": 19.910209687440215,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-10T15:49:00Z",
+"dateCreated": "2020-07-08T12:53:00Z"
+},
+{
+"id": 161353,
+"title": "Abies garden center",
+"town": "Rajgród",
+"lat": 53.669819534243544,
+"lon": 22.565473844547796,
+"maxKw": 30,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2020-07-10T15:49:00Z",
+"dateCreated": "2020-07-09T18:51:00Z"
+},
+{
+"id": 161412,
+"title": "Greenway",
+"town": "Lućmierz",
+"lat": 51.88732976312582,
+"lon": 19.384131304090715,
+"maxKw": 90,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-12T07:50:00Z",
+"dateCreated": "2020-07-11T05:49:00Z"
+},
+{
+"id": 161415,
+"title": "Greenway",
+"town": "Słupia pod Bralinem",
+"lat": 51.297585088205295,
+"lon": 17.775868606307426,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-12T07:51:00Z",
+"dateCreated": "2020-07-11T06:47:00Z"
+},
+{
+"id": 161417,
+"title": "Greenway",
+"town": "Młyny",
+"lat": 49.97193962999657,
+"lon": 23.03709775385755,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-12T07:50:00Z",
+"dateCreated": "2020-07-11T06:59:00Z"
+},
+{
+"id": 161418,
+"title": "Greenway",
+"town": "Góra Libertowska",
+"lat": 49.980794441274554,
+"lon": 19.909610461510283,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-07-12T07:50:00Z",
+"dateCreated": "2020-07-11T07:13:00Z"
+},
+{
+"id": 161551,
+"title": "PKN Orlen",
+"town": "Rybnik",
+"lat": 50.132138960646216,
+"lon": 18.55118417144422,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-07-16T08:40:00Z",
+"dateCreated": "2020-07-16T07:55:00Z"
+},
+{
+"id": 161552,
+"title": "PKN Orlen",
+"town": "Katowice",
+"lat": 50.23054303689963,
+"lon": 18.972365388989033,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-07-16T08:40:00Z",
+"dateCreated": "2020-07-16T08:01:00Z"
+},
+{
+"id": 161553,
+"title": "PKN Orlen",
+"town": "Katowice",
+"lat": 50.26236162833732,
+"lon": 19.043632959275783,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-07-16T08:40:00Z",
+"dateCreated": "2020-07-16T08:08:00Z"
+},
+{
+"id": 162236,
+"title": "Auchan Produkcyjna",
+"town": "Bialystok",
+"lat": 53.160006102284115,
+"lon": 23.09565004482215,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2020-08-04T09:43:00Z",
+"dateCreated": "2020-08-03T10:32:00Z"
+},
+{
+"id": 162237,
+"title": "Auchan Białystok Hetmańska",
+"town": "Bialystok",
+"lat": 53.13394502675635,
+"lon": 23.119406857749027,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-28T10:17:00Z",
+"dateCreated": "2020-08-03T10:36:00Z"
+},
+{
+"id": 162240,
+"title": "Ptak Outlet",
+"town": "Bezirk Lodzki",
+"lat": 51.64672872090381,
+"lon": 19.48718039719256,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-28T10:16:00Z",
+"dateCreated": "2020-08-03T11:00:00Z"
+},
+{
+"id": 162381,
+"title": "MOP Olsztynek Południe",
+"town": "Drwęck",
+"lat": 53.58220450863689,
+"lon": 20.181299001632283,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-08-07T07:29:00Z",
+"dateCreated": "2020-08-07T05:49:00Z"
+},
+{
+"id": 168099,
+"title": "PGE CH Echo / Carrefour Olkusz",
+"town": "Olkusz",
+"lat": 50.2817784357959,
+"lon": 19.56803391490621,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3397,
+"lastVerified": "2020-09-22T04:02:00Z",
+"dateCreated": "2020-09-20T08:45:00Z"
+},
+{
+"id": 171315,
+"title": "PKN Orlen",
+"town": "Łączyn",
+"lat": 50.623326826534424,
+"lon": 20.28385960755338,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-12-30T12:58:00Z",
+"dateCreated": "2020-12-30T08:48:00Z"
+},
+{
+"id": 171318,
+"title": "PKN Orlen",
+"town": "Radom",
+"lat": 51.41038363671771,
+"lon": 21.182944073380895,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-12-30T12:56:00Z",
+"dateCreated": "2020-12-30T11:53:00Z"
+},
+{
+"id": 171319,
+"title": "KFC Radom Struga",
+"town": "Radom",
+"lat": 51.41045237070526,
+"lon": 21.17756655541598,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2020-12-30T12:55:00Z",
+"dateCreated": "2020-12-30T12:01:00Z"
+},
+{
+"id": 172711,
+"title": "10 Marii Skłodowskiej-Curie",
+"town": "Białystok",
+"lat": 53.128318799999995,
+"lon": 23.1578678,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 1,
+"statusTypeId": 0,
+"operatorId": 1,
+"lastVerified": "2022-03-13T01:57:00Z",
+"dateCreated": "2021-02-13T14:54:00Z"
+},
+{
+"id": 174509,
+"title": "Kaufland",
+"town": "Zielona Góra",
+"lat": 51.93677153836424,
+"lon": 15.516846181044116,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2021-04-04T18:20:00Z",
+"dateCreated": "2021-04-04T09:12:00Z"
+},
+{
+"id": 175396,
+"title": "Siewna",
+"town": "Kraków",
+"lat": 50.095135751005955,
+"lon": 19.9504645107869,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-05-30T11:30:00Z",
+"dateCreated": "2021-05-17T13:50:00Z"
+},
+{
+"id": 175414,
+"title": "Urząd Miejski w Piszu",
+"town": "Pisz",
+"lat": 53.63086816964531,
+"lon": 21.805288798854463,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-05-30T11:30:00Z",
+"dateCreated": "2021-05-18T07:35:00Z"
+},
+{
+"id": 175514,
+"title": "Novotel Kraków",
+"town": "Cracow",
+"lat": 50.07053030361945,
+"lon": 19.896797256443392,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-05-25T22:41:00Z",
+"dateCreated": "2021-05-24T10:23:00Z"
+},
+{
+"id": 175520,
+"title": "IBIS Hotel",
+"town": "Cracow",
+"lat": 50.081651123423796,
+"lon": 20.047964762319225,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-05-25T22:40:00Z",
+"dateCreated": "2021-05-25T14:29:00Z"
+},
+{
+"id": 175521,
+"title": "Centralna - ZDMK",
+"town": "Cracow",
+"lat": 50.06370664014736,
+"lon": 20.007851471299205,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-05-25T22:39:00Z",
+"dateCreated": "2021-05-25T14:31:00Z"
+},
+{
+"id": 175522,
+"title": "IBIS Hotel Zagórna",
+"town": "Warsaw",
+"lat": 52.22632306434696,
+"lon": 21.042567687878773,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-09-24T06:20:00Z",
+"dateCreated": "2021-05-25T14:54:00Z"
+},
+{
+"id": 175531,
+"title": "GreenWay Galeria Katowicka",
+"town": "Katowice",
+"lat": 50.25814278416246,
+"lon": 19.01668241458151,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2021-05-30T11:29:00Z",
+"dateCreated": "2021-05-27T09:45:00Z"
+},
+{
+"id": 175696,
+"title": "M1 - GO+EAuto",
+"town": "Cracow",
+"lat": 50.06478201266614,
+"lon": 20.000024345119527,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-07T12:16:00Z",
+"dateCreated": "2021-06-07T11:53:00Z"
+},
+{
+"id": 175697,
+"title": "Park Handlowy Zakopianka",
+"town": "Cracow",
+"lat": 50.01433582767271,
+"lon": 19.931377862409136,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-07T12:16:00Z",
+"dateCreated": "2021-06-07T11:57:00Z"
+},
+{
+"id": 175698,
+"title": "Praska Park",
+"town": "Cracow",
+"lat": 50.047564643896436,
+"lon": 19.914259473639163,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-07T12:16:00Z",
+"dateCreated": "2021-06-07T12:00:00Z"
+},
+{
+"id": 175715,
+"title": "Hotel Vinci",
+"town": "Cracow",
+"lat": 50.1085078778479,
+"lon": 19.83794910239976,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-09T22:30:00Z",
+"dateCreated": "2021-06-08T13:04:00Z"
+},
+{
+"id": 175716,
+"title": "Urząd Gminy Zielonki",
+"town": "Zielonki",
+"lat": 50.1178836231627,
+"lon": 19.92058353064465,
+"maxKw": 20,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-09T22:30:00Z",
+"dateCreated": "2021-06-08T13:08:00Z"
+},
+{
+"id": 175717,
+"title": "Galicyjska - Zielonki",
+"town": "Zielonki",
+"lat": 50.119278844536865,
+"lon": 19.927628558338142,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3450,
+"lastVerified": "2021-06-09T22:29:00Z",
+"dateCreated": "2021-06-08T13:09:00Z"
+},
+{
+"id": 175718,
+"title": "EXPERT Roczniak",
+"town": "Tarnów",
+"lat": 50.035198029814836,
+"lon": 21.006131436825058,
+"maxKw": 40,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 150,
+"operatorId": 3450,
+"lastVerified": "2021-06-09T19:35:00Z",
+"dateCreated": "2021-06-08T13:57:00Z"
+},
+{
+"id": 188310,
+"title": "Henryka Mikołaja Góreckiego",
+"town": "Katowice",
+"lat": 50.265839,
+"lon": 19.029147,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2021-07-18T12:52:00Z",
+"dateCreated": "2021-07-18T09:16:00Z"
+},
+{
+"id": 188999,
+"title": "4 Bratysławska",
+"town": "Cracow",
+"lat": 50.0846997,
+"lon": 19.9356558,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2021-09-01T07:57:00Z",
+"dateCreated": "2021-08-31T06:25:00Z"
+},
+{
+"id": 189518,
+"title": "MOP Guzew",
+"town": "Guzew",
+"lat": 51.634367497736264,
+"lon": 19.437848893675834,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2021-10-09T21:16:00Z",
+"dateCreated": "2021-10-08T07:07:00Z"
+},
+{
+"id": 191509,
+"title": "Autocentrum Kielce (P) - Audi Kielce",
+"town": "Kielce",
+"lat": 50.9005009532697,
+"lon": 20.590543559768037,
+"maxKw": 25,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2022-02-11T09:34:00Z",
+"dateCreated": "2022-02-10T22:03:00Z"
+},
+{
+"id": 194179,
+"title": "Kraków Supercharger",
+"town": "Cracow",
+"lat": 50.027570423053106,
+"lon": 19.952448914970205,
+"maxKw": 133,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T11:38:00Z",
+"dateCreated": "2022-07-17T11:34:00Z"
+},
+{
+"id": 194329,
+"title": "Lidl Stacja Ładowania",
+"town": "Łódź ",
+"lat": 51.6756216,
+"lon": 19.4026801586539,
+"maxKw": 25,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2022-07-27T15:45:00Z",
+"dateCreated": "2022-07-27T07:51:00Z"
+},
+{
+"id": 194330,
+"title": "62a Legnicka",
+"town": "Wrocław",
+"lat": 51.12175029388973,
+"lon": 16.99002205920101,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2022-07-27T15:46:00Z",
+"dateCreated": "2022-07-27T07:54:00Z"
+},
+{
+"id": 194331,
+"title": "KGHM Głogów Tauron",
+"town": "Żukowice",
+"lat": 51.67901340079476,
+"lon": 15.995578340082602,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2022-07-27T15:45:00Z",
+"dateCreated": "2022-07-27T08:01:00Z"
+},
+{
+"id": 194332,
+"title": "KGHM Lubin Tauron (S3) ",
+"town": "Lubin",
+"lat": 51.4356325263262,
+"lon": 16.156244194346073,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2022-07-27T15:45:00Z",
+"dateCreated": "2022-07-27T08:18:00Z"
+},
+{
+"id": 194333,
+"title": "KGHM Lubin Tauron centrum",
+"town": "Lubin ",
+"lat": 51.40895449257911,
+"lon": 16.197658951666313,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2022-07-27T15:46:00Z",
+"dateCreated": "2022-07-27T08:20:00Z"
+},
+{
+"id": 194334,
+"title": "KGHM Legnica Tauron",
+"town": "Legnica",
+"lat": 51.18802587168065,
+"lon": 16.121550926839973,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2022-07-27T15:45:00Z",
+"dateCreated": "2022-07-27T08:22:00Z"
+},
+{
+"id": 194460,
+"title": "IONITY Kaszewy Kóscielne (Kutno)",
+"town": "Kaszewy Kościelne",
+"lat": 52.219064,
+"lon": 19.461939,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-01T19:19:00Z",
+"dateCreated": "2022-08-01T15:34:00Z"
+},
+{
+"id": 194465,
+"title": "Autostrada Wolności",
+"town": "Nowostawy Dolne",
+"lat": 51.900432,
+"lon": 19.706458,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-01T20:19:00Z",
+"dateCreated": "2022-08-01T17:03:00Z"
+},
+{
+"id": 194466,
+"title": "IONITY MOP Nowostawy (dir. Warsaw)",
+"town": "Nowostawy Dolne",
+"lat": 51.897645,
+"lon": 19.706614,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-01T19:17:00Z",
+"dateCreated": "2022-08-01T17:05:00Z"
+},
+{
+"id": 194562,
+"title": "IONITY Zgorzelec",
+"town": "Jędrzychowice",
+"lat": 51.17700801867525,
+"lon": 15.031898306606081,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2023-11-04T19:34:00Z",
+"dateCreated": "2022-08-05T13:51:00Z"
+},
+{
+"id": 195015,
+"title": "IONITY MOP Olsze (dir. Gdańsk)",
+"town": "Olsze",
+"lat": 53.886851,
+"lon": 18.630851,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-12T06:36:00Z",
+"dateCreated": "2022-08-11T16:46:00Z"
+},
+{
+"id": 195016,
+"title": "IONITY MOP Olsze (dir. Lodz)",
+"town": "Olsze",
+"lat": 53.889183,
+"lon": 18.630781,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-12T06:36:00Z",
+"dateCreated": "2022-08-11T16:48:00Z"
+},
+{
+"id": 195017,
+"title": "IONITY Świecko",
+"town": "Świecko",
+"lat": 52.313106,
+"lon": 14.641469,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2022-08-12T06:36:00Z",
+"dateCreated": "2022-08-11T16:50:00Z"
+},
+{
+"id": 203701,
+"title": "S6 MOP Jarkowo Północ",
+"town": "Jarkowo",
+"lat": 53.98858842643449,
+"lon": 15.43513406577199,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2022-09-19T23:31:00Z",
+"dateCreated": "2022-09-19T08:33:00Z"
+},
+{
+"id": 203702,
+"title": "S6 MOP Jarkowo Południe",
+"town": "Jarkowo",
+"lat": 53.98712696033539,
+"lon": 15.43663357402147,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3396,
+"lastVerified": "2022-09-19T23:31:00Z",
+"dateCreated": "2022-09-19T08:35:00Z"
+},
+{
+"id": 209985,
+"title": "Trasa Bohaterów Bitwy Warszawskiej 1920 r.",
+"town": "",
+"lat": 51.23979585039959,
+"lon": 17.500437926267523,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2022-11-21T18:17:00Z",
+"dateCreated": "2022-11-18T10:52:00Z"
+},
+{
+"id": 213400,
+"title": "Polenergia - Mickiewicza 29",
+"town": "Katowice",
+"lat": 50.26323468287251,
+"lon": 19.01407802112419,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3611,
+"lastVerified": "2023-02-08T20:50:00Z",
+"dateCreated": "2023-02-06T15:15:00Z"
+},
+{
+"id": 256008,
+"title": "Ekoen Warszawa P14",
+"town": "Warszawa",
+"lat": 52.17798832357374,
+"lon": 20.997358813185826,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3636,
+"lastVerified": "2023-03-07T11:15:00Z",
+"dateCreated": "2023-03-07T10:39:00Z"
+},
+{
+"id": 260322,
+"title": "296",
+"town": "Godzieszów",
+"lat": 51.210488047801846,
+"lon": 15.238406395804986,
+"maxKw": 75,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 3452,
+"lastVerified": "2023-04-21T08:53:00Z",
+"dateCreated": "2023-04-20T16:03:00Z"
+},
+{
+"id": 295782,
+"title": "GreenWay Elektrownia Powiśle",
+"town": "Warszawa",
+"lat": 52.24100112411344,
+"lon": 21.02608377344086,
+"maxKw": 140,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2024-02-22T11:09:00Z",
+"dateCreated": "2024-02-21T10:18:00Z"
+},
+{
+"id": 301727,
+"title": "Ionity Koszalin",
+"town": "",
+"lat": 54.2027223904331,
+"lon": 16.15869929821229,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:22:00Z"
+},
+{
+"id": 301728,
+"title": "Ionity Nowogard",
+"town": "Nowogard",
+"lat": 53.68398030594576,
+"lon": 15.122877301483285,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:23:00Z"
+},
+{
+"id": 301729,
+"title": "Ionity Poznan",
+"town": "",
+"lat": 52.352455,
+"lon": 16.997591,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:24:00Z"
+},
+{
+"id": 301730,
+"title": "Ionity Radomsko",
+"town": "Radomsko",
+"lat": 51.081975,
+"lon": 19.375832,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:25:00Z"
+},
+{
+"id": 301731,
+"title": "Ionity MOP Mlynski Staw (dir. Katowice)",
+"town": "",
+"lat": 50.677413,
+"lon": 17.650857,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:26:00Z"
+},
+{
+"id": 301732,
+"title": "Ionity MOP Mlynski Staw (dir. Wroclaw)",
+"town": "",
+"lat": 50.676727,
+"lon": 17.65732,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:27:00Z"
+},
+{
+"id": 301733,
+"title": "Ionity Skawina",
+"town": "Skawina",
+"lat": 49.98901016818753,
+"lon": 19.834578920574756,
+"maxKw": 350,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3299,
+"lastVerified": "2024-07-29T02:49:00Z",
+"dateCreated": "2024-07-23T21:29:00Z"
+},
+{
+"id": 303136,
+"title": "Tesla Supercharger Szczecin",
+"town": "Szczecin",
+"lat": 53.381877,
+"lon": 14.67017,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 12,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2024-08-31T05:59:00Z",
+"dateCreated": "2024-08-16T21:15:00Z"
+},
+{
+"id": 303137,
+"title": "Tesla Supercharger Lucmierz",
+"town": "Zgierz",
+"lat": 51.8869,
+"lon": 19.384361,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2024-08-31T05:59:00Z",
+"dateCreated": "2024-08-16T21:15:00Z"
+},
+{
+"id": 303138,
+"title": "Tesla Supercharger Lublin",
+"town": "Lublin",
+"lat": 51.2821715,
+"lon": 22.5702225,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2024-08-31T05:59:00Z",
+"dateCreated": "2024-08-16T21:16:00Z"
+},
+{
+"id": 303139,
+"title": "Tesla Supercharger Bialystok",
+"town": "Białystok",
+"lat": 53.125324,
+"lon": 23.168535,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2024-08-31T05:59:00Z",
+"dateCreated": "2024-08-16T21:16:00Z"
+},
+{
+"id": 303140,
+"title": "Tesla Supercharger Warsaw",
+"town": "Ząbki",
+"lat": 52.3019,
+"lon": 21.088114,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 14,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2024-08-31T05:59:00Z",
+"dateCreated": "2024-08-16T21:16:00Z"
+},
+{
+"id": 306208,
+"title": "Aleja Wilanowska",
+"town": "",
+"lat": 52.17904176172067,
+"lon": 21.013327875133427,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2024-12-08T01:54:00Z",
+"dateCreated": "2024-11-18T03:23:00Z"
+},
+{
+"id": 306398,
+"title": "Aleja Dębowa",
+"town": "Wrocław",
+"lat": 51.07975839694549,
+"lon": 17.02022421632057,
+"maxKw": 180,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 3368,
+"lastVerified": "2024-12-08T01:49:00Z",
+"dateCreated": "2024-11-22T13:27:00Z"
+},
+{
+"id": 306835,
+"title": "Marina Solna Elbud 50kW",
+"town": "Pustkowo",
+"lat": 54.06181080835145,
+"lon": 14.960052295325795,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3819,
+"lastVerified": "2024-12-09T11:09:00Z",
+"dateCreated": "2024-12-08T02:30:00Z"
+},
+{
+"id": 307435,
+"title": "Tesla Supercharger Gliwice",
+"town": "Gliwice",
+"lat": 50.25603604411816,
+"lon": 18.654460405480933,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 12,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2025-01-23T07:49:00Z",
+"dateCreated": "2024-12-25T16:42:00Z"
+},
+{
+"id": 312658,
+"title": "MOP Leonia",
+"town": "Leonia",
+"lat": 52.151670078936775,
+"lon": 18.456792157825703,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2025-05-19T16:44:00Z",
+"dateCreated": "2025-05-16T16:39:00Z"
+},
+{
+"id": 460199,
+"title": "LIDL Supermarket",
+"town": "Międzyzdroje",
+"lat": 53.92466502194512,
+"lon": 14.44710234364993,
+"maxKw": 60,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 38,
+"lastVerified": "2025-08-04T11:09:00Z",
+"dateCreated": "2025-08-01T11:06:00Z"
+},
+{
+"id": 462196,
+"title": "Tesla Supercharger Rumia",
+"town": "Rumia",
+"lat": 54.58568532884112,
+"lon": 18.371422251834133,
+"maxKw": 250,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 11,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2025-10-19T10:24:00Z",
+"dateCreated": "2025-10-16T10:23:00Z"
+},
+{
+"id": 463060,
+"title": "Adgar Plaza High Speed",
+"town": "Warszawa",
+"lat": 52.180733,
+"lon": 20.996094,
+"maxKw": 200,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 3899,
+"lastVerified": "2026-04-22T04:07:00Z",
+"dateCreated": "2025-11-04T07:16:00Z"
+},
+{
+"id": 478922,
+"title": "Autostrada Bursztynowa",
+"town": "",
+"lat": 53.629527429728455,
+"lon": 18.640422183089186,
+"maxKw": 400,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2026-03-01T09:31:00Z",
+"dateCreated": "2026-02-25T21:43:00Z"
+},
+{
+"id": 478923,
+"title": "Autostrada Bursztynowa",
+"town": "",
+"lat": 53.64405021646738,
+"lon": 18.639347461150464,
+"maxKw": 400,
+"dc": true,
+"connectors": [
+"CCS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 3451,
+"lastVerified": "2026-03-01T09:31:00Z",
+"dateCreated": "2026-02-25T21:50:00Z"
+},
+{
+"id": 54337,
+"title": "Olivia Business Centre",
+"town": "Gdańsk",
+"lat": 54.4023124021284,
+"lon": 18.5709276861367,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 216,
+"lastVerified": "2018-02-11T12:55:00Z",
+"dateCreated": "2015-09-28T20:48:00Z"
+},
+{
+"id": 54338,
+"title": "Stacja paliw Lotos - Gdańsk",
+"town": "Gdańsk",
+"lat": 54.3711988012189,
+"lon": 18.6273953452366,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 30,
+"operatorId": 216,
+"lastVerified": "2017-01-19T07:42:00Z",
+"dateCreated": "2015-09-28T21:04:00Z"
+},
+{
+"id": 56342,
+"title": "NISSAN Jasnogórska",
+"town": "Kraków",
+"lat": 50.09898,
+"lon": 19.890993,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2016-12-16T16:38:00Z",
+"dateCreated": "2015-10-30T20:36:00Z"
+},
+{
+"id": 56343,
+"title": "NISSAN Sosnowiec",
+"town": "Sosnowiec",
+"lat": 50.296356993290146,
+"lon": 19.11646290954195,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2018-09-03T19:39:00Z",
+"dateCreated": "2015-10-30T20:40:00Z"
+},
+{
+"id": 57916,
+"title": "Tesla Kostomloty Supercharger",
+"town": "Kostomłoty",
+"lat": 51.036968,
+"lon": 16.584617,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2021-05-17T21:29:00Z",
+"dateCreated": "2015-12-29T10:16:00Z"
+},
+{
+"id": 57976,
+"title": "Stacja paliw Lotos - Gdynia",
+"town": "Gdynia",
+"lat": 54.496766712973674,
+"lon": 18.539602837603987,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 216,
+"lastVerified": "2016-12-18T21:02:00Z",
+"dateCreated": "2015-12-29T22:10:00Z"
+},
+{
+"id": 60378,
+"title": "Tesla Katowice Superchanger",
+"town": "Katowice",
+"lat": 50.254584,
+"lon": 19.046627,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"NACS"
+],
+"points": 4,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2022-07-17T12:13:00Z",
+"dateCreated": "2016-01-24T09:38:00Z"
+},
+{
+"id": 60379,
+"title": "Tesla Poznań Superchanger",
+"town": "Poznań",
+"lat": 52.399723,
+"lon": 16.894948,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"CCS",
+"NACS"
+],
+"points": 6,
+"statusTypeId": 50,
+"operatorId": 23,
+"lastVerified": "2026-01-20T12:18:00Z",
+"dateCreated": "2016-01-24T09:44:00Z"
+},
+{
+"id": 64783,
+"title": "BMW Group ",
+"town": "Warszawa ",
+"lat": 52.1853261619156,
+"lon": 21.0028606653214,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 1,
+"lastVerified": "2017-03-29T08:59:00Z",
+"dateCreated": "2016-03-19T01:48:00Z"
+},
+{
+"id": 65117,
+"title": "Vtechtuning.eu parking",
+"town": "Kraków",
+"lat": 50.0253638660585,
+"lon": 19.9925086437439,
+"maxKw": 22,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2017-02-20T11:35:00Z",
+"dateCreated": "2016-04-12T12:25:00Z"
+},
+{
+"id": 65867,
+"title": "Laboratorium LINTE^2",
+"town": "Gdańsk",
+"lat": 54.36920349617982,
+"lon": 18.613693161946237,
+"maxKw": 70,
+"dc": true,
+"connectors": [
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2016-05-02T20:59:00Z",
+"dateCreated": "2016-05-02T20:55:00Z"
+},
+{
+"id": 65987,
+"title": "Stacja Lotos na A1 (Malankowo - zachód, kier. Łódź)",
+"town": "Działowo",
+"lat": 53.34183051593991,
+"lon": 18.707809602771036,
+"maxKw": 22,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Other",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2018-12-13T11:55:00Z",
+"dateCreated": "2016-05-08T10:20:00Z"
+},
+{
+"id": 65988,
+"title": "Stacja Lotos na A1 (Malankowo - wschód, kier. Gdańsk)",
+"town": "Działowo",
+"lat": 53.34629654501003,
+"lon": 18.70967105582737,
+"maxKw": 22,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Other",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2018-12-13T11:55:00Z",
+"dateCreated": "2016-05-08T10:27:00Z"
+},
+{
+"id": 65989,
+"title": "Stacja Orlen na A1 (Otłoczyn - wschód, kier. Gdańsk)",
+"town": "Otłoczyn",
+"lat": 52.8998382334375,
+"lon": 18.7242724464493,
+"maxKw": 100,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Other",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2020-06-19T23:02:00Z",
+"dateCreated": "2016-05-08T10:57:00Z"
+},
+{
+"id": 72538,
+"title": "LIDL Poznań",
+"town": "Poznaň",
+"lat": 52.416166,
+"lon": 16.89047955,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2016-12-10T10:47:00Z",
+"dateCreated": "2016-10-20T14:49:00Z"
+},
+{
+"id": 75073,
+"title": "Korporacyjne Centrum Badawcze ABB",
+"town": "Krakov",
+"lat": 50.0582118,
+"lon": 19.9433802,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CHAdeMO",
+"Other",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2017-01-20T08:16:00Z",
+"dateCreated": "2016-12-11T17:43:00Z"
+},
+{
+"id": 75116,
+"title": "Centrum Logistyczne Parku Naukowo-Technologicznego",
+"town": "Zielona Góra",
+"lat": 51.925839445900465,
+"lon": 15.616947708757834,
+"maxKw": 150,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO"
+],
+"points": 5,
+"statusTypeId": 50,
+"operatorId": null,
+"lastVerified": "2020-02-26T16:12:00Z",
+"dateCreated": "2016-12-11T18:49:00Z"
+},
+{
+"id": 75126,
+"title": "VW Autohaus",
+"town": "Poznaň",
+"lat": 52.3602349,
+"lon": 16.8495066,
+"maxKw": 0,
+"dc": true,
+"connectors": [
+"CCS",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2016-12-11T21:24:00Z",
+"dateCreated": "2016-12-11T21:22:00Z"
+},
+{
+"id": 75152,
+"title": "Greenway Polska Galeria Mokotów",
+"town": "Warszawa",
+"lat": 52.1796969160202,
+"lon": 21.0044570338289,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-02T08:11:00Z",
+"dateCreated": "2016-12-13T06:44:00Z"
+},
+{
+"id": 87870,
+"title": "Gdańsk Nissan Zdunek KMJ",
+"town": "Gdańsk",
+"lat": 54.39289012125178,
+"lon": 18.583542115133703,
+"maxKw": 44,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2017-05-16T19:15:00Z",
+"dateCreated": "2017-05-16T18:51:00Z"
+},
+{
+"id": 88657,
+"title": "Lidl Warszawa",
+"town": "Warszawa",
+"lat": 52.1064008,
+"lon": 21.0161534,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 38,
+"lastVerified": "2017-06-07T18:41:00Z",
+"dateCreated": "2017-06-07T09:35:00Z"
+},
+{
+"id": 88658,
+"title": "Lidl Warszawa",
+"town": "Warszawa",
+"lat": 52.303849,
+"lon": 20.987065,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 3,
+"statusTypeId": 50,
+"operatorId": 38,
+"lastVerified": "2017-06-07T18:40:00Z",
+"dateCreated": "2017-06-07T09:41:00Z"
+},
+{
+"id": 90168,
+"title": "Wyższa Szkoła Techniczna Katowice",
+"town": "Katovice",
+"lat": 50.23139385246615,
+"lon": 18.98620560213008,
+"maxKw": 0,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 150,
+"operatorId": 1,
+"lastVerified": "2017-07-13T13:21:00Z",
+"dateCreated": "2017-07-13T13:07:00Z"
+},
+{
+"id": 96449,
+"title": "Stacja Ładowania Focus Mall",
+"town": "Bydgoszcz",
+"lat": 53.1258642,
+"lon": 18.0183774,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CHAdeMO"
+],
+"points": 1,
+"statusTypeId": 50,
+"operatorId": 45,
+"lastVerified": "2017-12-29T09:26:00Z",
+"dateCreated": "2017-12-28T13:17:00Z"
+},
+{
+"id": 96814,
+"title": "Gdańsk Park Handlowy Matarnia",
+"town": "Gdańsk",
+"lat": 54.37271220789501,
+"lon": 18.519440001886785,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2018-02-16T17:42:00Z",
+"dateCreated": "2017-12-29T22:05:00Z"
+},
+{
+"id": 96815,
+"title": "Greenway Gdańsk Galeria Przymorze",
+"town": "Gdańsk",
+"lat": 54.4095116473352,
+"lon": 18.5936714774784,
+"maxKw": 50,
+"dc": true,
+"connectors": [
+"CCS",
+"CHAdeMO",
+"Type 2"
+],
+"points": 2,
+"statusTypeId": 50,
+"operatorId": 88,
+"lastVerified": "2019-08-22T12:12:00Z",
+"dateCreated": "2017-12-29T22:09:00Z"
+}
+]

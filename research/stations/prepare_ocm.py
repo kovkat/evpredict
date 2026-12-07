@@ -1,12 +1,12 @@
-"""Ukrainian charging stations from the Open Charge Map export (github.com/openchargemap/ocm-export).
+"""Charging stations of one country from the Open Charge Map export (github.com/openchargemap/ocm-export).
 
 Keeps only the fields needed for the station graph: location, power, connectors, number of places, registry status.
-Run: python research/stations/prepare_ocm.py <ocm-export/data/UA>
+Run: python research/stations/prepare_ocm.py <ocm-export/data/UA> [output.json]
 """
 import glob, json, os, sys
 
 src = sys.argv[1]
-out = os.path.join(os.path.dirname(__file__), "data", "ua_stations.json")
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "data", "ua_stations.json")
 CONN = {2: "CHAdeMO", 25: "Type 2", 1036: "Type 2", 33: "CCS", 32: "CCS", 27: "NACS", 30: "NACS", 1038: "GB/T", 1039: "GB/T"}
 rows = []
 for f in sorted(glob.glob(os.path.join(src, "*.json"))):

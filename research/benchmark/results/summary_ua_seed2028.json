@@ -37,7 +37,7 @@
     "foundAt60kmPct": 8.75,
     "foundAt100kmPct": 5,
     "noPlanPct": 4.75,
-    "meanPlanMs": 1.111089772500028
+    "meanPlanMs": 1.0250818275000082
   },
   {
     "scenario": "live",
@@ -57,7 +57,7 @@
     "foundAt60kmPct": 10.25,
     "foundAt100kmPct": 4.25,
     "noPlanPct": 3.25,
-    "meanPlanMs": 31.017287325000016
+    "meanPlanMs": 25.75028767999999
   },
   {
     "scenario": "live",
@@ -77,7 +77,7 @@
     "foundAt60kmPct": 11.25,
     "foundAt100kmPct": 9,
     "noPlanPct": 3.5,
-    "meanPlanMs": 30.47785783499998
+    "meanPlanMs": 27.467784435000016
   },
   {
     "scenario": "live",
@@ -97,7 +97,7 @@
     "foundAt60kmPct": 13,
     "foundAt100kmPct": 14,
     "noPlanPct": 3.5,
-    "meanPlanMs": 35.05845139250002
+    "meanPlanMs": 35.69187392750005
   },
   {
     "scenario": "live",
@@ -117,7 +117,7 @@
     "foundAt60kmPct": 12.5,
     "foundAt100kmPct": 13.75,
     "noPlanPct": 4,
-    "meanPlanMs": 34.26125961999996
+    "meanPlanMs": 32.582139652500075
   },
   {
     "scenario": "nofeed",
@@ -157,7 +157,7 @@
     "foundAt60kmPct": 8.75,
     "foundAt100kmPct": 5,
     "noPlanPct": 4.75,
-    "meanPlanMs": 1.111089772500028
+    "meanPlanMs": 1.0250818275000082
   },
   {
     "scenario": "nofeed",
@@ -177,7 +177,7 @@
     "foundAt60kmPct": 10.25,
     "foundAt100kmPct": 4.25,
     "noPlanPct": 3.25,
-    "meanPlanMs": 31.017287325000016
+    "meanPlanMs": 25.75028767999999
   },
   {
     "scenario": "nofeed",
@@ -197,7 +197,7 @@
     "foundAt60kmPct": 11.25,
     "foundAt100kmPct": 9,
     "noPlanPct": 3.5,
-    "meanPlanMs": 30.47785783499998
+    "meanPlanMs": 27.467784435000016
   },
   {
     "scenario": "nofeed",
@@ -217,7 +217,7 @@
     "foundAt60kmPct": 12,
     "foundAt100kmPct": 11.25,
     "noPlanPct": 3.5,
-    "meanPlanMs": 29.380643514999953
+    "meanPlanMs": 28.98750917500001
   },
   {
     "scenario": "nofeed",
@@ -237,6 +237,6 @@
     "foundAt60kmPct": 12,
     "foundAt100kmPct": 11.75,
     "noPlanPct": 4,
-    "meanPlanMs": 26.8248706425
+    "meanPlanMs": 24.415627229999995
   }
 ]

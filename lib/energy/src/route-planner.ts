@@ -36,6 +36,7 @@ export interface RoutePlanRequest {
   statusLeadH?: number;             // hours from the status snapshot to departure
   highwayKmh?: number;              // speed on highway edges, default edgeSpeedHighway
   fewerStops?: boolean;             // fewest stops first, then the shortest time
+  dominanceByEta?: boolean;         // research check: stricter label dominance (routing.ts)
   hybrid?: boolean;                 // physics x ML correction per edge (correction.ts); k then comes from the hybrid replay
 }
 
@@ -70,6 +71,7 @@ export interface RouteOption {
   chargeMinutes: number;
   waitMinutes: number;               // total expected queue wait
   totalMinutes: number;
+  objectiveMinutes?: number;         // value of the objective (3.1): time with the risk penalties, minimised by the search
   arriveSocPct: number;
   minSocPct: number;
   energyKWh: number;
@@ -107,6 +109,7 @@ export function joinLegs(legs: RouteOption[]): RouteOption {
     driveMinutes: sum((l) => l.driveMinutes), chargeMinutes: sum((l) => l.chargeMinutes), waitMinutes: sum((l) => l.waitMinutes),
     totalMinutes: sum((l) => l.totalMinutes), arriveSocPct: legs[legs.length - 1].arriveSocPct,
     minSocPct: Math.min(...legs.map((l) => l.minSocPct)), energyKWh: sum((l) => l.energyKWh),
+    ...(legs.every((l) => l.objectiveMinutes !== undefined) ? { objectiveMinutes: sum((l) => l.objectiveMinutes!) } : {}),
     ...(legs.every((l) => l.ownMinSocPct !== undefined) ? { ownMinSocPct: Math.min(...legs.map((l) => l.ownMinSocPct!)) } : {}),
     climbM: sum((l) => l.climbM), descentM: sum((l) => l.descentM),
     ...(geometry.length ? { geometry } : {}), ...(path.length ? { path } : {}),
@@ -192,7 +195,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: req.reservePct / 100,
     chargeTargets: list("chargeTargets"), personalFactor: k, useHeuristic: true, vMaxKmh: num("heuristicSpeed"), edgeEnergy: ours,
     safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: num("failurePenaltyH"),
-    stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue, fewerStops: req.fewerStops };
+    stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue, fewerStops: req.fewerStops, dominanceByEta: req.dominanceByEta };
   let risky = false;
   let r = plan(graph, req.from.id, req.to.id, req.vehicle, opts);
   if (!r.label && allowFallback) {
@@ -245,7 +248,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
       if (stop.kind !== "station" || stop.chargeToPct !== undefined) stops.push(stop);
     });
     return { found: true, risky: isRisky, stops, path, km, driveMinutes: drive, chargeMinutes: charge, waitMinutes: waited, totalMinutes: drive + charge + waited,
-      arriveSocPct: soc * 100, minSocPct: minSoc * 100, energyKWh: energy / 1000, climbM: climb, descentM: descent };
+      arriveSocPct: soc * 100, minSocPct: minSoc * 100, energyKWh: energy / 1000, climbM: climb, descentM: descent, objectiveMinutes: pl.plannedTimeH * 60 };
   };
   // what the baseline itself expected: its constant consumption on every edge, charging to its target
   const ownMinSoc = (pl: TripPlan) => {

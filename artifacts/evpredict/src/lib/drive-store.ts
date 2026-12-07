@@ -9,6 +9,7 @@ export interface ActiveTrip {
   replans: number;
   log: { at: string; km: number; socPct: number }[];
   demo?: boolean;
+  avoid?: number[];                  // stations the driver found not working on arrival, left out when replanning
   origin?: string;                   // the first departure place, kept after replanning                    // replayed trip: simulated position and charge
 }
 
