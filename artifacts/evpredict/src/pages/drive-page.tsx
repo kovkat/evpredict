@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, Gauge, LocateFixed, Minus, Navigation, Pause, Play, Plus, RotateCcw, Zap, ZapOff } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { checkDrive, DEFAULT_PARTS, driveAdvice, type DriveAdviceOption, DRIVER_PROFILES, findVehicle, locateOnPlan, num, plannedSocAt, pointAt, simulateLeg, withStateOfHealth, type EvseStatus, type PlaceState, type RouteOption, type TripRecord } from "@workspace/energy";
+import { checkDrive, DEFAULT_PARTS, driveAdvice, type DriveAdviceOption, DRIVER_PROFILES, findVehicle, locateOnPlan, num, plannedSocAt, pointAt, simulateLeg, stationIdOf, withStateOfHealth, type EvseStatus, type PlaceState, type RouteOption, type TripRecord } from "@workspace/energy";
 import { EmptyState, Notice, PageHeader, Surface } from "@/components/kit";
 import { PlaceStatus, SourceTag } from "@/components/place-status";
 import { RouteMap, type MapPlan } from "@/components/route-map";
@@ -134,7 +134,7 @@ export function DrivePage() {
   const socNow = isDemo && demo ? demo.soc : soc ?? lastLog?.socPct ?? (planned !== undefined ? Math.round(planned) : plan?.stops[0]?.socArrivePct ?? 0);
   // in the replay a station switched off by the user reports all places out of order
   const demoNextStatus = (st?: { nodeId: string }): EvseStatus[] | undefined =>
-    st && demo?.failed.some((f) => `s${f.id}` === st.nodeId) ? ["OUTOFORDER"] : undefined;
+    st && demo?.failed.some((f) => f.id === stationIdOf(st.nodeId)) ? ["OUTOFORDER"] : undefined;
   const check = useMemo(() => {
     if (!(plan?.found && plan.stops.length > 1 && fix)) return null;
     if (!isDemo) return checkDrive(plan, fix, socNow, next?.evses);
@@ -214,7 +214,8 @@ export function DrivePage() {
   const nextStop = check?.next;
   useEffect(() => {
     if (isDemo || !nextStop || nextStop.kind !== "station" || nextStop.own || !online) { setNext(null); return; }
-    const id = Number(nextStop.nodeId.replace(/^s/, ""));
+    const id = stationIdOf(nextStop.nodeId);
+    if (id === undefined) { setNext(null); return; }
     let stale = false;
     apiFetch<{ stations: NearbyStation[] }>(`/stations/nearby?lat=${nextStop.lat}&lon=${nextStop.lon}&radiusKm=1&mode=${trip?.body.dataMode === "live" ? "live" : "simulation"}`)
       .then((r) => { if (!stale) setNext(r.stations.find((s) => s.id === id) ?? null); })
@@ -273,11 +274,12 @@ export function DrivePage() {
   // the driver is at the next station and it does not work, whatever its status said: replan without it from here
   const stationDown = () => {
     if (!check?.next || check.next.kind !== "station" || check.next.own) return;
-    void replan("Станція не працює", Number(check.next.nodeId.replace(/^s/, "")));
+    void replan("Станція не працює", stationIdOf(check.next.nodeId));
   };
   const failNext = () => {
     if (!demo || !check?.next || check.next.kind !== "station" || check.next.own) return;
-    const n = check.next, id = Number(n.nodeId.replace(/^s/, ""));
+    const n = check.next, id = stationIdOf(n.nodeId);
+    if (id === undefined) return;
     setDemo({ ...demo, failed: [...demo.failed, { id, lat: n.lat, lon: n.lon }],
       events: [...demo.events, { km: demo.totalKm, tone: "warn", text: `Станція ${n.title || ""}${n.town ? `, ${n.town}` : ""} перестала працювати.` }] });
   };

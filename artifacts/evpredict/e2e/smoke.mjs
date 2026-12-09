@@ -254,6 +254,17 @@ await t("E30 trip replay: the car moves, a station fails, the plan is rebuilt", 
   await p.click("[data-testid=button-drive-finish]");
   await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); 
 });
+await t("E30b trip replay through a waypoint: a failed station rebuilds the plan", async () => {
+  await p.click("[data-testid=button-add-via]"); await p.selectOption("[data-testid=select-via-0]", "zhytomyr");
+  await p.waitForFunction(() => /Через: Житомир/.test(document.body.textContent ?? ""), null, { timeout: 60000 });
+  await p.waitForSelector("[data-testid=button-demo-trip]", { timeout: 60000 }); await p.click("[data-testid=button-demo-trip]");
+  await p.waitForSelector("[data-testid=card-drive-demo]"); await p.click("[data-testid=button-demo-play]");
+  await p.waitForFunction(() => document.querySelectorAll("[data-testid=list-demo-events] li").length >= 1);
+  await p.waitForTimeout(1500); await p.click("[data-testid=button-demo-fail]");
+  await p.waitForFunction(() => /новий план/.test(document.querySelector("[data-testid=list-demo-events]")?.textContent ?? ""), null, { timeout: 60000 });
+  await p.click("[data-testid=button-drive-finish]");
+  await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv");
+});
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");
   await p.selectOption("[data-testid=select-to]", "odesa"); await p.waitForSelector("[data-testid=text-route-summary]");

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkDrive, plannedSocAt, locateOnPlan, type RouteOption } from "../src/index.ts";
+import { checkDrive, plannedSocAt, locateOnPlan, stationIdOf, type RouteOption } from "../src/index.ts";
 
 // straight plan along a parallel: start, one charging stop at 100 km, destination at 200 km
 const lon = (km: number) => 30 + km / (111.32 * Math.cos((50 * Math.PI) / 180));
@@ -104,3 +104,10 @@ test("drive advice: lower speed or cooler cabin brings the arrival charge back t
   assert.ok(fast.some((o) => o.speedKmh === 90 && !o.cabinShiftC && o.enough), JSON.stringify(fast.slice(0, 3)));
 });
 
+
+test("station id of a stop, also in a plan joined through waypoints", () => {
+  assert.equal(stationIdOf("s123"), 123);
+  assert.equal(stationIdOf("1:s45"), 45);
+  assert.equal(stationIdOf("own7"), undefined);
+  assert.equal(stationIdOf("0:B"), undefined);
+});

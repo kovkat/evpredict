@@ -73,6 +73,12 @@ export function plannedSocAt(plan: RouteOption, km: number): number {
   return s.at(-1)?.socArrivePct ?? 0;
 }
 
+/** Station id of a plan stop: "s123", or "1:s123" in a plan joined from legs through waypoints */
+export function stationIdOf(nodeId: string): number | undefined {
+  const m = /(?:^|:)s(\d+)$/.exec(nodeId);
+  return m ? Number(m[1]) : undefined;
+}
+
 const works = (e: EvseStatus) => e === "AVAILABLE" || e === "CHARGING";
 
 export function checkDrive(plan: RouteOption, at: { lat: number; lon: number }, socNowPct: number,
