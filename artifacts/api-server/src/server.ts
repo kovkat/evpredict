@@ -25,5 +25,17 @@ if (existsSync(path.join(staticDir, "index.html"))) {
 }
 
 const port = Number(process.env.PORT ?? 5000);
-await database();
-app.listen(port, "0.0.0.0", () => logger.info({ port }, "EVPredict server listening"));
+const db = await database();
+const server = app.listen(port, "0.0.0.0", () => logger.info({ port }, "EVPredict server listening"));
+
+// Ctrl+C or a platform stop: close the database cleanly, otherwise embedded PGlite files can be left broken
+let stopping = false;
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    if (stopping) process.exit(1);
+    stopping = true;
+    logger.info({ signal }, "stopping");
+    server.close();
+    db.close().catch(() => undefined).finally(() => process.exit(0));
+  });
+}
