@@ -293,7 +293,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
     from: flat(from), to: flat(to), vehicle, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
     socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
-    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, fewerStops: b.fewerStops, hybrid: b.hybrid, stations: allStations.map((s) => (relief ? s : flat(s))),
+    roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, fewerStops: b.fewerStops, hybrid: b.hybrid, baselineFallback: true, stations: allStations.map((s) => (relief ? s : flat(s))),
     queue,
     // status of station places now, from the simulator or an operator feed; no data means UNKNOWN
     status: (s: StationRecord) => evsesForModel(reports.get(s.id), stationPlaces(s)),

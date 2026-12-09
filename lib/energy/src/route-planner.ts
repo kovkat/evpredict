@@ -38,6 +38,7 @@ export interface RoutePlanRequest {
   fewerStops?: boolean;             // fewest stops first, then the shortest time
   dominanceByEta?: boolean;         // research check: stricter label dominance (routing.ts)
   hybrid?: boolean;                 // physics x ML correction per edge (correction.ts); k then comes from the hybrid replay
+  baselineFallback?: boolean;       // app only: the baseline charges up to 100 % where its usual target finds no plan
 }
 
 export interface RouteStop {
@@ -65,6 +66,7 @@ export interface RouteOption {
   found: boolean;
   risky: boolean;                    // found only without the safety margin
   ownMinSocPct?: number;             // baseline only: the lowest charge by its own constant consumption
+  chargeLimitPct?: number;           // baseline only: charging target used when the usual one found no plan
   stops: RouteStop[];
   km: number;
   driveMinutes: number;
@@ -112,6 +114,7 @@ export function joinLegs(legs: RouteOption[]): RouteOption {
     ...(legs.every((l) => l.objectiveMinutes !== undefined) ? { objectiveMinutes: sum((l) => l.objectiveMinutes!) } : {}),
     ...(legs.every((l) => l.ownMinSocPct !== undefined) ? { ownMinSocPct: Math.min(...legs.map((l) => l.ownMinSocPct!)) } : {}),
     climbM: sum((l) => l.climbM), descentM: sum((l) => l.descentM),
+    ...(legs.some((l) => l.chargeLimitPct !== undefined) ? { chargeLimitPct: Math.max(...legs.map((l) => l.chargeLimitPct ?? 0)) } : {}),
     ...(geometry.length ? { geometry } : {}), ...(path.length ? { path } : {}),
   };
 }
@@ -206,8 +209,10 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   // baseline: constant consumption of this car (SoH applied) at the trip temperature and a fixed speed,
   // without personalization, margins or station status
   const constWhKm = baselineWhPerKm(req.vehicle, req.tempC);
-  const basePlan = planBaseline(graph, req.from.id, req.to.id, req.vehicle,
-    { whPerKm: constWhKm, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, chargeTo: num("baselineChargeTo") });
+  const baseOpts = { whPerKm: constWhKm, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, chargeTo: num("baselineChargeTo") };
+  let basePlan = planBaseline(graph, req.from.id, req.to.id, req.vehicle, baseOpts);
+  const baseFull = !basePlan && !!req.baselineFallback && baseOpts.chargeTo < 1;
+  if (baseFull) basePlan = planBaseline(graph, req.from.id, req.to.id, req.vehicle, { ...baseOpts, chargeTo: 1 });
 
   // both plans are evaluated with the same consumption model
   const describe = (pl: TripPlan | null, isRisky: boolean): RouteOption => {
@@ -265,7 +270,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   };
   const result: RoutePlanResult = {
     evpredict: describe(oursPlan, risky),
-    baseline: { ...describe(basePlan, false), ...(basePlan ? { ownMinSocPct: ownMinSoc(basePlan) } : {}) },
+    baseline: { ...describe(basePlan, false), ...(basePlan ? { ownMinSocPct: ownMinSoc(basePlan) } : {}), ...(basePlan && baseFull ? { chargeLimitPct: 100 } : {}) },
     stationsInCorridor: nodes.length - 2,
     corridorKm,
     road: !!req.road,

@@ -474,7 +474,7 @@ export function RoutePlannerPage() {
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <OptionCard title="EVPredict" subtitle={`Персональне споживання, статус станцій, запас σ = ${fmt(plan.safetyFactor, 2)}`} option={ev} highlight reservePct={reserveNum} testId="evpredict" live={plan.statusSource?.mode === "live"} />
-                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, постійне споживання на ${num("baselineSpeed")} км/год за температури поїздки, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %`} option={bl} reservePct={reserveNum} testId="baseline" live={plan.statusSource?.mode === "live"} />
+                <OptionCard title="Простий планувальник" subtitle={`Алгоритм Дейкстри, постійне споживання на ${num("baselineSpeed")} км/год за температури поїздки, заряджання до ${fmt(num("baselineChargeTo") * 100, 0)} %${bl?.found && bl.chargeLimitPct ? `; на цьому маршруті цього не вистачає, тому до ${fmt(bl.chargeLimitPct, 0)} %` : ""}`} option={bl} reservePct={reserveNum} testId="baseline" live={plan.statusSource?.mode === "live"} />
               </div>
 
               <Surface className="p-5 text-[13.5px] leading-[1.55]" data-testid="text-route-conditions">
