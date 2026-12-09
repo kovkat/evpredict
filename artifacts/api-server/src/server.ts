@@ -26,7 +26,16 @@ if (existsSync(path.join(staticDir, "index.html"))) {
 
 const port = Number(process.env.PORT ?? 5000);
 const db = await database();
-const server = app.listen(port, "0.0.0.0", () => logger.info({ port }, "EVPredict server listening"));
+const server = app.listen(port, "0.0.0.0", (err?: Error) => {
+  // Express 5 passes a listen error here instead of throwing it
+  if (err) {
+    const busy = (err as NodeJS.ErrnoException).code === "EADDRINUSE";
+    logger.error({ port, err: err.message }, busy ? "port is already in use: another server is running, stop it or set PORT" : "cannot listen");
+    void db.close().finally(() => process.exit(1));
+    return;
+  }
+  logger.info({ port }, "EVPredict server listening");
+});
 
 // Ctrl+C or a platform stop: close the database cleanly, otherwise embedded PGlite files can be left broken
 let stopping = false;
