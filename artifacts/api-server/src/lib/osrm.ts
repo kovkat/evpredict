@@ -4,7 +4,7 @@
 import { logger } from "./logger.js";
 
 const base = () => (process.env.OSRM_URL ?? "https://router.project-osrm.org").replace(/\/$/, "");
-const TIMEOUT_MS = 10000;
+const TIMEOUT_MS = 6000;
 // after a failure the service is not queried for a few minutes
 const PAUSE_MS = 60000;
 let pausedUntil = 0;

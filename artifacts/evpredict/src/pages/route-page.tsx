@@ -12,6 +12,7 @@ import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, SocLegend } from "@/components/route-map";
 import { PointPicker, type MapPoint } from "@/components/point-picker";
 import { apiFetch } from "@/lib/api";
+import { roadLine } from "@/lib/road-line";
 import { tripWeather } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
 import { setActiveTrip } from "@/lib/drive-store";
@@ -28,7 +29,7 @@ interface Conditions {
 }
 interface Roads { used: boolean; verified: boolean; roadKm: number | null; straightKm: number }
 interface QueueInfo { level: string; load: number; outagePct: number; departureHour: number }
-type PlanResponse = RoutePlanResult & { from: City; to: City; dcCapable: boolean; ownStations: number; snapshot: string; safetyFactor: number; conditions: Conditions; roads: Roads; queue: QueueInfo | null; statusSource?: { mode: "simulation" | "live"; name: string; liveConfigured: boolean; stationsWithData: number; stations: number } };
+type PlanResponse = RoutePlanResult & { from: City; to: City; dcCapable: boolean; ownStations: number; snapshot: string; safetyFactor: number; conditions: Conditions; roads: Roads; queue: QueueInfo | null; statusSource?: { mode: "simulation" | "live"; name: string; liveConfigured: boolean; stationsWithData: number; stations: number }; lineFromBrowser?: boolean };
 interface SavedPlan { id: number; fromCity: string; toCity: string; km: number; totalMinutes: number; chargeMinutes: number; minSocPct: number; arriveSocPct: number; tempC: number; risky: boolean; createdAt: string; vehicleId: string }
 
 const stopsCount = (o: RouteOption) => o.stops.length - 2;
@@ -187,7 +188,16 @@ export function RoutePlannerPage() {
       setLoading(true);
       withWeather(request)
         .then((json) => apiFetch<PlanResponse>("/route/plan", { json }))
-        .then((p) => { if (!stale) { setPlan(p); setError(""); } })
+        .then((p) => {
+          if (stale) return;
+          setPlan(p); setError("");
+          // the server got no road geometry: draw the line from the browser
+          if (!p.road) void Promise.all([p.evpredict, p.baseline].map((o) => (o.found && !o.geometry?.length ? roadLine(o.path ?? o.stops) : Promise.resolve(null))))
+            .then(([ev, base]) => {
+              if (stale || (!ev && !base)) return;
+              setPlan({ ...p, lineFromBrowser: true, evpredict: ev ? { ...p.evpredict, geometry: ev } : p.evpredict, baseline: base ? { ...p.baseline, geometry: base } : p.baseline });
+            });
+        })
         .catch((e: Error) => { if (!stale) { setPlan(null); setError(e.message); } })
         .finally(() => { if (!stale) setLoading(false); });
     }, 300);
@@ -437,7 +447,7 @@ export function RoutePlannerPage() {
               <Surface className="overflow-hidden">
                 <RouteMap plan={plan} reservePct={reserveNum} />
                 <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[hsl(var(--border))] px-4 py-3 text-[12.5px] text-dim">
-                  {!plan.road && <span className="w-full text-[hsl(var(--destructive))]" data-testid="text-no-roads">Сервіс доріг зараз не відповів, тому лінія між зупинками пряма, а відстані оцінено. Побудуйте план ще раз за хвилину.</span>}
+                  {!plan.road && <span className="w-full text-[hsl(var(--destructive))]" data-testid="text-no-roads">{plan.lineFromBrowser ? "Сервіс доріг не відповів серверу, тому відстані між зупинками оцінено, а лінію дорогами побудовано в браузері." : "Сервіс доріг зараз не відповів, тому лінія між зупинками пряма, а відстані оцінено. Побудуйте план ще раз за хвилину."}</span>}
                   <SocLegend reservePct={reserveNum} />
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>
                   <span className="flex items-center gap-1.5"><BatteryCharging size={13} />{plan.stationsInCorridor} сумісних {plan.ownStations ? "станцій і власних точок" : "DC-станцій"} у смузі {plan.corridorKm} км від {plan.road ? "дороги" : "прямої"}</span>

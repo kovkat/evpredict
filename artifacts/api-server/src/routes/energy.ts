@@ -204,7 +204,8 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
   const parsed = routeRequestSchema.safeParse(body);
   if (!parsed.success || !parsed.data.via?.length) return planLeg(body, own);
   const b = parsed.data;
-  const first = await planLeg({ ...b, via: undefined }, own);   // validation of the whole request
+  // validation of the whole request; road geometry is fetched per leg below
+  const first = await planLeg({ ...b, via: undefined, useRoads: false }, own);
   if (first.status !== 200) return first;
   const ends = [
     ...(b.via ?? []).map((p, i) => ({ lat: p.lat, lon: p.lon, name: p.name || `Проміжна точка ${i + 1}` })),
@@ -228,8 +229,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     }
     return out;
   };
-  const ev = await chain("evpredict");
-  const base = await chain("baseline");
+  const [ev, base] = await Promise.all([chain("evpredict"), chain("baseline")]);
   const bad = ev.find((l) => l.status !== 200);
   if (bad) return bad;
   const option = (legs: PlanOut[], which: "evpredict" | "baseline") => {
@@ -305,7 +305,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
   const road = axis ? { points: axis.points.map(([lat, lon]) => ({ lat, lon })), km: axis.km, legKm: {} as Record<string, number>, scale: 1 } : undefined;
   let result = planRoute({ ...planReq, road });
   let verified: Awaited<ReturnType<typeof roadRoute>> = null;
-  for (let i = 0; verify && road && result.evpredict.found && i < 4; i++) {
+  for (let i = 0; verify && road && result.evpredict.found && i < 3; i++) {
     // every edge of the path is checked, including those through stations passed without charging
     const stops = result.evpredict.path ?? result.evpredict.stops;
     const r = await roadRoute(stops);
@@ -320,7 +320,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
       road.legKm[key] = l.km;
     });
     if (ok) { verified = r; break; }
-    if (i === 3) break;
+    if (i === 2) break;
     if (ratios.length) road.scale *= ratios.sort((x, y) => x - y)[Math.floor(ratios.length / 2)];
     result = planRoute({ ...planReq, road });
   }

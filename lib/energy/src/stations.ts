@@ -85,7 +85,16 @@ export function buildCorridorGraph(a: Place, b: Place, stations: StationRecord[]
     y: haversineKm(a.lat, a.lon, lat, a.lon) * Math.sign(lat - a.lat),
   });
   // corridor axis: road polyline or straight line; along = position of the projection, across = offset
-  const axis = (o.road && o.road.points.length >= 2 ? o.road.points : [a, b]).map((p) => toXY(p.lat, p.lon));
+  // the map line has a point every ~150 m; for the corridor one point per ~1 km is enough
+  const axis: { x: number; y: number }[] = [];
+  for (const q of (o.road && o.road.points.length >= 2 ? o.road.points : [a, b]).map((p) => toXY(p.lat, p.lon))) {
+    const last = axis[axis.length - 1];
+    if (!last || Math.hypot(q.x - last.x, q.y - last.y) >= 1) axis.push(q);
+  }
+  if (o.road && o.road.points.length >= 2) {
+    const e = o.road.points[o.road.points.length - 1], q = toXY(e.lat, e.lon), last = axis[axis.length - 1];
+    if (last.x !== q.x || last.y !== q.y) axis.push(q);
+  }
   const cum = [0];
   for (let i = 1; i < axis.length; i++) cum.push(cum[i - 1] + Math.hypot(axis[i].x - axis[i - 1].x, axis[i].y - axis[i - 1].y));
   const total = cum[cum.length - 1];
@@ -111,12 +120,16 @@ export function buildCorridorGraph(a: Place, b: Place, stations: StationRecord[]
     { id: b.id, lat: b.lat, lon: b.lon, x: B.x, y: B.y, elevM: b.elevM ?? 0, along: endAlong, across: 0 },
   ];
   const margin = num("corridorAlongMarginKm");
+  const pad = o.corridorKm + margin;
+  const box = { x0: Math.min(...axis.map((q) => q.x), B.x) - pad, x1: Math.max(...axis.map((q) => q.x), B.x) + pad,
+    y0: Math.min(...axis.map((q) => q.y), B.y) - pad, y1: Math.max(...axis.map((q) => q.y), B.y) + pad };
   for (const s of stations) {
     // own points: connectors are not checked
     const ac = !!s.own && !s.dc;
     if (ac ? !(o.vehicleMaxAcKw! > 0) : !s.dc || o.vehicleMaxDcKw <= 0) continue;
     if (!s.own && !s.connectors.some((c) => (o.connectors as string[]).includes(c))) continue;
     const p = toXY(s.lat, s.lon);
+    if (p.x < box.x0 || p.x > box.x1 || p.y < box.y0 || p.y > box.y1) continue;   // far from the axis
     const { along, across } = project(p);
     if (along < -margin || along > (o.road ? total : straightTotal) + margin || across > o.corridorKm) continue;
     if (!s.own && !isBuilt(s)) continue;

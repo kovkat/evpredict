@@ -36,11 +36,12 @@ const WORLD_A = process.env.WORLD_A ? Number(process.env.WORLD_A) : null;
 // COUNTRY=pl|de: charging network, regional capitals and climate of another country (research/abroad/prepare.py)
 // ADVICE=1 adds "advice": the plan of "full", executed by a driver who follows advice en route (advice.ts)
 const ADVICE = process.env.ADVICE === "1";
+const TRIP_NOISE = Number(process.env.TRIPNOISE ?? 0);     // per-trip consumption spread, also in the history
 const COUNTRY = process.env.COUNTRY ?? "ua";
 // CLIMATE=norm: Kyiv monthly normals 1991-2020 (WMO 33345) instead of the rounded values below
 const CLIMATE = process.env.CLIMATE ?? "";
 const QWORLD = process.env.QUEUE !== undefined || process.env.OUTAGE !== undefined;
-const TAG = (ADVICE ? "advice_" : "") + (COUNTRY !== "ua" ? `${COUNTRY}_` : "") + (CLIMATE ? `clim${CLIMATE}_` : "") + (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "") + (WORLD_A !== null ? `wa${Math.round(WORLD_A * 1000)}_` : "");
+const TAG = (TRIP_NOISE ? `tn${Math.round(TRIP_NOISE * 100)}_` : "") + (ADVICE ? "advice_" : "") + (COUNTRY !== "ua" ? `${COUNTRY}_` : "") + (CLIMATE ? `clim${CLIMATE}_` : "") + (QWORLD ? `q${process.env.QUEUE ?? "none"}_o${Math.round(OUTAGE * 100)}_` : "") + (FIXED ? "fixed_" : "") + (UA ? "ua_" : "") + (BIAS ? `bias${Math.round(BIAS * 100)}_` : "") + (process.env.TF ? `tf${Math.round(TF * 100)}_` : "") + (WORLD_A !== null ? `wa${Math.round(WORLD_A * 1000)}_` : "");
 const here = new URL(".", import.meta.url).pathname;
 const NOW = new Date("2026-10-01T00:00:00Z");
 const ABROAD: { cities: [string, number, number][]; monthTemp: number[] } | null =
@@ -125,7 +126,8 @@ for (let trip = 0; trip < N; trip++) {
   };
 
   // EVPredict personalization: 30 previous trips of this driver
-  const history = generateTrips(truthVehicle, driver, { count: 30, seed: SEED * 31 + 1000 + trip });
+  const history = generateTrips(truthVehicle, driver, { count: 30, seed: SEED * 31 + 1000 + trip, ...(TRIP_NOISE ? { noisePct: TRIP_NOISE * 100 } : {}) });
+  const tripFactor = TRIP_NOISE ? Math.max(0.5, 1 + TRIP_NOISE * createRng(SEED * 37 + 11000 + trip).gauss()) : 1;
   const replay = replayHistory(knownVehicle, history);
   const k = replay.personalFactor;
   const safety = safetyFromHistory(k, replay.ratios);
@@ -270,7 +272,7 @@ for (let trip = 0; trip < N; trip++) {
       if (!pl) { rows.push({ trip, scenario, planner: id, planFound: false, corridorKm: null, planMs: ms }); continue; }
       const res = executePlan(pl, id === "naive" ? naiveGraph : c.graph, c.nodeMap, {
         vehicle: truthVehicle, driver, tempC, headWindMs, circuity: CIRCUITY, ...(UA ? { wind: trueWind, relief: true } : {}),
-        edgeNoise: () => (1 + BIAS) * (1 + 0.04 * nRng.gauss()), stationWorks, ...(waitH ? { waitH } : {}),
+        edgeNoise: () => (1 + BIAS) * tripFactor * (1 + 0.04 * nRng.gauss()), stationWorks, ...(waitH ? { waitH } : {}),
       }, SOC_START, RESERVE, adaptFor(id));
       rows.push({ trip, scenario, planner: id, planFound: true, from: a[0], to: b[0], km: d * CIRCUITY, vehicle: model.id, driver: driver.id,
         tempC: +tempC.toFixed(1), stations: c.nodes.length - 2, corridorKm: id === "naive" ? null : c.km, planMs: +ms.toFixed(2),
