@@ -95,7 +95,9 @@ export function RouteMap({ plan, reservePct, here, ghosts = NONE, failed = NONE,
     const bounds = L.latLngBounds([[plan.from.lat, plan.from.lon], [plan.to.lat, plan.to.lon]]);
     if (plan.baseline.found) {
       const line = lineOf(plan.baseline);
-      L.polyline(line, { color: grey, weight: 2.5, dashArray: "6 6", opacity: 0.9 }).bindTooltip("Простий планувальник").addTo(map);
+      // both plans usually follow the same road: the dashed line goes above the EVPredict line so it stays visible
+      map.createPane("baseline").style.zIndex = "450";
+      L.polyline(line, { pane: "baseline", color: grey, weight: 2.5, dashArray: "6 6", opacity: 1 }).bindTooltip("Простий планувальник").addTo(map);
       line.forEach((p) => bounds.extend(p));
       plan.baseline.stops.filter((s) => s.kind === "station").forEach((s) =>
         L.circleMarker([s.lat, s.lon], { radius: 5, color: grey, weight: 2, fill: false }).bindTooltip(`Простий планувальник: ${s.title || "станція"}`).addTo(map));
