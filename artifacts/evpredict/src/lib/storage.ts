@@ -6,6 +6,7 @@ import type { TripRecord } from "@workspace/energy";
 import { apiFetch, ApiError } from "./api";
 import { clearOfflineData } from "./pwa";
 import { setActiveTrip } from "./drive-store";
+import { clearKept } from "./kept";
 
 export interface VehicleProfile {
   vehicleId: string;
@@ -59,20 +60,23 @@ async function loadState() {
 
 export async function login(email: string, password: string) {
   await apiFetch("/auth/login", { json: { email, password } });
+  clearKept();
   await loadState();
 }
 
 export async function register(email: string, password: string, name: string) {
   await apiFetch("/auth/register", { json: { email, password, name: name || undefined } });
+  clearKept();
   await loadState();
 }
 
 export async function logout() {
-  try { await apiFetch("/auth/logout", { json: {} }); } finally { clearOfflineData(); setActiveTrip(null); set({ status: "anon", user: null, vehicle: null, trips: {} }); }
+  try { await apiFetch("/auth/logout", { json: {} }); } finally { clearKept(); clearOfflineData(); setActiveTrip(null); set({ status: "anon", user: null, vehicle: null, trips: {} }); }
 }
 
 export async function deleteAccount() {
   await apiFetch("/me", { method: "DELETE" });
+  clearKept();
   clearOfflineData();
   setActiveTrip(null);
   set({ status: "anon", user: null, vehicle: null, trips: {} });

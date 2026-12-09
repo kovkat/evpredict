@@ -12,6 +12,7 @@ import { PlaceStatus } from "@/components/place-status";
 import { RouteMap, SocLegend } from "@/components/route-map";
 import { PointPicker, type MapPoint } from "@/components/point-picker";
 import { apiFetch } from "@/lib/api";
+import { useKept } from "@/lib/kept";
 import { roadLine } from "@/lib/road-line";
 import { tripWeather } from "@/lib/open-meteo";
 import { useTrips, useVehicle } from "@/lib/storage";
@@ -110,28 +111,31 @@ export function RoutePlannerPage() {
   const trips = useTrips(vehicle?.vehicleId);
   const { summary } = usePersonalization(vehicle, trips);
   const [meta, setMeta] = useState<CitiesResponse | null>(null);
-  const [fromId, setFromId] = useState(() => new URLSearchParams(window.location.search).get("from") || "");
-  const [toId, setToId] = useState(() => new URLSearchParams(window.location.search).get("to") || "");
+  const url = new URLSearchParams(window.location.search);
+  const [fromId, setFromId] = useKept("routes.from", "", url.get("from") || undefined);
+  const [toId, setToId] = useKept("routes.to", "", url.get("to") || undefined);
   // "point" in a select means a point picked on the map
-  const [fromPt, setFromPt] = useState<MapPoint | null>(null);
-  const [toPt, setToPt] = useState<MapPoint | null>(null);
+  const [fromPt, setFromPt] = useKept<MapPoint | null>("routes.fromPt", null);
+  const [toPt, setToPt] = useKept<MapPoint | null>("routes.toPt", null);
   // waypoints in order: a city of the list or a point on the map
-  const [via, setVia] = useState<{ key: number; id: string; pt: MapPoint | null }[]>([]);
+  const [via, setVia] = useKept<{ key: number; id: string; pt: MapPoint | null }[]>("routes.via", []);
   const setViaAt = (key: number, patch: Partial<{ id: string; pt: MapPoint | null }>) => setVia((v) => v.map((x) => (x.key === key ? { ...x, ...patch } : x)));
-  const [temp, setTemp] = useState("");
-  const [useWeather, setUseWeather] = useState(true);
-  const [departure, setDeparture] = useState(nextHourLocal);
-  const [socStart, setSocStart] = useState("90");
-  const [reserve, setReserve] = useState(String(num("arriveReserveDefaultPct")));
-  const [usePersonal, setUsePersonal] = useState(true);
-  const [queueLoad, setQueueLoad] = useState<"none" | "low" | "high" | "very-high">("none");
-  const [outagePct, setOutagePct] = useState(0);
-  const [highwayKmh, setHighwayKmh] = useState<number | undefined>(undefined);
-  const [fewerStops, setFewerStops] = useState(false);
+  const [temp, setTemp] = useKept("routes.temp", "");
+  const [useWeather, setUseWeather] = useKept("routes.useWeather", true);
+  const [departure, setDeparture] = useKept("routes.departure", nextHourLocal);
+  const [socStart, setSocStart] = useKept("routes.socStart", "90");
+  const [reserve, setReserve] = useKept("routes.reserve", String(num("arriveReserveDefaultPct")));
+  const [usePersonal, setUsePersonal] = useKept("routes.usePersonal", true);
+  const [queueLoad, setQueueLoad] = useKept<"none" | "low" | "high" | "very-high">("routes.queueLoad", "none");
+  const [outagePct, setOutagePct] = useKept("routes.outagePct", 0);
+  const [highwayKmh, setHighwayKmh] = useKept<number | undefined>("routes.highwayKmh", undefined);
+  const [fewerStops, setFewerStops] = useKept("routes.fewerStops", false);
   const dataMode = useDataMode();
-  const [reco, setReco] = useState<RouteRecommendations | null>(null);
+  const [reco, setReco] = useKept<(RouteRecommendations & { forKey?: string }) | null>("routes.reco", null);
   const [recoLoading, setRecoLoading] = useState(false);
-  const [plan, setPlan] = useState<PlanResponse | null>(null);
+  const [plan, setPlan] = useKept<PlanResponse | null>("routes.plan", null);
+  // the request the shown plan was built for: coming back to the page does not rebuild the same plan
+  const [planKey, setPlanKey] = useKept("routes.planKey", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState<SavedPlan[]>([]);
@@ -183,6 +187,8 @@ export function RoutePlannerPage() {
     if (!fromId || !toId) { setPlan(null); setError(""); return; }   // nothing chosen yet
     if ((fromId === "point" && !fromPt) || (toId === "point" && !toPt) || via.some((x) => x.id === "point" && !x.pt)) { setPlan(null); setError("Позначте точку на карті."); return; }
     if (fromId !== "point" && fromId === toId) { setPlan(null); setError("Оберіть два різні міста."); return; }
+    const key = JSON.stringify(request);
+    if (plan && key === planKey) return;
     let stale = false;
     const timer = setTimeout(() => {
       setLoading(true);
@@ -190,7 +196,7 @@ export function RoutePlannerPage() {
         .then((json) => apiFetch<PlanResponse>("/route/plan", { json }))
         .then((p) => {
           if (stale) return;
-          setPlan(p); setError("");
+          setPlan(p); setPlanKey(key); setError("");
           // the server got no road geometry: draw the line from the browser
           if (!p.road) void Promise.all([p.evpredict, p.baseline].map((o) => (o.found && !o.geometry?.length ? roadLine(o.path ?? o.stops) : Promise.resolve(null))))
             .then(([ev, base]) => {
@@ -207,11 +213,13 @@ export function RoutePlannerPage() {
   // recommendations after the plan: the same request with one input changed
   useEffect(() => {
     if (!request || !plan) { setReco(null); return; }
+    if (reco && reco.forKey === planKey) return;
+    const key = planKey;
     let stale = false;
     setRecoLoading(true);
     withWeather(request)
       .then((json) => apiFetch<RouteRecommendations>("/route/recommendations", { json }))
-      .then((r) => { if (!stale) setReco(r); })
+      .then((r) => { if (!stale) setReco({ ...r, forKey: key }); })
       .catch(() => { if (!stale) setReco(null); })
       .finally(() => { if (!stale) setRecoLoading(false); });
     return () => { stale = true; };
@@ -228,9 +236,11 @@ export function RoutePlannerPage() {
     }
   };
 
+  // the plan on screen is for other inputs (a new one is being built): it cannot be started or saved
+  const planStale = loading || !request || planKey !== JSON.stringify(request);
   const [, navigate] = useLocation();
   const startTrip = async (demo = false) => {
-    if (!request || !plan) return;
+    if (!request || !plan || planStale) return;
     setActiveTrip({ body: await withWeather(request), plan, startedAt: new Date().toISOString(), replans: 0, log: [], demo, origin: plan.from.name });
     navigate("/drive");
   };
@@ -417,13 +427,13 @@ export function RoutePlannerPage() {
                       </span>
                     </p>
                     <div className="flex flex-wrap gap-2 md:shrink-0">
-                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98]" data-testid="button-start-trip" onClick={() => void startTrip(false)}>
+                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98] disabled:opacity-60" data-testid="button-start-trip" disabled={planStale} onClick={() => void startTrip(false)}>
                       <Navigation size={16} />Почати поїздку
                     </button>
-                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98]" data-testid="button-demo-trip" onClick={() => void startTrip(true)}>
+                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-white transition-transform active:scale-[.98] disabled:opacity-60" data-testid="button-demo-trip" disabled={planStale} onClick={() => void startTrip(true)}>
                       <PlayCircle size={16} />Програти поїздку
                     </button>
-                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0f5bb5] transition-transform active:scale-[.98] disabled:opacity-70" data-testid="button-save-route" disabled={saveState !== ""} onClick={() => void savePlan()}>
+                    <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0f5bb5] transition-transform active:scale-[.98] disabled:opacity-70" data-testid="button-save-route" disabled={saveState !== "" || planStale} onClick={() => void savePlan()}>
                       {saveState === "saved" ? <CheckCircle2 size={16} /> : <Save size={16} />}{saveState === "saved" ? "Збережено" : saveState === "saving" ? "Зберігаємо" : "Зберегти план"}
                     </button>
                     </div>

@@ -265,6 +265,17 @@ await t("E30b trip replay through a waypoint: a failed station rebuilds the plan
   await p.click("[data-testid=button-drive-finish]");
   await p.goto(B + "/routes"); await p.waitForSelector("[data-testid=select-to]"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv");
 });
+await t("E30c going back to a page shows what was there, without rebuilding the plan", async () => {
+  await p.waitForSelector("[data-testid=text-route-summary]", { timeout: 60000 });
+  const before = await p.textContent("[data-testid=text-route-summary]");
+  let plans = 0; const count = (r) => { if (r.url().includes("/api/route/plan")) plans++; };
+  p.on("request", count);
+  await p.click("[data-testid=link-nav-prediction]"); await p.waitForSelector("[data-testid=chart-contributions]");
+  await p.click("[data-testid=link-nav-routes]"); await p.waitForSelector("[data-testid=text-route-summary]", { timeout: 5000 });
+  await p.waitForTimeout(1500); p.off("request", count);
+  if ((await p.textContent("[data-testid=text-route-summary]")) !== before) throw new Error("summary changed");
+  if (plans) throw new Error(`plan rebuilt ${plans} times`);
+});
 await t("E21 same cities show a message", async () => {
   await p.selectOption("[data-testid=select-to]", "kyiv"); await p.waitForSelector("[data-testid=text-route-error]");
   await p.selectOption("[data-testid=select-to]", "odesa"); await p.waitForSelector("[data-testid=text-route-summary]");

@@ -9,6 +9,7 @@ import { VehiclePage } from '@/pages/vehicle-page';
 import { PredictionPage } from '@/pages/prediction-page';
 import { ChargingPage } from '@/pages/charging-page';
 import { boot, useAppState } from '@/lib/storage';
+import { keptScroll, saveScroll } from '@/lib/kept';
 
 // chart-heavy pages are lazy-loaded
 const TripsPage = lazy(() => import('@/pages/trips-page').then((m) => ({ default: m.TripsPage })));
@@ -20,6 +21,18 @@ const ModelsPage = lazy(() => import('@/pages/models-page').then((m) => ({ defau
 const PUBLIC = ['/login', '/register'];
 
 function Shell({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+  // each page opens where it was left: the scroll position is kept per path
+  useEffect(() => {
+    const y = keptScroll(location) ?? 0;
+    let n = 0, id = 0;
+    // the kept content may take a frame or two to reach its height
+    const go = () => { window.scrollTo(0, y); if (++n < 10 && Math.abs(window.scrollY - y) > 2) id = requestAnimationFrame(go); };
+    id = requestAnimationFrame(go);
+    const onScroll = () => saveScroll(location);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', onScroll); };
+  }, [location]);
   return <AppShell><Suspense fallback={null}>{children}</Suspense></AppShell>;
 }
 

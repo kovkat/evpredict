@@ -1,5 +1,5 @@
 // Battery state and the driver's own consumption on one page, as two tabs
-import { useState } from "react";
+import { useKept } from "@/lib/kept";
 import { PageHeader } from "@/components/kit";
 import { BatteryPage } from "@/pages/battery-page";
 import { BehaviorPage } from "@/pages/behavior-page";
@@ -10,8 +10,8 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
-export function ConsumptionPage({ initial = "battery" }: { initial?: Tab }) {
-  const [tab, setTab] = useState<Tab>(initial);
+export function ConsumptionPage({ initial }: { initial?: Tab }) {
+  const [tab, setTab] = useKept<Tab>("consumption.tab", "battery", initial);
   return (
     <div className="animate-enter">
       <PageHeader title="Моє споживання" description="Стан батареї і те, як система вивчила ваш стиль водіння." />

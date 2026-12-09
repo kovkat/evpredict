@@ -1,5 +1,6 @@
 import { AlertTriangle, BrainCircuit, CarFront, CheckCircle2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useKept } from "@/lib/kept";
 import { Link } from "wouter";
 import { DEFAULT_PARTS, REFERENCE, num, type City, type Forecast, type RoadType, type TripInput, type TripRecommendations } from "@workspace/energy";
 import { EmptyState, NumberInput, PageHeader, SelectField, Surface } from "@/components/kit";
@@ -55,18 +56,20 @@ export function PredictionPage() {
   const trips = useTrips(vehicle?.vehicleId);
   const { summary } = usePersonalization(vehicle, trips);
 
-  const [km, setKm] = useState<Record<RoadType, string>>({ city: "8", suburban: "0", highway: "70" });
-  const [speed, setSpeed] = useState<Record<RoadType, string>>({
+  const [km, setKm] = useKept<Record<RoadType, string>>("forecast.km", { city: "8", suburban: "0", highway: "70" });
+  const [speed, setSpeed] = useKept<Record<RoadType, string>>("forecast.speed", {
     city: String(DEFAULT_PARTS.city.speedKmh), suburban: String(DEFAULT_PARTS.suburban.speedKmh), highway: String(DEFAULT_PARTS.highway.speedKmh) });
-  const [temp, setTemp] = useState("-5");
-  const [gain, setGain] = useState("350");
-  const [loss, setLoss] = useState("260");
-  const [socStart, setSocStart] = useState("90");
-  const [socMin, setSocMin] = useState(String(num("arriveReserveDefaultPct")));
-  const [usePersonal, setUsePersonal] = useState(true);
-  const [result, setResult] = useState<Forecast | null>(null);
-  const [reco, setReco] = useState<TripRecommendations | null>(null);
-  const [local, setLocal] = useState(false);
+  const [temp, setTemp] = useKept("forecast.temp", "-5");
+  const [gain, setGain] = useKept("forecast.gain", "350");
+  const [loss, setLoss] = useKept("forecast.loss", "260");
+  const [socStart, setSocStart] = useKept("forecast.socStart", "90");
+  const [socMin, setSocMin] = useKept("forecast.socMin", String(num("arriveReserveDefaultPct")));
+  const [usePersonal, setUsePersonal] = useKept("forecast.usePersonal", true);
+  const [result, setResult] = useKept<Forecast | null>("forecast.result", null);
+  const [reco, setReco] = useKept<TripRecommendations | null>("forecast.reco", null);
+  const [local, setLocal] = useKept("forecast.local", false);
+  // the request the shown forecast is for: coming back to the page does not recompute it
+  const [resultKey, setResultKey] = useKept("forecast.key", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -90,14 +93,16 @@ export function PredictionPage() {
   useEffect(() => {
     if (!request) return;
     if (!request.trip.parts.length) { setResult(null); setError("Вкажіть довжину хоча б однієї частини поїздки."); return; }
+    const key = JSON.stringify(request);
+    if (result && key === resultKey) return;
     const timer = setTimeout(() => {
       setLoading(true);
       Promise.all([apiFetch<Forecast>("/forecast", { json: request }), apiFetch<TripRecommendations>("/forecast/recommendations", { json: request }).catch(() => null)])
-        .then(([f, r]) => { setResult(f); setReco(r); setError(""); setLocal(false); })
+        .then(([f, r]) => { setResult(f); setReco(r); setResultKey(key); setError(""); setLocal(false); })
         .catch((e: Error) => {
           // no network: the same model runs in the browser
           const l = e instanceof ApiError && e.status === 0 ? forecastLocally(request) : null;
-          if (l) { setResult(l.forecast); setReco(l.reco); setError(""); setLocal(true); } else setError(e.message);
+          if (l) { setResult(l.forecast); setReco(l.reco); setResultKey(key); setError(""); setLocal(true); } else setError(e.message);
         })
         .finally(() => setLoading(false));
     }, 250);

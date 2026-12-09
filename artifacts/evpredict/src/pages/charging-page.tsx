@@ -2,6 +2,7 @@
 // (simulated in learning mode, from the operator in live mode), and user-defined charging points
 import { Activity, ExternalLink, MapPinned, PlugZap } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useKept } from "@/lib/kept";
 import type { City, EvseStatus, PlaceState, DataMode } from "@workspace/energy";
 import { PlaceStatus } from "@/components/place-status";
 import { EmptyState, HeaderNote, Notice, PageHeader, SelectField, Surface } from "@/components/kit";
@@ -24,13 +25,13 @@ export function ChargingPage() {
   const mode = useDataMode();
   const model = useCatalogEntry(vehicle?.vehicleId);
   const [cities, setCities] = useState<City[]>([]);
-  const [cityId, setCityId] = useState("kyiv");
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [radius, setRadius] = useState("15");
-  const [minKw, setMinKw] = useState("0");
-  const [connector, setConnector] = useState("");
-  const [dcOnly, setDcOnly] = useState(false);
-  const [data, setData] = useState<NearbyResponse | null>(null);
+  const [cityId, setCityId] = useKept("stations.city", "kyiv");
+  const [coords, setCoords] = useKept<{ lat: number; lon: number } | null>("stations.coords", null);
+  const [radius, setRadius] = useKept("stations.radius", "15");
+  const [minKw, setMinKw] = useKept("stations.minKw", "0");
+  const [connector, setConnector] = useKept("stations.connector", "");
+  const [dcOnly, setDcOnly] = useKept("stations.dcOnly", false);
+  const [data, setData] = useKept<NearbyResponse | null>("stations.data", null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -43,6 +44,7 @@ export function ChargingPage() {
   useEffect(() => {
     if (!point) return;
     const q = new URLSearchParams({ lat: String(point.lat), lon: String(point.lon), radiusKm: radius || "15", minKw: minKw || "0", ...(connector ? { connector } : {}), ...(dcOnly ? { dcOnly: "1" } : {}), mode });
+    // the kept list stays on screen while fresh status loads
     setLoading(true);
     const t = setTimeout(() => {
       apiFetch<NearbyResponse>(`/stations/nearby?${q}`).then((r) => { setData(r); setError(""); }).catch((e: Error) => setError(e.message)).finally(() => setLoading(false));

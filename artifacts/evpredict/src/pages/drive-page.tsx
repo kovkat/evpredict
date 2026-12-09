@@ -246,8 +246,8 @@ export function DrivePage() {
     if (!fix) return;
     setBusy(true); setError("");
     try {
-      // waypoints already passed are not visited again
-      const via = trip.plan.evpredict.stops.filter((s) => s.kind === "via" && s.kmFromStart > (check?.kmDone ?? 0)).map((s) => ({ lat: s.lat, lon: s.lon, name: s.title }));
+      // waypoints already passed or reached (within 1 km) are not visited again
+      const via = trip.plan.evpredict.stops.filter((s) => s.kind === "via" && s.kmFromStart > (check?.kmDone ?? 0) + 1).map((s) => ({ lat: s.lat, lon: s.lon, name: s.title }));
       const body = { ...trip.body, via: via.length ? via : undefined, fromPoint: { lat: fix.lat, lon: fix.lon }, socStartPct: Math.max(socNow, Number(trip.body.reservePct ?? 0) + 1),
         departure: new Date().toISOString() };
       const avoid = [...(trip.avoid ?? []), ...(extraAvoid !== undefined ? [extraAvoid] : []), ...(demo ? demo.failed.map((f) => f.id) : [])];
@@ -267,7 +267,11 @@ export function DrivePage() {
       setActiveTrip({ ...trip, plan: p, replans: trip.replans + 1, ...(extraAvoid !== undefined ? { avoid: [...(trip.avoid ?? []), extraAvoid] } : {}), log: [...trip.log, { at: new Date().toISOString(), km: check?.kmDone ?? 0, socPct: socNow }] });
       setSoc(null);
       setDone(`План перебудовано${p.evpredict.risky ? " без запасу" : ""}: ${stopsText(p.evpredict.stops.length - 2)}, ${hm(p.evpredict.totalMinutes)} до мети.`);
-    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    } catch (e) {
+      setError((e as Error).message);
+      // the replay stops asking again: it goes on with the old plan
+      if (demo) { const d = demoRef.current ?? demo; setDemo({ ...d, hold: true, events: [...d.events, { km: d.totalKm, text: "План не перебудовано, їдемо за старим планом.", tone: "warn" }] }); }
+    } finally { setBusy(false); }
   };
 
   replanRef.current = replan;
