@@ -116,7 +116,6 @@ export const PARAMS = {
   placeAvailability: { symbol: "A", name: "частка часу, коли зарядне місце DC-станції працює", value: 0.773, unit: "", group: "status", origin: "literature", ref: REMPEL, note: "перевірено 657 роз'ємів CCS на 181 відкритій DC-станції: 22,7 % не працювали; повторна перевірка 10 % роз'ємів приблизно через 8 діб частку не змінила" },
   meanDowntimeH: { symbol: "D", name: "середня тривалість несправності зарядного місця", value: 72, unit: "год", group: "status", origin: "provisional", plan: "sensitivity" },
   statusMaxAgeMin: { symbol: "", name: "давність статусу місця, після якої він вважається застарілим", value: 30, unit: "хв", group: "status", level: "setting", origin: "definition", note: "старіший статус від оператора не показується як поточний: місце отримує UNKNOWN, а станція позначку «застарілі дані»" },
-  ownPointWorkProb: { symbol: "p_own", name: "ймовірність роботи власної точки заряду", value: 1, unit: "", group: "status", origin: "definition", note: "точку позначає сам користувач і відповідає за її роботу; даних про її стан немає" },
 
   // corridor graph
   circuity: { symbol: "κ", name: "коефіцієнт непрямолінійності доріг", value: 1.25, unit: "", group: "graph", origin: "derived", ref: "OSRM, мережа OpenStreetMap (ODbL), 22 обласні центри України", note: "медіана 1,255 (IQR 1,18–1,31) для 462 пар міст (research/params/circuity.ts)" },
@@ -135,9 +134,6 @@ export const PARAMS = {
   chargeTargets: { symbol: "Σ", name: "допустимі рівні заряджання", value: [0.5, 0.6, 0.7, 0.8, 0.9, 1], unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   minChargeIncrement: { symbol: "δ", name: "мінімальний приріст заряду на зупинці", value: 0.05, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   socTolerance: { symbol: "ε", name: "допуск порівняння заряду в домінуванні міток", value: 0.005, unit: "", group: "search", level: "setting", origin: "provisional", plan: "sensitivity" },
-  minWorkProb: { symbol: "p_min", name: "мінімальна ймовірність роботи станції на час прибуття", value: 0.5, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
-  failurePenaltyH: { symbol: "T_f", name: "очікувана втрата часу, якщо станція не працює", value: 0.75, unit: "год", group: "search", origin: "provisional", plan: "sensitivity" },
-  stationArrivalReserve: { symbol: "r", name: "додатковий резерв при прибутті на станцію", value: 0.1, unit: "", group: "search", origin: "provisional", plan: "sensitivity" },
   heuristicSpeed: { symbol: "V_max", name: "швидкість в евристиці A*", value: 90, unit: "км/год", group: "search", level: "setting", origin: "derived", note: "дорівнює найбільшій швидкості на ребрах, тож оцінка не завищує час" },
 
   // charging

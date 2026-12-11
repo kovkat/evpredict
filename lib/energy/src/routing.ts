@@ -20,12 +20,10 @@ export interface PlanOptions {
   edgeEnergy?: (e: RouteEdge) => number;
   /** Safety factor applied to edge energy in the SoC constraint */
   safetyFactor?: number;
-  /** Probability that the station at a node works hoursAhead from now (default 1) */
-  workProb?: (nodeId: string, hoursAhead: number) => number;
-  /** Minimum probability that a station works on arrival */
-  minWorkProb?: number;
-  /** Expected time lost at a failed station, h; weighted by (1 − probability it works) */
-  failurePenaltyH?: number;
+  /** Can the car charge at the station at a node (its state is not "down"); default true */
+  usable?: (nodeId: string) => boolean;
+  /** Does the driver have to queue at the station (its state is "busy"); default: wherever there is a queue scenario */
+  waits?: (nodeId: string) => boolean;
   /** Stations excluded from charging */
   exclude?: ReadonlySet<string>;
   /** Extra SoC reserve on arrival at a station */
@@ -154,17 +152,15 @@ export function plan(g: Graph, src: string, dst: string, p: VehicleParams, o: Pl
     if (cur.node === dst && cur.soc >= o.socArriveMin) return { label: cur, expanded };
     const node = g.nodes.get(cur.node)!;
     // charge at a station
-    const works = node.chargerKW ? o.workProb?.(cur.node, cur.etaH ?? cur.timeH) ?? 1 : 0;
-    if (node.chargerKW && works >= (o.minWorkProb ?? 0) && !o.exclude?.has(cur.node)) {
-      const risk = (1 - works) * (o.failurePenaltyH ?? 0);
+    if (node.chargerKW && (o.usable?.(cur.node) ?? true) && !o.exclude?.has(cur.node)) {
       // expected queue wait at arrival time
-      const waitH = o.queue && node.places ? expectedWaitH(node.places, placeLoad(o.queue, clockHour(o.queue, cur.etaH ?? cur.timeH))) : 0;
+      const waitH = o.queue && node.places && (o.waits?.(cur.node) ?? true) ? expectedWaitH(node.places, placeLoad(o.queue, clockHour(o.queue, cur.etaH ?? cur.timeH))) : 0;
       const socW = cur.soc - (idlePowerW(p, o.tempC) * waitH) / (p.usableKWh * 1000);
       // the driver's reserve holds after waiting in the queue too;
       // a car already below it (replanning en route) only must not run flat
       if (socW >= (cur.soc >= o.socMin ? o.socMin : 0)) for (const tgt of o.chargeTargets) if (tgt > socW + minInc) {
         const dt = chargeTimeH(p, node.chargerKW, socW, tgt, node.ac);
-        pushLabel({ node: cur.node, timeH: cur.timeH + waitH + dt + risk, etaH: (cur.etaH ?? 0) + waitH + dt, soc: tgt, energyWh: cur.energyWh, prev: cur, chargeTo: tgt, stops: (cur.stops ?? 0) + 1,
+        pushLabel({ node: cur.node, timeH: cur.timeH + waitH + dt, etaH: (cur.etaH ?? 0) + waitH + dt, soc: tgt, energyWh: cur.energyWh, prev: cur, chargeTo: tgt, stops: (cur.stops ?? 0) + 1,
           ...(waitH > 0 ? { waitH } : {}),
           action: `${waitH > 0 ? `очікування ${Math.round(waitH * 60)} хв, ` : ""}заряджання ${Math.round(socW * 100)}→${Math.round(tgt * 100)} % (${Math.round(dt * 60)} хв)` });
       }

@@ -76,9 +76,10 @@ await t("E9 manual trip, invalid SoC rejected", async () => {
   await p.fill("[data-testid=input-trip-socEnd]", "95"); await p.click("[data-testid=button-add-trip]");
   const m = await p.textContent("[data-testid=text-trips-message]"); if (!m.includes("має бути меншим")) throw new Error(m);
 });
-await t("E10 40 synthetic trips of a dynamic driver, k learned", async () => {
-  await p.selectOption("[data-testid=select-sim-profile]", "dynamic"); await p.fill("[data-testid=input-sim-count]", "40");
-  await p.click("[data-testid=button-generate-trips]"); await p.waitForSelector("text=Додано 40 змодельованих поїздок");
+await t("E10 40 trips of a dynamic driver from the car simulator file, k learned", async () => {
+  // fixtures/dynamic-driver.csv: pnpm sim:trips -- --vehicle fiat-500e-2013 --soh 88 --profile dynamic --count 40 --seed 7
+  await p.setInputFiles("[data-testid=input-import-csv]", new URL("./fixtures/dynamic-driver.csv", import.meta.url).pathname);
+  await p.waitForSelector("text=Імпортовано 40 поїздок");
   await p.waitForTimeout(1200);
   const k = num(await p.textContent("[data-testid=text-summary-k]"));
   if (!(k > 1.05)) throw new Error("k=" + k);
@@ -121,10 +122,9 @@ await t("E15 driver profile: k, road factors, sigma", async () => {
   const s = num(await p.textContent("[data-testid=text-metric-sigma]")); if (!(s >= 1)) throw new Error("sigma " + s);
   await p.waitForTimeout(400); await p.screenshot({ path: `${SHOTS}/behavior.png`, fullPage: true });
 });
-await t("E16 models: learning curve, experiment, parameter registry", async () => {
+await t("E16 models: learning curve, comparison with the simple planner, parameter registry", async () => {
   await p.click("[data-testid=link-nav-profile]"); await p.click("[data-testid=link-models]"); await p.waitForSelector("[data-testid=chart-learning] svg");
   if ((await p.locator("[data-testid=table-benchmark] tbody tr").count()) < 3) throw new Error("benchmark");
-  if (!(await p.textContent("[data-testid=table-weather-benchmark]")).includes("З прогнозом і рельєфом")) throw new Error("weather benchmark");
   const all = await p.locator("[data-testid=table-params] tbody tr").count();
   await p.selectOption("[data-testid=select-param-group]", "status");
   const rel = await p.locator("[data-testid=table-params] tbody tr").count(); if (!(rel > 0 && rel < all)) throw new Error(`${rel}/${all}`);
@@ -183,10 +183,12 @@ await t("E20 Kyiv to Lviv: EVPredict vs baseline, plan saved", async () => {
   await p.click("[data-testid=button-save-route]"); await p.waitForSelector("[data-testid=list-saved-routes] li");
   await p.screenshot({ path: `${SHOTS}/route-kyiv-lviv.png`, fullPage: true });
 });
-await t("E20a station scenario: queues and outages show waits", async () => {
+await t("E20a station scenario: busy stations and stations that do not work", async () => {
   await p.selectOption("[data-testid=select-queue-load]", "very-high"); await p.locator("[data-testid=input-route-outage]").fill("50");
-  await p.waitForSelector("[data-testid=card-evpredict] [data-testid=text-stop-wait]");
-  if (!(await p.textContent("[data-testid=text-route-queue]")).includes("50 % станцій без живлення")) throw new Error("queue conditions");
+  await p.waitForSelector("[data-testid=text-route-queue]");
+  if (!(await p.textContent("[data-testid=text-route-queue]")).includes("50 % станцій не працює")) throw new Error("queue conditions");
+  const states = await p.locator("[data-testid=card-evpredict] [data-testid=text-stop-state]").allTextContents();
+  if (states.some((x) => x.includes("не працює"))) throw new Error("a stop at a station that does not work");
   await p.screenshot({ path: `${SHOTS}/route-queue.png`, fullPage: true });
   await p.selectOption("[data-testid=select-queue-load]", "none"); await p.locator("[data-testid=input-route-outage]").fill("0");
   await p.waitForSelector("[data-testid=text-route-queue]", { state: "detached" });

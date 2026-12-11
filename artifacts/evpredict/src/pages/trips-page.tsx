@@ -1,20 +1,14 @@
-import { CarFront, Download, FlaskConical, History, Plus, Trash2, Upload } from "lucide-react";
+import { CarFront, Download, History, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DEFAULT_PARTS, MIN_SOC_DROP_FOR_LEARNING, type DriverProfile, type RoadType, type TripRecord } from "@workspace/energy";
-import { EmptyState, HeaderNote, PageHeader, SelectField, StatStrip, Surface, ChartFrame } from "@/components/kit";
-import { apiFetch } from "@/lib/api";
+import { DEFAULT_PARTS, MIN_SOC_DROP_FOR_LEARNING, type RoadType, type TripRecord } from "@workspace/energy";
+import { EmptyState, HeaderNote, PageHeader, StatStrip, Surface, ChartFrame } from "@/components/kit";
 import { saveTrips, useTrips, useVehicle } from "@/lib/storage";
 import { usePersonalization } from "@/lib/use-energy";
 import { SOURCE_LABEL } from "@/lib/model";
 import { day, fmt, plural } from "@/lib/format";
 
-const PROFILES: Pick<DriverProfile, "id" | "label">[] = [
-  { id: "eco", label: "Економний водій" },
-  { id: "normal", label: "Типовий водій" },
-  { id: "dynamic", label: "Динамічний водій" },
-];
 const CSV_HEADER = "date,km_city,km_suburban,km_highway,temp_c,elev_gain_m,elev_loss_m,soc_start,soc_end,source";
 
 function makeRecord(id: string, date: string, km: Record<RoadType, number>, tempC: number, gain: number, loss: number,
@@ -38,10 +32,7 @@ export function TripsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), city: "12", suburban: "0", highway: "0", temp: "5", gain: "40", socStart: "80", socEnd: "68" });
-  const [profile, setProfile] = useState("dynamic");
-  const [count, setCount] = useState("40");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const capacity = vehicle ? (vehicle.usableKWh * vehicle.sohPct) / 100 : 0;
   const rowsById = useMemo(() => new Map(summary?.rows.map((r) => [r.id, r]) ?? []), [summary]);
@@ -66,22 +57,6 @@ export function TripsPage() {
     const rec = makeRecord(`manual-${Date.now()}`, new Date(form.date).toISOString(), km, n(form.temp), n(form.gain) || 0, n(form.gain) || 0, s0, s1, capacity, "manual");
     saveTrips(vehicle.vehicleId, [...trips, rec]);
     setMessage("Поїздку додано.");
-  };
-
-  const generate = async () => {
-    setBusy(true); setMessage("");
-    try {
-      // synthetic trips are dated before the earliest existing trip
-      const n = Math.min(200, Math.max(1, Number(count) || 20));
-      const first = trips.length ? trips.reduce((a, b) => (a.date < b.date ? a : b)).date : new Date().toISOString();
-      const startDate = new Date(new Date(first).getTime() - (n * 3.5 + 1) * 86400000).toISOString();
-      const recs = await apiFetch<TripRecord[]>("/simulator/trips", {
-        json: { vehicleId: vehicle.vehicleId, sohPct: vehicle.sohPct, profileId: profile, count: n,
-          seed: Math.floor(Math.random() * 1e6), startDate },
-      });
-      saveTrips(vehicle.vehicleId, [...trips, ...recs]);
-      setMessage(`Додано ${recs.length} ${plural(recs.length, ["змодельовану поїздку", "змодельовані поїздки", "змодельованих поїздок"])}.`);
-    } catch (e) { setMessage((e as Error).message); } finally { setBusy(false); }
   };
 
   const exportCsv = () => {
@@ -135,19 +110,10 @@ export function TripsPage() {
         </Surface>
 
         <Surface className="p-5 md:p-6">
-          <h2 className="mb-1 text-[17px] font-semibold">Тестові дані із симулятора</h2>
-          <p className="mb-4 max-w-[62ch] text-[13px] leading-[1.5] text-dim">Поїздки з прихованим стилем водіння. Завжди позначені як змодельовані.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <SelectField label="Профіль водія" id="sim-profile" value={profile} onChange={setProfile}>
-              {PROFILES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </SelectField>
-            <label className="block"><span className="label">Кількість поїздок</span>
-              <input data-testid="input-sim-count" type="number" min={1} max={200} value={count} onChange={(e) => setCount(e.target.value)} className="field" />
-            </label>
-          </div>
+          <h2 className="mb-1 text-[17px] font-semibold">Файл поїздок</h2>
+          <p className="mb-4 max-w-[62ch] text-[13px] leading-[1.5] text-dim">Поїздки з файлу CSV, зокрема записані симулятором автомобіля, і збереження історії у файл. Поїздки симулятора позначаються як змодельовані.</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" className="action-primary" data-testid="button-generate-trips" disabled={busy} onClick={generate}><FlaskConical size={14} />{busy ? "Генерування…" : "Згенерувати"}</button>
-            <button type="button" className="action-secondary" data-testid="button-import-csv" onClick={() => fileRef.current?.click()}><Upload size={14} />Імпорт CSV</button>
+            <button type="button" className="action-primary" data-testid="button-import-csv" onClick={() => fileRef.current?.click()}><Upload size={14} />Імпорт CSV</button>
             <button type="button" className="action-secondary" data-testid="button-export-csv" disabled={!trips.length} onClick={exportCsv}><Download size={14} />Експорт CSV</button>
             <button type="button" className="action-ghost text-[hsl(var(--destructive))]" data-testid="button-clear-trips" disabled={!trips.length} onClick={() => saveTrips(vehicle.vehicleId, [])}><Trash2 size={14} />Очистити</button>
             <input ref={fileRef} data-testid="input-import-csv" type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && importCsv(e.target.files[0])} />
@@ -158,7 +124,7 @@ export function TripsPage() {
       {(message || replayError) && <div data-testid="text-trips-message" className="mb-6 text-[13.5px] text-[hsl(var(--primary))]">{replayError || message}</div>}
 
       {!summary ? (
-        <Surface><EmptyState icon={History} title="Поїздок ще немає" detail="Додайте свої поїздки або згенеруйте тестові, щоб побачити, як прогноз підлаштовується під вас." /></Surface>
+        <Surface><EmptyState icon={History} title="Поїздок ще немає" detail="Додайте свої поїздки вручну або імпортуйте файл CSV, щоб побачити, як прогноз підлаштовується під вас." /></Surface>
       ) : (
         <>
           <StatStrip testPrefix="text-summary" items={[

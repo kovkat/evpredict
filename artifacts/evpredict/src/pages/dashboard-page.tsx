@@ -119,7 +119,7 @@ export function DashboardPage() {
           </div>
           <Surface className="overflow-hidden">
             {recent.length === 0 ? (
-              <div className="px-5 py-6 text-[13.5px] text-dim">Поїздок ще немає. Додайте їх вручну, з CSV або змоделюйте.</div>
+              <div className="px-5 py-6 text-[13.5px] text-dim">Поїздок ще немає. Додайте їх вручну або з файлу CSV.</div>
             ) : (
               <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Таблиця останніх поїздок"><table className="w-full whitespace-nowrap text-[13.5px]" data-testid="table-recent-trips">
                 <thead>

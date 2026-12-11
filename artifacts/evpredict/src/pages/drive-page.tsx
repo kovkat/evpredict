@@ -189,8 +189,7 @@ export function DrivePage() {
   // advice for the rest of the leg when the charge on arrival falls below the reserve (plus the arrival reserve at a station)
   const advice = useMemo(() => {
     if (!check?.next || check.projectedNextPct === undefined || check.kmToNext === undefined || !params || !trip) return null;
-    const station = check.next.kind === "station" && !check.next.own;
-    const targetPct = Number(trip.body.reservePct ?? 10) + (station ? num("stationArrivalReserve") * 100 : 0);
+    const targetPct = Number(trip.body.reservePct ?? 10);
     const options = driveAdvice({ vehicle: params, tempC: Number(trip.body.tempC ?? 10), km: check.kmToNext,
       speedKmh: Number(trip.body.highwayKmh ?? num("edgeSpeedHighway")), socNowPct: socNow, projectedPct: check.projectedNextPct, targetPct });
     if (!options.length) return null;

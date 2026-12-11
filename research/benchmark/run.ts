@@ -1,3 +1,5 @@
+// Benchmark of the earlier version with station work probabilities (p_min = 0.5, T_f = 0.75 h, r = 0.1).
+// The planner no longer uses these options: stations are filtered by state (status.ts, stationState).
 // Experiment 2: route and charging recommendation, EVPredict vs the Dijkstra baseline.
 // Real Ukrainian stations (Open Charge Map) and cities, Kyiv climate temperatures,
 // hidden driving style and stations whose places fail and get repaired (status.ts).
@@ -20,7 +22,7 @@ const SEED = Number(process.argv[3] ?? 2026);
 // stress scenario: actual consumption above any forecast by this share
 const BIAS = Number(process.argv[4] ?? 0);
 // failed station penalty T_f, h
-const TF = Number(process.env.TF ?? num("failurePenaltyH"));
+const TF = Number(process.env.TF ?? 0.75);
 // world with relief and directional wind
 const UA = process.env.WORLD === "ua";
 // corridor policy: 30 -> 60 -> 100 km as in the app, or the first step only (CORRIDOR=fixed)
@@ -165,7 +167,7 @@ for (let trip = 0; trip < N; trip++) {
       if (!snap.has(nid)) snap.set(nid, feed(nid, tNow));
       return stationWorkProb(snap.get(nid)!, hoursAhead, outage);
     } : undefined;
-    const status = { workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: TF, stationArrivalReserve: num("stationArrivalReserve") };
+    const status = { workProb, minWorkProb: 0.5, failurePenaltyH: TF, stationArrivalReserve: 0.1 };
     return ({
       physics: { ...common, personalFactor: 1, edgeEnergy: physicsEdge(c.nodeMap, 1) },
       personal: { ...common, personalFactor: k, edgeEnergy: physicsEdge(c.nodeMap, "road"), safetyFactor: safety },
@@ -248,7 +250,7 @@ for (let trip = 0; trip < N; trip++) {
       const c = chosen[idIn].c;
       // "advice" replans as "full" and also follows advice computed with what the planner knows
       if (idIn === "advice") return { ...adaptFor("full")!, advise: { vehicle: knownVehicle, tempC: forecastTemp,
-        speedKmh: num("edgeSpeedHighway"), arrivalReserve: num("stationArrivalReserve") } };
+        speedKmh: num("edgeSpeedHighway"), arrivalReserve: 0.1 } };
       const id = idIn;
       return id === "naive" ? undefined : id === "baseline"
         ? { replan: (from, soc, exclude) => planBaseline(c.graph, from, "B", knownVehicle, { ...baselineOpts, socStart: soc, exclude }) }

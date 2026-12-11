@@ -2,14 +2,12 @@ import { Router, type IRouter, type Response } from "express";
 import { z } from "zod/v4";
 import {
   VEHICLE_CATALOG,
-  DRIVER_PROFILES,
   findVehicle,
   forecastTrip,
   recommendTrip,
   recommendRoute,
   type RoutePlanRequest,
   type RoutePlanResult,
-  generateTrips,
   replayHistory,
   validateTrip,
   withStateOfHealth,
@@ -103,10 +101,6 @@ router.get("/vehicles/catalog", (_req, res) => {
   res.json(VEHICLE_CATALOG.map(({ params, ...v }) => ({ ...v, usableKWh: params.usableKWh, massKg: params.massKg, cd: params.cd })));
 });
 
-router.get("/simulator/profiles", (_req, res) => {
-  res.json(DRIVER_PROFILES);
-});
-
 router.post("/forecast", (req, res) => {
   const parsed = forecastSchema.safeParse(req.body);
   if (!parsed.success) return badRequest(res, "Некоректний запит прогнозу", z.flattenError(parsed.error));
@@ -116,20 +110,6 @@ router.post("/forecast", (req, res) => {
   const vehicle = resolveVehicle(body);
   if (!vehicle) return res.status(404).json({ error: "Невідома модель автомобіля" });
   return res.json(forecastTrip({ ...body, vehicle }));
-});
-
-router.post("/simulator/trips", (req, res) => {
-  const parsed = vehicleRefSchema.extend({
-    profileId: z.string(),
-    count: z.number().int().min(1).max(200),
-    seed: z.number().int().min(0).max(2 ** 31),
-    startDate: z.string().optional(),
-  }).safeParse(req.body);
-  if (!parsed.success) return badRequest(res, "Некоректний запит до симулятора", z.flattenError(parsed.error));
-  const vehicle = resolveVehicle(parsed.data);
-  const profile = DRIVER_PROFILES.find((d) => d.id === parsed.data.profileId);
-  if (!vehicle || !profile) return res.status(404).json({ error: "Невідома модель автомобіля або профіль водія" });
-  return res.json(generateTrips(vehicle, profile, parsed.data));
 });
 
 router.post("/personalization/replay", (req, res) => {
@@ -162,6 +142,7 @@ export const routeRequestSchema = vehicleRefSchema.extend({
   toPoint: z.object({ lat: z.number().min(44).max(53), lon: z.number().min(22).max(41), name: z.string().max(80).optional() }).optional(),    // destination picked on the map
   socStartPct: z.number().min(5).max(100),
   reservePct: z.number().min(0).max(30),
+  arrivePct: z.number().min(0).max(100).optional(),    // minimum charge on arrival (waypoint legs)
   tempC: z.number().min(-40).max(50).optional(),       // required without forecast weather
   useWeather: z.boolean().optional(),                   // forecast temperature and wind at departure
   weather: z.object({ from: weatherPoint, to: weatherPoint }).optional(),  // fetched by the client
@@ -212,7 +193,7 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
     (first.payload.to as City),
   ];
   // the baseline chain does not re-check road distances of our plan: fewer calls to the routing service
-  const chain = async (which: "evpredict" | "baseline") => {
+  const once = async (which: "evpredict" | "baseline", arriveVia?: number) => {
     const out: PlanOut[] = [];
     let from: { lat: number; lon: number; name: string } = first.payload.from as City;
     let soc = b.socStartPct, dep = b.departure ? new Date(b.departure) : new Date();
@@ -220,12 +201,24 @@ export async function planRouteRequest(body: unknown, own: StationRecord[] = [])
       const leg = await planLeg({ ...b, via: undefined, weather: undefined, tempC: first.request!.tempC,
         fromId: "here", fromPoint: { lat: from.lat, lon: from.lon, name: from.name },
         toId: "point-to", toPoint: { lat: to.lat, lon: to.lon, name: to.name },
-        socStartPct: soc, departure: dep.toISOString() }, own, which === "evpredict");
+        socStartPct: soc, departure: dep.toISOString(), arrivePct: to === ends[ends.length - 1] ? undefined : arriveVia }, own, which === "evpredict");
       out.push(leg);
       const o = leg.payload[which] as RouteOption | undefined;
       if (leg.status !== 200 || !o?.found) break;
       soc = o.arriveSocPct; dep = new Date(dep.getTime() + o.totalMinutes * 60e3); from = to;
       if (soc <= b.reservePct && to !== ends[ends.length - 1]) break;
+    }
+    return out;
+  };
+  // a leg can start with too little charge to reach a working station: then the legs before it
+  // are planned again to arrive at the waypoints with more charge
+  const chain = async (which: "evpredict" | "baseline") => {
+    let out = await once(which);
+    if (which === "baseline") return out;
+    for (const arrive of [40, 60, 80]) {
+      if (out.length === ends.length && out.every((l) => l.status === 200 && (l.payload.evpredict as RouteOption)?.found)) break;
+      if (out.some((l) => l.status !== 200)) break;
+      out = await once(which, arrive);
     }
     return out;
   };
@@ -292,7 +285,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
   const planReq = {
     from: flat(from), to: flat(to), vehicle, connectors: model.connectors, maxDcKw: model.maxDcKw,
     maxAcKw: model.maxAcKw,
-    socStartPct: b.socStartPct, reservePct: b.reservePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
+    socStartPct: b.socStartPct, reservePct: b.reservePct, arrivePct: b.arrivePct, tempC, wind: weather?.wind, personalFactor: b.personalFactor ?? 1,
     roadFactors: b.roadFactors, safetyFactor: b.safetyFactor, highwayKmh: b.highwayKmh, fewerStops: b.fewerStops, hybrid: b.hybrid, baselineFallback: true, stations: allStations.map((s) => (relief ? s : flat(s))),
     queue,
     // status of station places now, from the simulator or an operator feed; no data means UNKNOWN
@@ -305,7 +298,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
   const road = axis ? { points: axis.points.map(([lat, lon]) => ({ lat, lon })), km: axis.km, legKm: {} as Record<string, number>, scale: 1 } : undefined;
   let result = planRoute({ ...planReq, road });
   let verified: Awaited<ReturnType<typeof roadRoute>> = null;
-  for (let i = 0; verify && road && result.evpredict.found && i < 3; i++) {
+  for (let i = 0; verify && road && result.evpredict.found && i < 5; i++) {
     // every edge of the path is checked, including those through stations passed without charging
     const stops = result.evpredict.path ?? result.evpredict.stops;
     const r = await roadRoute(stops);
@@ -320,7 +313,7 @@ async function planLeg(body: unknown, own: StationRecord[] = [], verify = true):
       road.legKm[key] = l.km;
     });
     if (ok) { verified = r; break; }
-    if (i === 2) break;
+    if (i === 4) break;
     if (ratios.length) road.scale *= ratios.sort((x, y) => x - y)[Math.floor(ratios.length / 2)];
     result = planRoute({ ...planReq, road });
   }

@@ -108,7 +108,7 @@ test("short trips with coarse SoC do not affect k", () => {
   assert.ok(r.reliableTrips < r.trips || r.rows.every((x) => x.reliable));
 });
 
-import { stationWorkProb, placeWorkProb, placeUp, simulatedStatus, buildCorridorGraph, planBaseline, labelToPlan, executePlan, fitRoadFactors, haversineKm as hav } from "../src/index.ts";
+import { stationWorkProb, placeWorkProb, placeUp, simulatedStatus, stationState, buildCorridorGraph, planBaseline, labelToPlan, executePlan, fitRoadFactors, haversineKm as hav } from "../src/index.ts";
 
 const station = (o: Partial<import("../src/index.ts").StationRecord>) => ({ id: 1, title: "", town: "", lat: 50, lon: 30, maxKw: 50, dc: true,
   connectors: ["CCS"], points: 1, statusTypeId: 50, lastVerified: "2026-06-01T00:00:00Z", ...o });
@@ -151,7 +151,7 @@ test("live status: working places stay likely up, failed ones recover towards th
   assert.ok(Math.abs(up / 4000 - A) < 0.03, String(up / 4000));
   const s = station({ id: 42, points: 2, connectors: ["CCS", "CHAdeMO"] }), at = new Date("2026-11-01T12:00:00Z");
   assert.deepEqual(simulatedStatus(s, at).evses, simulatedStatus(s, at).evses);
-  assert.ok(simulatedStatus(s, at, { load: 0, outage: 1 }).evses.every((e) => e === "UNKNOWN"));
+  assert.ok(simulatedStatus(s, at, { load: 0, outage: 1 }).evses.every((e) => e === "OUTOFORDER"));   // without power: does not work
 });
 
 test("corridor graph: compatible DC stations near the axis, forward edges only", () => {
@@ -252,7 +252,7 @@ test("own AC point: car without DC gets a plan, power limited by the onboard cha
   assert.equal(go([]).evpredict.found, false);
   const r = go([own]);
   const stop = r.evpredict.stops.find((s) => s.kind === "station")!;
-  assert.ok(r.evpredict.found && !r.evpredict.risky && stop.own && stop.ac && stop.workProbPct === 100);
+  assert.ok(r.evpredict.found && !r.evpredict.risky && stop.own && stop.ac && stop.state === undefined);   // own point: no status, always usable
   assert.equal(stop.maxKw, m.maxAcKw);                                          // onboard charger 6.6 kW, not the 11 kW point
   const kwh = (m.params.usableKWh * (stop.chargeToPct! - stop.socArrivePct)) / 100;
   assert.ok(Math.abs(stop.chargeMinutes! - ((kwh / m.maxAcKw) * 60 + num("connectMinutes"))) < 2, String(stop.chargeMinutes));
@@ -260,20 +260,23 @@ test("own AC point: car without DC gets a plan, power limited by the onboard cha
   assert.equal(go([{ ...own, dc: true }]).evpredict.found, false);
 });
 
-test("station work probability: below threshold not used, penalty prefers the station more likely to work", () => {
+test("station states: free, busy, down, no data; a station that does not work is not a stop", () => {
+  assert.equal(stationState(["OUTOFORDER", "AVAILABLE"]), "free");
+  assert.equal(stationState(["CHARGING", "OUTOFORDER"]), "busy");
+  assert.equal(stationState(["OUTOFORDER", "OUTOFORDER"]), "down");
+  assert.equal(stationState(["UNKNOWN", "OUTOFORDER"]), "unknown");
+  assert.equal(stationState([]), "unknown");
   const p = findVehicle("nissan-leaf-40")!.params;
-  const mk = (relS1: number) => ({ g: buildGraph([
+  const g = buildGraph([
     { id: "A", x: 0, y: 0, elevM: 0 }, { id: "S1", x: 100, y: 0, elevM: 0, chargerKW: 50 },
     { id: "S2", x: 100, y: 10, elevM: 0, chargerKW: 50 }, { id: "B", x: 200, y: 0, elevM: 0 }],
     [{ from: "A", to: "S1", lengthKm: 150, speedKmh: 90 }, { from: "A", to: "S2", lengthKm: 155, speedKmh: 90 },
-     { from: "S1", to: "B", lengthKm: 150, speedKmh: 90 }, { from: "S2", to: "B", lengthKm: 155, speedKmh: 90 }], true),
-    workProb: (id: string) => (id === "S1" ? relS1 : id === "S2" ? 0.95 : 1) });
+     { from: "S1", to: "B", lengthKm: 150, speedKmh: 90 }, { from: "S2", to: "B", lengthKm: 155, speedKmh: 90 }], true);
   const o = { tempC: 20, socStart: 0.9, socMin: 0.1, socArriveMin: 0.1, chargeTargets: [0.5, 0.6, 0.7, 0.8, 0.9], personalFactor: 1, useHeuristic: true, vMaxKmh: 90 };
-  const stopOf = (m: ReturnType<typeof mk>, extra: object) => labelToPlan(plan(m.g, "A", "B", p, { ...o, workProb: m.workProb, ...extra }).label, 0)!.steps.find((s) => s.chargeTo)!.node;
-  assert.equal(stopOf(mk(0.4), {}), "S1");                                   // shortest path without a threshold
-  assert.equal(stopOf(mk(0.4), { minWorkProb: 0.5 }), "S2");                 // p_min threshold
-  assert.equal(stopOf(mk(0.6), { minWorkProb: 0.5 }), "S1");                 // above threshold, no penalty
-  assert.equal(stopOf(mk(0.6), { minWorkProb: 0.5, failurePenaltyH: 0.75 }), "S2"); // (0.95 - 0.6) * 0.75 h exceeds the time difference
+  const stopOf = (usable?: (id: string) => boolean) => labelToPlan(plan(g, "A", "B", p, { ...o, usable }).label, 0)?.steps.find((s) => s.chargeTo)?.node;
+  assert.equal(stopOf(), "S1");                                              // shortest path
+  assert.equal(stopOf((id) => id !== "S1"), "S2");                           // S1 does not work
+  assert.equal(stopOf(() => false), undefined);                              // no station works: no plan
 });
 
 test("route: climb and headwind add energy, descent and tailwind reduce it", async () => {

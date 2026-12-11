@@ -56,7 +56,7 @@ export function BehaviorPage({ embedded = false }: { embedded?: boolean } = {}) 
   if (!summary) {
     return (
       <div className="animate-enter">{header}
-        <Surface><EmptyState icon={History} title={error ? "Не вдалося обчислити профіль" : "Поїздок ще немає"} detail={error || "Профіль з'явиться після перших поїздок: додайте їх вручну, імпортуйте CSV або згенеруйте тестові."}
+        <Surface><EmptyState icon={History} title={error ? "Не вдалося обчислити профіль" : "Поїздок ще немає"} detail={error || "Профіль з'явиться після перших поїздок: додайте їх вручну або імпортуйте CSV."}
           action={<Link href="/trips" className="action-secondary" data-testid="link-behavior-trips">Історія поїздок</Link>} /></Surface>
       </div>
     );

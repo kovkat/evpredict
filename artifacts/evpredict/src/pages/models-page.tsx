@@ -1,5 +1,5 @@
 // Models and accuracy: models in use, error on the user's history,
-// route experiment results and the parameter registry.
+// comparison with the simple planner and the parameter registry.
 import { CarFront } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -9,10 +9,8 @@ import { EmptyState, HeaderNote, PageHeader, SectionTitle, Surface, ChartFrame }
 import { useTrips, useVehicle } from "@/lib/storage";
 import { usePersonalization } from "@/lib/use-energy";
 import { fmt } from "@/lib/format";
-// research/benchmark results (run.ts -> stats.py)
-import benchmarkStats from "../../../../research/benchmark/results/stats.json";
-// same experiment with relief and wind (WORLD=ua -> weather_stats.py)
-import weatherStats from "../../../../research/benchmark/results/ua_weather_stats.json";
+// planner vs the simple planner on all city pairs (research/report/compare_algorithms.ts)
+import compareRows from "../../../../research/report/compare_algorithms.json";
 
 const axis = { fontSize: 12, fill: "hsl(var(--muted-foreground))" };
 const tooltip = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 11 };
@@ -38,14 +36,8 @@ const TONE: Record<string, string> = {
   ok: "bg-[hsl(var(--ok)/.16)]", primary: "bg-[hsl(var(--primary)/.14)]", info: "bg-[hsl(var(--info)/.16)]", warn: "bg-[hsl(var(--accent)/.3)]",
 };
 const LEVELS = { model: "Параметри моделей", setting: "Налаштування і технічні", all: "Усі параметри" } as const;
-const PLANNERS: Record<string, string> = {
-  naive: "Пряма поїздка без енергетичних обмежень", baseline: "Дейкстра з постійним споживанням", physics: "EVPredict: фізична модель",
-  personal: "+ персоналізація і запас σ", nofeed: "+ перепланування, статус станцій невідомий", full: "+ статус станцій і перепланування",
-};
-
-interface WeatherMetrics { success_pct: number; stranded_pct_of_plans: number; below_reserve_pct: number; mean_abs_arrival_err_pp: number }
-interface WeatherRow { scenario: string; trips: number; full: WeatherMetrics; weather: WeatherMetrics }
-interface BenchRow { tag: string; scenario: string; planner: string; trips: number; success_pct: number; stranded_pct_of_plans: number; below_reserve_pct: number }
+const CARS: Record<string, string> = { "nissan-leaf-40": "Nissan Leaf 40 кВт·год", "kia-niro-ev-64": "Kia Niro EV 64 кВт·год", "tesla-model-3-sr": "Tesla Model 3 SR" };
+interface CompareRow { tempC: number; id: string; both: number; oursFasterN: number; meanGainMin: number; stopsOurs: number; stopsFewer: number; stopsBase: number }
 
 const valueOf = (p: ParamDef) => (typeof p.value === "number" ? fmt(p.value, p.value % 1 ? Math.min(4, String(p.value).split(".")[1]?.length ?? 0) : 0) : p.value.map((x) => fmt(x, x % 1 ? 2 : 0)).join("; ")) + (p.unit ? ` ${p.unit}` : "");
 
@@ -73,17 +65,11 @@ export function ModelsPage() {
     });
   }, [summary]);
 
-  const all = benchmarkStats as BenchRow[];
-  const noFeed = all.find((r) => r.tag === "base" && r.scenario === "nofeed" && r.planner === "full");
-  const bench = all.filter((r) => r.tag === "base" && r.scenario === "live")
-    .flatMap((r) => (r.planner === "full" && noFeed ? [{ ...noFeed, planner: "nofeed" }, r] : [r]));
-  const weatherRow = (weatherStats as WeatherRow[]).find((r) => r.scenario === "live");
-  const benchTrips = bench[0]?.trips ?? 0;
-
+  const compare = (compareRows as CompareRow[]).filter((r) => r.tempC === 0);
 
   return (
     <div className="animate-enter">
-      <PageHeader title="Моделі та точність" description="Точність прогнозу, експерименти і джерела параметрів."
+      <PageHeader title="Моделі та точність" description="Точність прогнозу, порівняння з простим планувальником і джерела параметрів."
         action={<HeaderNote>Параметрів у реєстрі: <span className="num font-semibold text-[hsl(var(--foreground))]">{params.length}</span></HeaderNote>} />
 
 
@@ -119,45 +105,32 @@ export function ModelsPage() {
 
         <Surface className="overflow-hidden">
           <div className="border-b border-[hsl(var(--border))] px-5 py-4">
-            <div className="text-[17px] font-semibold">Експеримент з плануванням маршрутів</div>
-            <div className="mt-0.5 text-[12.5px] leading-[1.5] text-dim">Симуляція {benchTrips} поїздок між містами України.</div>
+            <div className="text-[17px] font-semibold">Порівняння з простим планувальником</div>
+            <div className="mt-0.5 text-[12.5px] leading-[1.5] text-dim">Усі пари міст довідника, 0 °C, старт з 90 %, резерв 10 %. Простий планувальник заряджає до 80 % на кожній станції, а за потреби до 100 %.</div>
           </div>
-          <table className="w-full text-[13px]" data-testid="table-benchmark">
-            <thead className="text-dim">
-              <tr className="border-b border-[hsl(var(--border))]">
-                <th className="px-5 py-2.5 text-left font-medium">Планувальник</th>
-                <th className="px-3 py-2.5 text-right font-medium">Успішні</th>
-                <th className="px-5 py-2.5 text-right font-medium">Розряд у дорозі</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bench.map((r) => (
-                <tr key={r.planner} className={`border-b border-[hsl(var(--border)/.6)] last:border-0 ${r.planner === "full" ? "font-bold" : ""}`}>
-                  <td className="px-5 py-2.5">{PLANNERS[r.planner] ?? r.planner}</td>
-                  <td className="px-3 py-2.5 text-right num whitespace-nowrap">{fmt(r.success_pct)} %</td>
-                  <td className="px-5 py-2.5 text-right num whitespace-nowrap">{fmt(r.stranded_pct_of_plans)} %</td>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Порівняння з простим планувальником">
+            <table className="w-full text-[13px]" data-testid="table-benchmark">
+              <thead className="text-dim">
+                <tr className="border-b border-[hsl(var(--border))]">
+                  <th className="px-5 py-2.5 text-left font-medium">Автомобіль</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Швидше, % пар</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Виграш, хв</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Зупинок: EVPredict / менше зупинок / простий</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="px-5 py-3 text-[12.5px] leading-[1.5] text-dim">«Розряд у дорозі» рахується від поїздок, для яких план знайдено.</div>
-          {weatherRow && (
-            <div className="border-t border-[hsl(var(--border))] px-5 py-4" data-testid="table-weather-benchmark">
-              <div className="mb-2 text-[14px] font-semibold">Світ з рельєфом і вітром: чи допомагає знати погоду</div>
-              <table className="w-full text-[13px]">
-                <thead className="text-dim"><tr>
-                  <th className="py-1 text-left font-medium">Показник</th><th className="py-1 pl-4 text-right font-medium">Без погоди і рельєфу</th><th className="py-1 pl-4 text-right font-medium">З прогнозом і рельєфом</th>
-                </tr></thead>
-                <tbody className="num">
-                  {([["Успішні", "success_pct"], ["Розряд у дорозі", "stranded_pct_of_plans"], ["Заряд нижче резерву", "below_reserve_pct"]] as const).map(([l, k]) => (
-                    <tr key={k}><td className="py-1 font-sans">{l}</td><td className="py-1 text-right">{fmt(weatherRow.full[k])} %</td><td className="py-1 text-right">{fmt(weatherRow.weather[k])} %</td></tr>
-                  ))}
-                  <tr><td className="py-1 font-sans">Похибка заряду на прибуття</td><td className="py-1 text-right">{fmt(weatherRow.full.mean_abs_arrival_err_pp)} п. п.</td><td className="py-1 text-right">{fmt(weatherRow.weather.mean_abs_arrival_err_pp)} п. п.</td></tr>
-                </tbody>
-              </table>
-              <div className="mt-2 text-[12.5px] leading-[1.5] text-dim">Ті самі {weatherRow.trips} поїздок.</div>
-            </div>
-          )}
+              </thead>
+              <tbody>
+                {compare.map((r) => (
+                  <tr key={r.id} className="border-b border-[hsl(var(--border)/.6)] last:border-0">
+                    <td className="px-5 py-2.5">{CARS[r.id] ?? r.id}</td>
+                    <td className="px-3 py-2.5 text-right num whitespace-nowrap">{fmt((100 * r.oursFasterN) / r.both)} %</td>
+                    <td className="px-3 py-2.5 text-right num whitespace-nowrap">{fmt(r.meanGainMin)}</td>
+                    <td className="px-5 py-2.5 text-right num whitespace-nowrap">{fmt(r.stopsOurs, 2)} / {fmt(r.stopsFewer, 2)} / {fmt(r.stopsBase, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-5 py-3 text-[12.5px] leading-[1.5] text-dim">«Виграш» – середня різниця загального часу поїздки разом із заряджанням. Нічого не моделюється: порівнюються лише побудовані плани з однаковою витратою енергії на ділянках.</div>
         </Surface>
       </div>
 

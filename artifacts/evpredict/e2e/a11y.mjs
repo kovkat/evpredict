@@ -18,7 +18,7 @@ await p.fill("[data-testid=input-auth-password]", "pass-12345"); await p.fill("[
 await p.click("[data-testid=button-auth-submit]"); await p.waitForURL(/dashboard/);
 await p.goto(B + "/vehicle"); await p.waitForSelector("[data-testid=select-vehicle-model] option[value=nissan-leaf-40]", { state: "attached" });
 await p.selectOption("[data-testid=select-vehicle-model]", "nissan-leaf-40"); await p.click("[data-testid=button-save-vehicle]"); await p.waitForSelector("[data-testid=text-vehicle-label]");
-await p.goto(B + "/trips"); await p.click("[data-testid=button-generate-trips]"); await p.waitForSelector("text=Додано 40 змодельованих поїздок");
+await p.goto(B + "/trips"); await p.setInputFiles("[data-testid=input-import-csv]", new URL("./fixtures/normal-driver-leaf.csv", import.meta.url).pathname); await p.waitForSelector("text=Імпортовано 40 поїздок");   // pnpm sim:trips -- --vehicle nissan-leaf-40 --profile normal --count 40 --seed 11
 await p.goto(B + "/routes"); await p.selectOption("[data-testid=select-from]", "kyiv"); await p.selectOption("[data-testid=select-to]", "lviv"); await p.waitForSelector("[data-testid=text-route-summary]"); await p.waitForTimeout(800);
 await p.click("[data-testid=button-start-trip]"); await p.waitForSelector("[data-testid=card-drive-next]");
 const state = await ctx.storageState();

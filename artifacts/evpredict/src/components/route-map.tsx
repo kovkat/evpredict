@@ -13,7 +13,7 @@ export interface MapPlan {
   to: { id: string; name: string; lat: number; lon: number };
   evpredict: RouteOption;
   baseline: RouteOption;
-  corridorStations: { lat: number; lon: number; state: "up" | "down" | "unknown"; maxKw: number; own?: boolean }[];
+  corridorStations: { lat: number; lon: number; state: "free" | "busy" | "down" | "unknown"; maxKw: number; own?: boolean }[];
 }
 
 type LL = [number, number];
@@ -45,13 +45,15 @@ function splitByStops(line: LL[], stops: RouteStop[]): LL[][] {
   });
 }
 
+const STATE_WORD = { free: "вільна", busy: "зайнята", down: "не працює", unknown: "без даних" } as const;
+
 function stopHtml(st: RouteStop, n: number) {
   const rows = [
     `<b>${n}. ${st.own ? "Моя точка" : st.title || "Станція"}</b>${st.town ? `, ${st.town}` : ""}`,
     `${fmt(st.kmFromStart, 0)} км від старту`,
     `прибуття ${fmt(Math.max(st.socArrivePct, 0), 0)} % → заряд до ${fmt(st.chargeToPct ?? 0, 0)} %`,
     `${fmt(st.chargeMinutes ?? 0, 0)} хв, ${fmt(st.maxKw ?? 0, 0)} кВт${st.ac ? " AC" : ""}`,
-    ...(st.workProbPct !== undefined && !st.own ? [`працюватиме на час прибуття: ${fmt(st.workProbPct, 0)} %`] : []),
+    ...(st.state && !st.own ? [`станція ${STATE_WORD[st.state]}`] : []),
     ...(st.waitMinutes !== undefined ? [`черга ≈ ${fmt(st.waitMinutes, 0)} хв (зайнято ${fmt(st.loadPct ?? 0, 0)} % часу)`] : []),
   ];
   return rows.join("<br>");
@@ -80,13 +82,13 @@ export function RouteMap({ plan, reservePct, here, ghosts = NONE, failed = NONE,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, маршрути OSRM',
     }).addTo(map);
 
-    const STATE = { up: "працює", down: "не працює", unknown: "немає зв'язку" };
+    const STATE = { free: "вільна", busy: "зайнята", down: "не працює", unknown: "немає даних" };
     for (const c of plan.corridorStations) {
       if (c.own) {
         L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "", html: `<div style="width:11px;height:11px;background:#f5b800;transform:rotate(45deg);border:1.5px solid ${ink}"></div>`, iconSize: [11, 11] }) })
           .bindTooltip(`Моя точка заряду · ${fmt(c.maxKw, 0)} кВт`).addTo(map);
       } else {
-        L.circleMarker([c.lat, c.lon], { radius: 2.5, weight: 0, fillOpacity: 0.8, fillColor: c.state === "down" ? "#e5484d" : c.state === "up" ? "#2f9e64" : grey })
+        L.circleMarker([c.lat, c.lon], { radius: 2.5, weight: 0, fillOpacity: 0.8, fillColor: c.state === "down" ? "#e5484d" : c.state === "free" ? "#2f9e64" : c.state === "busy" ? "#e8890c" : grey })
           .bindTooltip(`${fmt(c.maxKw, 0)} кВт, ${STATE[c.state]}`).addTo(map);
       }
     }

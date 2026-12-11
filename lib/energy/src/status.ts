@@ -1,11 +1,8 @@
-// Live status of charging places (EVSE) in OCPI 2.2.1 terms and the probability that a station
-// still works when the car arrives.
-// Each place alternates between working and failed periods with exponential durations
-// (two-state Markov process): failure rate λ, repair rate μ = 1/D, long-run availability A = μ/(λ+μ).
-//   P(up at t | up now)   = A + (1 − A)·e^{−(λ+μ)t}
-//   P(up at t | down now) = A·(1 − e^{−(λ+μ)t})
-// A station works if at least one of its places works.
-// Until operators share their feeds, the same process drives a status simulator.
+// Live status of charging places (EVSE) in OCPI 2.2.1 terms and the state of a station built from it:
+// free, busy, down or no data. The planner uses only the state (chapter 4).
+// The status simulator lets each place alternate between working and failed periods with exponential
+// durations (failure rate λ, repair rate μ = 1/D, long-run share of working time A = μ/(λ+μ)).
+// placeWorkProb and stationWorkProb are kept for the old research benchmark only; the app does not use them.
 import { createRng } from "./rng.ts";
 import { num } from "./params.ts";
 import { type QueueScenario, placeLoad, stationPlaces } from "./queue.ts";
@@ -13,6 +10,18 @@ import type { StationRecord } from "./stations.ts";
 
 /** OCPI 2.2.1 EVSE statuses used here */
 export type EvseStatus = "AVAILABLE" | "CHARGING" | "OUTOFORDER" | "UNKNOWN";
+
+/** State of a station for the planner and the interface */
+export type StationState = "free" | "busy" | "down" | "unknown";
+
+/** free: a working place is free; busy: all working places are taken; down: no place works; unknown: no data */
+export function stationState(evses?: readonly EvseStatus[]): StationState {
+  if (!evses?.length) return "unknown";
+  if (evses.some((e) => e === "AVAILABLE")) return "free";
+  if (evses.some((e) => e === "CHARGING")) return "busy";
+  if (evses.some((e) => e === "UNKNOWN")) return "unknown";
+  return "down";
+}
 
 export interface StationStatus {
   stationId: number;
@@ -77,7 +86,7 @@ export function simulatedStatus(s: Pick<StationRecord, "id" | "points" | "connec
   const slot = Math.floor(t * 4);                                    // occupancy changes every 15 min
   const load = scenario?.load ? placeLoad({ load: scenario.load, outage: scenario.outage, departureHour: kyivHour(at) }, kyivHour(at)) : 0;
   const evses: EvseStatus[] = Array.from({ length: places }, (_, i) => {
-    if (offline) return "UNKNOWN";
+    if (offline) return "OUTOFORDER";                               // station without power does not work
     if (!placeUp(hash(s.id, i, 1), t)) return "OUTOFORDER";
     return load > 0 && createRng(hash(s.id, i, slot)).next() < load ? "CHARGING" : "AVAILABLE";
   });

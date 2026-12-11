@@ -8,7 +8,7 @@ import { type CorridorNode, type RoadAxis, type StationRecord, type Wind, bearin
 import { type Graph, type TripPlan, labelToPlan, plan, planBaseline, chargeTimeH, idlePowerW } from "./routing.ts";
 import { type QueueScenario, clockHour, expectedWaitH, placeLoad } from "./queue.ts";
 import { DEFAULT_SAFETY } from "./forecast.ts";
-import { type EvseStatus, stationWorkProb } from "./status.ts";
+import { type EvseStatus, type StationState, stationState } from "./status.ts";
 import { num, list } from "./params.ts";
 import { correctionRatio } from "./correction.ts";
 import { CORRECTION_MODEL } from "./correction-model.ts";
@@ -22,6 +22,7 @@ export interface RoutePlanRequest {
   maxAcKw?: number;                 // onboard charger, for AC points
   socStartPct: number;
   reservePct: number;
+  arrivePct?: number;               // minimum charge on arrival at the end of this leg, default: the reserve
   tempC: number;
   headWindMs?: number;              // constant headwind, m/s
   wind?: Wind;                      // forecast wind, projected on each edge
@@ -51,7 +52,7 @@ export interface RouteStop {
   maxKw?: number;
   own?: boolean;                     // user-defined point
   ac?: boolean;
-  workProbPct?: number;              // probability the station works on arrival
+  state?: StationState;              // station state at planning time: free, busy, down, unknown
   evses?: EvseStatus[];              // place status at planning time
   socArrivePct: number;
   chargeToPct?: number;
@@ -130,11 +131,6 @@ export interface RoutePlanResult {
 
 const CIRCUITY = num("circuity");
 
-/** Station state now: a place works, all places are down, or no data */
-export type StationState = "up" | "down" | "unknown";
-export const stationState = (evses?: readonly EvseStatus[]): StationState =>
-  !evses?.length || evses.every((e) => e === "UNKNOWN") ? "unknown" : evses.some((e) => e === "AVAILABLE" || e === "CHARGING") ? "up" : "down";
-
 /** Corridor width grows when no plan is found */
 export const CORRIDOR_STEPS_KM = list("corridorStepsKm");
 
@@ -188,22 +184,23 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
   const ours = req.hybrid
     ? (e: { from: string; to: string; lengthKm: number; speedKmh: number }) => edgeWh(req.vehicle, () => k, req.tempC)(e) * edgeCorrection(e)
     : physicsEdge;
-  // probability that a station works on arrival, from its live status
-  const outage = req.queue?.outage ?? 0;
-  const workProb = (id: string, hoursAhead: number) => {
+  // station state from its live status: a station that does not work is not a charging stop;
+  // own points and stations without data are usable
+  const stateOf = (id: string): StationState | undefined => {
     const n = nodeMap.get(id);
-    if (n?.station?.own) return num("ownPointWorkProb");
-    return n?.evses ? stationWorkProb(n.evses, (req.statusLeadH ?? 0) + hoursAhead, outage) : 1;
+    return n?.station?.own || !n?.evses ? undefined : stationState(n.evses);
   };
-  const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: req.reservePct / 100,
+  const usable = (id: string) => stateOf(id) !== "down";
+  // the driver queues only at a station whose working places are all taken
+  const waits = (id: string) => stateOf(id) === "busy";
+  const opts = { tempC: req.tempC, socStart: req.socStartPct / 100, socMin: req.reservePct / 100, socArriveMin: Math.max(req.arrivePct ?? 0, req.reservePct) / 100,
     chargeTargets: list("chargeTargets"), personalFactor: k, useHeuristic: true, vMaxKmh: num("heuristicSpeed"), edgeEnergy: ours,
-    safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, workProb, minWorkProb: num("minWorkProb"), failurePenaltyH: num("failurePenaltyH"),
-    stationArrivalReserve: num("stationArrivalReserve"), socTolerance: num("socTolerance"), queue: req.queue, fewerStops: req.fewerStops, dominanceByEta: req.dominanceByEta };
+    safetyFactor: req.safetyFactor ?? DEFAULT_SAFETY, usable, waits, socTolerance: num("socTolerance"), queue: req.queue, fewerStops: req.fewerStops, dominanceByEta: req.dominanceByEta };
   let risky = false;
   let r = plan(graph, req.from.id, req.to.id, req.vehicle, opts);
   if (!r.label && allowFallback) {
     risky = true;
-    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1, minWorkProb: 0, stationArrivalReserve: 0, chargeTargets: opts.chargeTargets });
+    r = plan(graph, req.from.id, req.to.id, req.vehicle, { ...opts, safetyFactor: 1 });
   }
   const oursPlan = labelToPlan(r.label, r.expanded);
   // baseline: constant consumption of this car (SoH applied) at the trip temperature and a fixed speed,
@@ -234,12 +231,12 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
         ...(n.station?.own ? { own: true } : {}), ...(n.ac ? { ac: true } : {}),
         socArrivePct: soc * 100, kmFromStart: km };
       if (i > 0 && i < pl.steps.length - 1 && n.chargerKW) {
-        stop.workProbPct = workProb(s.node, (drive + charge + waited) / 60) * 100;
+        const st = stateOf(s.node); if (st) stop.state = st;
         if (n.evses) stop.evses = n.evses;
       }
       if (s.chargeTo !== undefined && soc < s.chargeTo) {
         // expected queue wait at arrival
-        if (req.queue && n.places) {
+        if (req.queue && n.places && waits(s.node)) {
           const rho = placeLoad(req.queue, clockHour(req.queue, (drive + charge + waited) / 60));
           const w = expectedWaitH(n.places, rho) * 60;
           stop.places = n.places; stop.loadPct = rho * 100; stop.waitMinutes = w; waited += w;
@@ -274,7 +271,7 @@ function planInCorridor(req: RoutePlanRequest, corridorKm: number, allowFallback
     stationsInCorridor: nodes.length - 2,
     corridorKm,
     road: !!req.road,
-    corridorStations: nodes.filter((n) => n.chargerKW).map((n) => ({ lat: n.lat, lon: n.lon, state: n.station?.own ? "up" as const : stationState(n.evses), maxKw: n.chargerKW!, ...(n.station?.own ? { own: true } : {}) })),
+    corridorStations: nodes.filter((n) => n.chargerKW).map((n) => ({ lat: n.lat, lon: n.lon, state: n.station?.own ? "free" as const : stationState(n.evses), maxKw: n.chargerKW!, ...(n.station?.own ? { own: true } : {}) })),
   };
   return { result, graph, nodes, plan: oursPlan, options: opts };
 }

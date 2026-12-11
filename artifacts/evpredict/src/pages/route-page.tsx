@@ -89,7 +89,7 @@ function OptionCard({ title, subtitle, option, highlight, reservePct, testId, li
                 {st.kind === "station" && !st.own && st.evses && (
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-dim" data-testid="text-stop-status">
                     <PlaceStatus evses={st.evses} noData={live} />
-                    {st.workProbPct !== undefined && <span>працюватиме на час прибуття: {fmt(st.workProbPct, 0)} %</span>}
+                    {st.state && <span data-testid="text-stop-state">станція {({ free: "вільна", busy: "зайнята", down: "не працює", unknown: "без даних" } as const)[st.state]}</span>}
                   </span>
                 )}
                 {st.waitMinutes !== undefined && st.loadPct !== undefined && (
@@ -355,7 +355,7 @@ export function RoutePlannerPage() {
               <option value="very-high">Дуже висока, {fmt(list("queueLoadLevels")[2] * 100, 1)} % часу</option>
             </SelectField>
             <label className="mt-3 block">
-              <span className="label flex justify-between"><span>Відключення світла</span><span className="num font-semibold text-[hsl(var(--foreground))]">{outagePct} % станцій</span></span>
+              <span className="label flex justify-between"><span>Станції не працюють</span><span className="num font-semibold text-[hsl(var(--foreground))]">{outagePct} % станцій</span></span>
               <input type="range" min={0} max={80} step={10} value={outagePct} onChange={(e) => setOutagePct(Number(e.target.value))}
                 data-testid="input-route-outage" className="w-full accent-[hsl(var(--primary))]" />
             </label>
@@ -461,7 +461,7 @@ export function RoutePlannerPage() {
                   <SocLegend reservePct={reserveNum} />
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[hsl(var(--muted-foreground))]" />Простий планувальник</span>
                   <span className="flex items-center gap-1.5"><BatteryCharging size={13} />{plan.stationsInCorridor} сумісних {plan.ownStations ? "станцій і власних точок" : "DC-станцій"} у смузі {plan.corridorKm} км від {plan.road ? "дороги" : "прямої"}</span>
-                  <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#2f9e64]" />працює<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d]" />не працює{plan.statusSource?.mode === "live"
+                  <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#2f9e64]" />вільна<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e8890c]" />зайнята<span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d]" />не працює{plan.statusSource?.mode === "live"
                     ? <span className="ml-1" data-testid="tag-route-live">{plan.statusSource.liveConfigured ? `статус від оператора для ${plan.statusSource.stationsWithData} з ${plan.statusSource.stations} станцій, решта без даних` : "реальне джерело статусу не підключене, статус невідомий"}</span>
                     : <span className="ml-1 rounded bg-[hsl(var(--accent)/.3)] px-1.5 py-0.5 font-medium text-[hsl(var(--foreground))]" data-testid="tag-route-simulation">статус – симуляція</span>}</span>
                   {plan.corridorStations.some((c) => c.own) && <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rotate-45 bg-[hsl(var(--accent))]" />мої точки заряду</span>}
@@ -478,7 +478,7 @@ export function RoutePlannerPage() {
 
               {(!usePersonal || !roadFactorsOk) && (
                 <Notice testId="cold-start-note">
-                  Поки у вас менше {num("safetyMinTrips")} надійних поїздок, план закладає, що споживання може бути на {fmt((num("safetyDefault") - 1) * 100, 0)} % вищим за модельне (запас σ = {fmt(num("safetyDefault"), 2)}), і на кожну станцію приїздить щонайменше з {fmt(reserveNum + num("stationArrivalReserve") * 100, 0)} %. Тому зупинок може бути більше; з вашою історією запас зменшиться.
+                  Поки у вас менше {num("safetyMinTrips")} надійних поїздок, план закладає, що споживання може бути на {fmt((num("safetyDefault") - 1) * 100, 0)} % вищим за модельне (запас σ = {fmt(num("safetyDefault"), 2)}). Тому зупинок може бути більше; з вашою історією запас зменшиться.
                 </Notice>
               )}
 
@@ -522,7 +522,7 @@ export function RoutePlannerPage() {
                     <li className="flex gap-3">
                       <PlugZap size={17} className="mt-0.5 shrink-0 text-dim" />
                       <div data-testid="text-route-queue">
-                        Черги: {plan.queue.load > 0 ? `місце зайняте в середньому ${fmt(plan.queue.load * 100, 1)} % часу` : "без черг"}{plan.queue.outagePct > 0 ? `; ${plan.queue.outagePct} % станцій без живлення` : ""}. Симуляція, не дані реального часу.
+                        Черги: {plan.queue.load > 0 ? `місце зайняте в середньому ${fmt(plan.queue.load * 100, 1)} % часу` : "без черг"}{plan.queue.outagePct > 0 ? `; ${plan.queue.outagePct} % станцій не працює` : ""}. Симуляція, не дані реального часу.
                       </div>
                     </li>
                   )}
