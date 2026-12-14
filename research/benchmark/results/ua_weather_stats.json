@@ -1,0 +1,84 @@
+[
+ {
+  "scenario": "live",
+  "trips": 1200,
+  "baseline": {
+   "success_pct": 59.583333333333336,
+   "stranded_pct_of_plans": 37.00440528634361,
+   "below_reserve_pct": 56.0352422907489,
+   "mean_abs_arrival_err_pp": 9.147918406246804
+  },
+  "full": {
+   "success_pct": 92.08333333333333,
+   "stranded_pct_of_plans": 2.8144239226033374,
+   "below_reserve_pct": 12.752858399296393,
+   "mean_abs_arrival_err_pp": 6.308374059514905
+  },
+  "weather": {
+   "success_pct": 92.33333333333333,
+   "stranded_pct_of_plans": 2.0335985853227267,
+   "below_reserve_pct": 6.10079575596817,
+   "mean_abs_arrival_err_pp": 5.588082432334637
+  },
+  "stranded_only_full": 8,
+  "stranded_only_weather": 4,
+  "mcnemar_p": 0.3876953125,
+  "success_diff_pp": 0.2500000000000058,
+  "success_diff_ci95": [
+   -0.5,
+   1.0
+  ],
+  "below_reserve_diff_pp": -6.016408386508661,
+  "below_reserve_diff_ci95": [
+   -7.839562443026436,
+   -4.193254329990884
+  ],
+  "common_completed": 1097,
+  "abs_err_full_pp": 6.305980077872626,
+  "abs_err_weather_pp": 5.578737273687666,
+  "abs_err_wilcoxon_p": 7.1318504333792e-07,
+  "time_diff_min_mean": 0.6229760573258037,
+  "time_wilcoxon_p": 0.04680302023102661
+ },
+ {
+  "scenario": "nofeed",
+  "trips": 1200,
+  "baseline": {
+   "success_pct": 59.583333333333336,
+   "stranded_pct_of_plans": 37.00440528634361,
+   "below_reserve_pct": 56.0352422907489,
+   "mean_abs_arrival_err_pp": 9.147918406246804
+  },
+  "full": {
+   "success_pct": 85.66666666666667,
+   "stranded_pct_of_plans": 9.586631486367637,
+   "below_reserve_pct": 20.316622691292878,
+   "mean_abs_arrival_err_pp": 6.637498355050482
+  },
+  "weather": {
+   "success_pct": 85.66666666666667,
+   "stranded_pct_of_plans": 9.106984969053933,
+   "below_reserve_pct": 13.8815207780725,
+   "mean_abs_arrival_err_pp": 5.920342165055735
+  },
+  "stranded_only_full": 26,
+  "stranded_only_weather": 25,
+  "mcnemar_p": 1.0,
+  "success_diff_pp": 0.0,
+  "success_diff_ci95": [
+   -1.25,
+   1.25
+  ],
+  "below_reserve_diff_pp": -6.0060060060060065,
+  "below_reserve_diff_ci95": [
+   -8.008008008008009,
+   -4.004004004004004
+  ],
+  "common_completed": 999,
+  "abs_err_full_pp": 6.648951810241642,
+  "abs_err_weather_pp": 5.951880893406333,
+  "abs_err_wilcoxon_p": 8.850697160445279e-06,
+  "time_diff_min_mean": 0.6544759391162557,
+  "time_wilcoxon_p": 0.08569377949195496
+ }
+]

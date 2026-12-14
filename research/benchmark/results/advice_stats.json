@@ -1,0 +1,71 @@
+{
+ "seeds": 3,
+ "live": {
+  "trips": 1200,
+  "plans": 1137,
+  "advised_trips": 176,
+  "full": {
+   "success_pct": 92.16666666666666,
+   "below_reserve_pct_of_plans": 12.137203166226913,
+   "stranded_pct_of_plans": 2.7264731750219875
+  },
+  "advice": {
+   "success_pct": 92.5,
+   "below_reserve_pct_of_plans": 3.16622691292876,
+   "stranded_pct_of_plans": 2.3746701846965697
+  },
+  "success_diff_pp": 0.33333333333333337,
+  "success_ci95": [
+   0.0,
+   0.75
+  ],
+  "only_full_succeeded": 1,
+  "only_advice_succeeded": 5,
+  "success_mcnemar_p": 0.21875,
+  "below_diff_pp": -8.970976253298153,
+  "below_ci95": [
+   -10.642040457343887,
+   -7.387862796833773
+  ],
+  "only_full_below": 102,
+  "only_advice_below": 0,
+  "below_mcnemar_p": 3.944304526105059e-31,
+  "time_diff_min_mean": 3.2137700402221343,
+  "time_wilcoxon_p": 6.425442460610881e-20,
+  "time_diff_min_mean_advised": 22.0572415804065
+ },
+ "nofeed": {
+  "trips": 1200,
+  "plans": 1137,
+  "advised_trips": 190,
+  "full": {
+   "success_pct": 85.75,
+   "below_reserve_pct_of_plans": 19.085312225153913,
+   "stranded_pct_of_plans": 9.498680738786279
+  },
+  "advice": {
+   "success_pct": 86.75,
+   "below_reserve_pct_of_plans": 10.29023746701847,
+   "stranded_pct_of_plans": 8.443271767810026
+  },
+  "success_diff_pp": 1.0,
+  "success_ci95": [
+   0.4166666666666667,
+   1.6666666666666667
+  ],
+  "only_full_succeeded": 1,
+  "only_advice_succeeded": 13,
+  "success_mcnemar_p": 0.0018310546875,
+  "below_diff_pp": -8.795074758135444,
+  "below_ci95": [
+   -10.378188214599824,
+   -7.12401055408971
+  ],
+  "only_full_below": 100,
+  "only_advice_below": 0,
+  "below_mcnemar_p": 1.5777218104420236e-30,
+  "time_diff_min_mean": 3.3410809803605286,
+  "time_wilcoxon_p": 1.163980947881057e-14,
+  "time_diff_min_mean_advised": 22.30280031045859
+ }
+}

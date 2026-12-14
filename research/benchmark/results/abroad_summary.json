@@ -1,0 +1,182 @@
+{
+ "ua": {
+  "seeds": 3,
+  "trips": 1200,
+  "mean_km": 372.5792107820947,
+  "mean_temp_c": 9.3375,
+  "mean_corridor_stations": 56.845206684256816,
+  "live": {
+   "baseline": 59.5,
+   "physics": 67.75,
+   "personal": 83.5,
+   "full": 92.16666666666666,
+   "diff_full_baseline_pp": 32.66666666666666,
+   "diff_ci95": [
+    30.0,
+    35.502083333333324
+   ],
+   "only_full_failed": 4,
+   "only_baseline_failed": 396,
+   "mcnemar_p": 8.220791566355742e-112,
+   "time_diff_min": 5.633011651963223,
+   "time_wilcoxon_p": 1.58701125122593e-09
+  },
+  "nofeed": {
+   "baseline": 59.5,
+   "physics": 67.75,
+   "personal": 83.5,
+   "full": 85.75,
+   "diff_full_baseline_pp": 26.25,
+   "diff_ci95": [
+    23.583333333333336,
+    28.833333333333332
+   ],
+   "only_full_failed": 14,
+   "only_baseline_failed": 329,
+   "mcnemar_p": 3.187511653577927e-79,
+   "time_diff_min": 8.366000257195433,
+   "time_wilcoxon_p": 2.1926850992245615e-19
+  },
+  "status_effect_pp": 6.416666666666657,
+  "status_ci95": [
+   5.083333333333333,
+   7.833333333333334
+  ],
+  "status_mcnemar_p": 1.3234889800848443e-23
+ },
+ "climnorm": {
+  "seeds": 3,
+  "trips": 1200,
+  "mean_km": 372.5792107820947,
+  "mean_temp_c": 9.695916666666665,
+  "mean_corridor_stations": 56.795434591747146,
+  "live": {
+   "baseline": 59.416666666666664,
+   "physics": 67.58333333333333,
+   "personal": 83.66666666666667,
+   "full": 92.33333333333333,
+   "diff_full_baseline_pp": 32.916666666666664,
+   "diff_ci95": [
+    30.166666666666668,
+    35.66874999999999
+   ],
+   "only_full_failed": 4,
+   "only_baseline_failed": 399,
+   "mcnemar_p": 1.0588139797011465e-112,
+   "time_diff_min": 5.269499837331545,
+   "time_wilcoxon_p": 1.3686256961044649e-08
+  },
+  "nofeed": {
+   "baseline": 59.416666666666664,
+   "physics": 67.58333333333333,
+   "personal": 83.66666666666667,
+   "full": 85.91666666666666,
+   "diff_full_baseline_pp": 26.499999999999993,
+   "diff_ci95": [
+    23.916666666666668,
+    28.999999999999996
+   ],
+   "only_full_failed": 14,
+   "only_baseline_failed": 332,
+   "mcnemar_p": 4.509862479954601e-80,
+   "time_diff_min": 7.938587359732594,
+   "time_wilcoxon_p": 1.253638542434311e-17
+  },
+  "status_effect_pp": 6.416666666666671,
+  "status_ci95": [
+   5.083333333333333,
+   7.833333333333334
+  ],
+  "status_mcnemar_p": 1.3234889800848443e-23
+ },
+ "pl": {
+  "seeds": 3,
+  "trips": 1200,
+  "mean_km": 350.7727090598235,
+  "mean_temp_c": 9.04125,
+  "mean_corridor_stations": 26.764903442485306,
+  "live": {
+   "baseline": 65.08333333333334,
+   "physics": 74.91666666666667,
+   "personal": 90.66666666666666,
+   "full": 98.25,
+   "diff_full_baseline_pp": 33.16666666666666,
+   "diff_ci95": [
+    30.583333333333336,
+    35.91666666666667
+   ],
+   "only_full_failed": 0,
+   "only_baseline_failed": 398,
+   "mcnemar_p": 3.0980735318794546e-120,
+   "time_diff_min": 4.031235524019881,
+   "time_wilcoxon_p": 1.4837952544112742e-10
+  },
+  "nofeed": {
+   "baseline": 65.08333333333334,
+   "physics": 74.91666666666667,
+   "personal": 90.66666666666666,
+   "full": 92.41666666666667,
+   "diff_full_baseline_pp": 27.33333333333333,
+   "diff_ci95": [
+    24.666666666666668,
+    30.0
+   ],
+   "only_full_failed": 13,
+   "only_baseline_failed": 341,
+   "mcnemar_p": 9.97956477961123e-84,
+   "time_diff_min": 5.360592931647969,
+   "time_wilcoxon_p": 9.836622308532027e-16
+  },
+  "status_effect_pp": 5.833333333333329,
+  "status_ci95": [
+   4.5,
+   7.249999999999999
+  ],
+  "status_mcnemar_p": 1.6940658945086007e-21
+ },
+ "de": {
+  "seeds": 3,
+  "trips": 1200,
+  "mean_km": 367.4549363695056,
+  "mean_temp_c": 10.366416666666668,
+  "mean_corridor_stations": 284.0525,
+  "live": {
+   "baseline": 57.25,
+   "physics": 77.16666666666666,
+   "personal": 98.5,
+   "full": 99.5,
+   "diff_full_baseline_pp": 42.25,
+   "diff_ci95": [
+    39.5,
+    45.16874999999999
+   ],
+   "only_full_failed": 0,
+   "only_baseline_failed": 507,
+   "mcnemar_p": 4.7733380679681323e-153,
+   "time_diff_min": 0.979363113150875,
+   "time_wilcoxon_p": 3.2772035545726046e-07
+  },
+  "nofeed": {
+   "baseline": 57.25,
+   "physics": 77.16666666666666,
+   "personal": 98.5,
+   "full": 99.0,
+   "diff_full_baseline_pp": 41.75,
+   "diff_ci95": [
+    38.99791666666667,
+    44.5
+   ],
+   "only_full_failed": 2,
+   "only_baseline_failed": 503,
+   "mcnemar_p": 2.4394812463680656e-147,
+   "time_diff_min": 2.4299140206318524,
+   "time_wilcoxon_p": 3.2196539610330477e-14
+  },
+  "status_effect_pp": 0.5,
+  "status_ci95": [
+   0.16666666666666669,
+   0.9166666666666666
+  ],
+  "status_mcnemar_p": 0.03125
+ }
+}

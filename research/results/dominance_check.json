@@ -1,0 +1,56 @@
+{
+  "cases": 1572,
+  "identicalPlans": 1572,
+  "identicalTime": 1572,
+  "searchTimeRatio": 1.35,
+  "byGroup": [
+    {
+      "vehicle": "nissan-leaf-40",
+      "scenario": "no queue",
+      "plans": 123,
+      "identical": 123
+    },
+    {
+      "vehicle": "nissan-leaf-40",
+      "scenario": "very high load",
+      "plans": 123,
+      "identical": 123
+    },
+    {
+      "vehicle": "nissan-leaf-40",
+      "scenario": "very high load, 50 % outages",
+      "plans": 123,
+      "identical": 123
+    },
+    {
+      "vehicle": "kia-niro-ev-64",
+      "scenario": "no queue",
+      "plans": 401,
+      "identical": 401
+    },
+    {
+      "vehicle": "kia-niro-ev-64",
+      "scenario": "very high load",
+      "plans": 401,
+      "identical": 401
+    },
+    {
+      "vehicle": "kia-niro-ev-64",
+      "scenario": "very high load, 50 % outages",
+      "plans": 401,
+      "identical": 401
+    }
+  ],
+  "exact": {
+    "eps": 0.005,
+    "cases": 1572,
+    "identicalPlans": 1526,
+    "identicalTime": 1466,
+    "maxLossMin": 7.59,
+    "meanDiffMinWhenDifferent": 1.3,
+    "defaultFaster": 2,
+    "minDiffMin": -0.47,
+    "foundOnlyByExact": 0,
+    "searchTimeRatio": 4.45
+  }
+}

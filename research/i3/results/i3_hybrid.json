@@ -1,0 +1,30 @@
+{
+ "all": {
+  "trips": 67,
+  "mapeModel": 13.585329027600617,
+  "mapePersonal": 13.868188570402006,
+  "mapeHybrid": 18.551904932160515,
+  "mapeHybridPersonal": 22.462820359941162
+ },
+ "summer": {
+  "trips": 31,
+  "mapeModel": 15.09476389770822,
+  "mapePersonal": 18.686188338764634,
+  "mapeHybrid": 22.75549863325202,
+  "mapeHybridPersonal": 36.58477747023391
+ },
+ "winter": {
+  "trips": 36,
+  "mapeModel": 12.285537889452407,
+  "mapePersonal": 9.71935543653419,
+  "mapeHybrid": 14.932143689553941,
+  "mapeHybridPersonal": 10.302246181633514
+ },
+ "over20km": {
+  "trips": 14,
+  "mapeModel": 12.831748721105445,
+  "mapePersonal": 16.820813979395155,
+  "mapeHybrid": 21.309190798907995,
+  "mapeHybridPersonal": 38.73152095594549
+ }
+}

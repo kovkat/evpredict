@@ -1,0 +1,120 @@
+{
+  "generated": "2026-12-02T21:59:30.428Z",
+  "shapley": {
+    "input": {
+      "vehicle": "nissan-leaf-40",
+      "sohPct": 88,
+      "k": 1.12,
+      "cityKm": 10,
+      "highwayKm": 80,
+      "highwaySpeedKmh": 110,
+      "tempC": -5,
+      "elevGainM": 150,
+      "elevLossM": 120
+    },
+    "forecastKWh": 23.24,
+    "referenceKWh": 9.37,
+    "contributions": {
+      "швидкість": 5.65,
+      "погода (температура, вітер)": 3.37,
+      "рельєф": 0.42,
+      "розгони і гальмування": 2.62,
+      "ваш стиль водіння": 1.81
+    },
+    "additivityErrorKWh": 0,
+    "explanation": [
+      "Швидкість додає 5,7 кВт·год (17 % заряду): на 110 км/год аеродинамічний опір значно більший, ніж на 70 км/год.",
+      "Погода (температура, вітер) додає 3,4 кВт·год (10 % заряду): при −5 °C енергія йде на обігрів салону і батареї.",
+      "Розгони і гальмування додають 2,6 кВт·год (8 % заряду): кожен розгін після світлофора витрачає енергію, яку рекуперація повертає лише частково."
+    ]
+  },
+  "status": {
+    "dcStations": 523,
+    "stations": 572,
+    "places": [
+      [
+        "1",
+        484
+      ],
+      [
+        "2",
+        19
+      ],
+      [
+        "3",
+        19
+      ],
+      [
+        "4",
+        1
+      ]
+    ],
+    "placesDownPct": 23.04,
+    "stationsDownPct": 21.43,
+    "availability": 0.773,
+    "meanDowntimeH": 72,
+    "workProbAhead": {
+      "1": {
+        "available": 1,
+        "outOfOrder": 0.01,
+        "unknown": 0.77
+      },
+      "3": {
+        "available": 0.99,
+        "outOfOrder": 0.04,
+        "unknown": 0.77
+      },
+      "6": {
+        "available": 0.98,
+        "outOfOrder": 0.08,
+        "unknown": 0.77
+      },
+      "12": {
+        "available": 0.96,
+        "outOfOrder": 0.15,
+        "unknown": 0.77
+      }
+    }
+  },
+  "routes": [
+    {
+      "vehicle": "nissan-leaf-40",
+      "pairs": 462,
+      "found": 123,
+      "risky": 269,
+      "noPlan": 70,
+      "meanStops": 3.59,
+      "medianMs": 9.96,
+      "p95Ms": 352.71,
+      "maxMs": 929.95
+    },
+    {
+      "vehicle": "kia-niro-ev-64",
+      "pairs": 462,
+      "found": 399,
+      "risky": 43,
+      "noPlan": 20,
+      "meanStops": 3.45,
+      "medianMs": 6.45,
+      "p95Ms": 218.27,
+      "maxMs": 1328.92
+    },
+    {
+      "vehicle": "tesla-model-3-sr",
+      "pairs": 462,
+      "found": 356,
+      "risky": 86,
+      "noPlan": 20,
+      "meanStops": 3.46,
+      "medianMs": 6.91,
+      "p95Ms": 253.09,
+      "maxMs": 891.13
+    }
+  ],
+  "perf": {
+    "forecastMedianMs": 0.028,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "node": "v22.23.5"
+  }
+}
